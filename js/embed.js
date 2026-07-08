@@ -310,6 +310,7 @@
     //  - return existing in-flight Promise when load is requested twice
     var _loadedExts     = Object.create(null); // name -> true
     var _pendingExts    = Object.create(null); // name -> Promise (in-flight loads)
+    var _extBases       = Object.create(null); // name -> base URL (set before script injection)
     var EXT_NAME_RE     = /^[a-z0-9_-]+$/i;
 
     // Minimal semver compare: returns -1 / 0 / 1 (a vs b). Ignores pre-release.
@@ -324,7 +325,7 @@
     }
 
     // Resource loading helper
-    function loadResource(url, type) {
+    function loadResource(url, type, opts) {
         return new Promise(function(resolve, reject) {
             if (type === 'css') {
                 var link = document.createElement('link');
@@ -336,7 +337,11 @@
             } else if (type === 'js') {
                 var script = document.createElement('script');
                 script.src = url;
-                script.defer = true;
+                if (opts && opts.module) {
+                    script.type = 'module'; // deferred implicitly by browser
+                } else {
+                    script.defer = true;
+                }
                 script.onload = resolve;
                 script.onerror = reject;
                 document.head.appendChild(script);
@@ -400,7 +405,9 @@
                 }
                 var extPromises = allExts
                     .map(function(name) {
-                        return loadResource(baseUrl + 'ext/' + name + '/extension.js', 'js')
+                        var extBase = baseUrl + 'ext/' + name + '/';
+                        _extBases[name] = extBase;
+                        return loadResource(extBase + 'extension.js', 'js', { module: true })
                             .then(function() { _loadedExts[name] = true; })
                             .catch(function() {});
                     });
@@ -513,16 +520,21 @@
         isInstalled: isInstalledStandalone,
 
         // Returns the base URL of the calling extension's directory (trailing slash).
-        // Call at module scope inside extension.js — relies on document.currentScript.
-        // Falls back to baseUrl + 'ext/<name>/' derived from the script src if currentScript
-        // is unavailable (e.g. called asynchronously after module scope).
-        extensionBase: function() {
+        //
+        // Pass the extension id when using type=module scripts (where
+        // document.currentScript is always null):
+        //   var BASE = SViewer.extensionBase('tide');
+        //
+        // Zero-argument form still works for classic (non-module) scripts via
+        // document.currentScript — existing extensions need no changes.
+        extensionBase: function(name) {
+            if (name && _extBases[name]) { return _extBases[name]; }
             var src = (document.currentScript && document.currentScript.src) || '';
             if (src) {
                 // src = …/ext/<name>/extension.js → strip filename
                 return src.replace(/\/[^/]+\.js([?#].*)?$/, '/');
             }
-            console.warn('SViewer.extensionBase() called outside module scope — document.currentScript is null. Call at module scope and store the result in a variable.');
+            console.warn('SViewer.extensionBase(): cannot determine base URL. Pass the extension id as argument when using type=module scripts.');
             return baseUrl + 'ext/';
         },
 
@@ -569,6 +581,7 @@
             if (_pendingExts[name]) { return _pendingExts[name]; }
 
             var extBase = baseUrl + 'ext/' + name + '/';
+            _extBases[name] = extBase;
             var p = fetch(extBase + 'manifest.json')
                 .then(function(r) {
                     if (!r.ok) {
@@ -589,7 +602,7 @@
                         err.code = 'version-mismatch';
                         throw err;
                     }
-                    return loadResource(extBase + 'extension.js', 'js').catch(function() {
+                    return loadResource(extBase + 'extension.js', 'js', { module: true }).catch(function() {
                         var err = new Error('script load failed for extension "' + name + '"');
                         err.code = 'script-load';
                         throw err;
