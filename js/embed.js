@@ -407,7 +407,13 @@
                     .map(function(name) {
                         var extBase = baseUrl + 'ext/' + name + '/';
                         _extBases[name] = extBase;
-                        return loadResource(extBase + 'extension.js', 'js', { module: true })
+                        return fetch(extBase + 'manifest.json')
+                            .then(function(r) { return r.ok ? r.json() : null; })
+                            .catch(function() { return null; })
+                            .then(function(manifest) {
+                                var isModule = !!(manifest && manifest.sviewer && manifest.sviewer.module);
+                                return loadResource(extBase + 'extension.js', 'js', isModule ? { module: true } : undefined);
+                            })
                             .then(function() { _loadedExts[name] = true; })
                             .catch(function() {});
                     });
@@ -596,13 +602,15 @@
                     });
                 })
                 .then(function(manifest) {
-                    var minVersion = manifest && manifest.sviewer && manifest.sviewer.minVersion;
+                    var sv = manifest && manifest.sviewer;
+                    var minVersion = sv && sv.minVersion;
                     if (minVersion && semverCmp(SVIEWER_VERSION, minVersion) < 0) {
                         var err = new Error('sViewer ' + SVIEWER_VERSION + ' < required ' + minVersion + ' for extension "' + name + '"');
                         err.code = 'version-mismatch';
                         throw err;
                     }
-                    return loadResource(extBase + 'extension.js', 'js', { module: true }).catch(function() {
+                    var isModule = !!(sv && sv.module);
+                    return loadResource(extBase + 'extension.js', 'js', isModule ? { module: true } : undefined).catch(function() {
                         var err = new Error('script load failed for extension "' + name + '"');
                         err.code = 'script-load';
                         throw err;
