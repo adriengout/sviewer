@@ -21,6 +21,7 @@ import ImageWMS from 'ol/source/ImageWMS.js';
 import WMTS from 'ol/source/WMTS.js';
 import XYZ from 'ol/source/XYZ.js';
 import VectorSource from 'ol/source/Vector.js';
+import ImageStatic from 'ol/source/ImageStatic.js';
 
 // Import geometry
 import Feature from 'ol/Feature.js';
@@ -35,6 +36,7 @@ import Fill from 'ol/style/Fill.js';
 import Stroke from 'ol/style/Stroke.js';
 import CircleStyle from 'ol/style/Circle.js';
 import RegularShape from 'ol/style/RegularShape.js';
+import Icon from 'ol/style/Icon.js';
 import Text from 'ol/style/Text.js';
 
 // Import projections (full module + proj4 submodule)
@@ -60,6 +62,8 @@ import Attribution from 'ol/control/Attribution.js';
 // Import interactions
 import DoubleClickZoom from 'ol/interaction/DoubleClickZoom.js';
 import DragPan from 'ol/interaction/DragPan.js';
+import DragRotate from 'ol/interaction/DragRotate.js';
+import PinchRotate from 'ol/interaction/PinchRotate.js';
 import PinchZoom from 'ol/interaction/PinchZoom.js';
 import MouseWheelZoom from 'ol/interaction/MouseWheelZoom.js';
 import KeyboardZoom from 'ol/interaction/KeyboardZoom.js';
@@ -84,6 +88,7 @@ window.ol = {
     WMTS,
     XYZ,
     Vector: VectorSource,
+    ImageStatic,
   },
   Feature,
   Observable,
@@ -99,6 +104,7 @@ window.ol = {
     Stroke,
     Circle: CircleStyle,
     RegularShape,
+    Icon,
     Text,
   },
   proj: {
@@ -124,6 +130,8 @@ window.ol = {
   interaction: {
     DoubleClickZoom,
     DragPan,
+    DragRotate,
+    PinchRotate,
     Draw,
     PinchZoom,
     MouseWheelZoom,
