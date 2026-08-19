@@ -16,15 +16,7 @@ const ASSETS_REQUIRED = [
 // Cached best-effort: missing = offline degrades gracefully, install still succeeds
 const ASSETS_OPTIONAL = [
   './ext/field/manifest.json',
-  './ext/field/extension.js',
-  // Tide: the harmonic engine + the per-region constituents are static and make
-  // the tide prediction fully offline (any date, no network). Pre-cached so the
-  // first OFFLINE open also works; the runtime handler caches them anyway once
-  // fetched online. (Note: bathymetry render, currents, seamarks, wind/waves
-  // remain online — only the tide CURVE is offline.)
-  './ext/tide/tide-engine.js',
-  './ext/tide/tides/regions.json',
-  './ext/tide/tides/fes-ports-bzh.json'
+  './ext/field/extension.js'
 ];
 
 self.addEventListener('install', event => {

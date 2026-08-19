@@ -8,10 +8,10 @@ native ES `import`/`export`, without a bundler, CDN, or tooling change.
 ## Problem
 
 Today every extension is a single `extension.js` file — a self-contained IIFE.
-Large extensions (tide: 4000 lines, sensors: 2000 lines) are hard to navigate
-and maintain. The only escape valve is injecting additional `<script>` tags at
-runtime, which requires careful load-order management and shares no syntax with
-the module system the rest of the JS ecosystem uses.
+Large extensions (sensors: 2000 lines) are hard to navigate and maintain. The
+only escape valve is injecting additional `<script>` tags at runtime, which
+requires careful load-order management and shares no syntax with the module
+system the rest of the JS ecosystem uses.
 
 ## Solution
 
@@ -21,7 +21,7 @@ extensions. All existing extensions continue to load as classic `defer` scripts
 with zero changes.
 
 ```json
-// ext/tide/manifest.json — opt in to module loading
+// ext/sensors/manifest.json — opt in to module loading
 {
   "sviewer": { "minVersion": "0.20.0", "module": true }
 }
@@ -30,11 +30,10 @@ with zero changes.
 With module loading enabled the entry point can use `import`:
 
 ```javascript
-// ext/tide/extension.js  (entry point, loaded by sViewer)
-import { initGps }      from './tide-gps.js';
-import { initTide }     from './tide-tides.js';
-import { initOverlays } from './tide-overlays.js';
-import { initUi }       from './tide-ui.js';
+// ext/sensors/extension.js  (entry point, loaded by sViewer)
+import { initStations }    from './sensors-stations.js';
+import { initDatastreams } from './sensors-datastreams.js';
+import { initChart }       from './sensors-chart.js';
 // …wire them together
 ```
 
@@ -123,7 +122,7 @@ Extensions call it as:
 var BASE = SViewer.extensionBase();
 
 // New (works for both):
-var BASE = SViewer.extensionBase('tide');
+var BASE = SViewer.extensionBase('sensors');
 ```
 
 The zero-argument form continues to work for classic scripts via the
@@ -165,7 +164,7 @@ Extensions that want to use `import`:
 1. Add `"module": true` to `manifest.json` under `sviewer`.
 2. Entry point is still `extension.js` — sViewer loads nothing else directly.
 3. Sub-files live alongside `extension.js` in the same directory.
-4. Import paths must be relative (`'./tide-gps.js'`, not absolute).
+4. Import paths must be relative (`'./sensors-chart.js'`, not absolute).
 5. Call `SViewer.extensionBase('myextid')` passing the extension id as argument.
 6. No i18n at top level — same rule as always; use `onMapReady`.
 
@@ -176,8 +175,8 @@ Extensions that do **not** split files need **zero changes**.
 1. **This branch** (`feat/es-modules`): implement the 3 core changes in `embed.js`.
    No extension changes. All existing extensions continue to work.
 2. **Merge to master.**
-3. **Per-extension** (tide first): add `"module": true` to manifest, update
-   `extensionBase('tide')` call, split `extension.js` using `import/export`.
+3. **Per-extension**: add `"module": true` to manifest, update
+   `extensionBase('myextid')` call, split `extension.js` using `import/export`.
 
 ## Files changed in this branch
 

@@ -529,7 +529,7 @@
         //
         // Pass the extension id when using type=module scripts (where
         // document.currentScript is always null):
-        //   var BASE = SViewer.extensionBase('tide');
+        //   var BASE = SViewer.extensionBase('sensors');
         //
         // Zero-argument form still works for classic (non-module) scripts via
         // document.currentScript — existing extensions need no changes.
