@@ -11,7 +11,9 @@ export default function buildQuery(formData: QueryFormData) {
   // row_limit comes from baseQueryObject (built-in control): do not override
   return buildQueryContext(formData, baseQueryObject => [{
     ...baseQueryObject,
-    metrics: [],
+    // Raw records (as the table chart's raw mode): with metrics present, even
+    // [], Superset adds GROUP BY on every column and merges identical rows (D3)
+    metrics: undefined,
     columns: queryColumns(s),
     orderby: queryOrderby(s),
   }]);

@@ -24,7 +24,9 @@ export const PAGE_HREF = 'https://superset.example/explore/';
 
 // Same shape as Superset's buildQueryContext for what the plugins read
 function buildQueryContext(formData: Record<string, unknown>, fn: (base: Record<string, unknown>) => unknown[]) {
-  const base = { row_limit: formData.row_limit, filters: [], extras: {} };
+  // metrics: [] unless the form data has some, as extractQueryFields outside raw mode
+  const metrics = ([] as unknown[]).concat(formData.metrics ?? []);
+  const base = { row_limit: formData.row_limit, metrics, filters: [], extras: {} };
   return { queries: fn(base) };
 }
 

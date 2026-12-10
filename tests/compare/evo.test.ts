@@ -11,7 +11,7 @@
 import * as rows from '../fixtures/rows';
 import { EVO_CONTROLS } from '../../migrate/ledger';
 import { controlNames } from '../support/bundle';
-import { evo, evoBundle, ours } from './harness';
+import { evo, evoBundle, ourBundle, ours } from './harness';
 
 const fixtures = Object.entries(rows).filter(([name]) => name !== 'big');
 
@@ -51,4 +51,12 @@ test.each(fixtures)('%s: label_col c shows what label_template "{{c}}" shows', (
 // The migration ledger lists evo's settings by hand: it must match evo's panel
 test('migrate/ledger.ts EVO_CONTROLS = the controls of evo\'s panel', () => {
   expect(controlNames(evoBundle().controlPanel)).toEqual(EVO_CONTROLS);
+});
+
+// Intended difference D3: evo sends metrics [] (Superset then groups by every
+// selected column and merges identical rows); ours sends none (raw records).
+test('D3: evo groups rows, ours asks for raw records', () => {
+  const fd = { geom_col: 'geojson', row_limit: 10 };
+  expect(evoBundle().buildQuery(fd).queries[0].metrics).toEqual([]);
+  expect(ourBundle().buildQuery(fd).queries[0].metrics).toBeUndefined();
 });
