@@ -21,7 +21,8 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:evo": "npm run build:dynamic && jest tests/compare --testPathIgnorePatterns=/node_modules/",
-    "test:parity": "npm run build && jest tests/parity --testPathIgnorePatterns=/node_modules/"
+    "test:parity": "npm run build && jest tests/parity --testPathIgnorePatterns=/node_modules/",
+    "migrate": "tsc -p tsconfig.cli.json && node migrate-cli/migrate/cli.js"
   },
   "peerDependencies": {
     "@superset-ui/chart-controls": "*",
