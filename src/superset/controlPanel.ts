@@ -1,266 +1,211 @@
+/**
+ * Superset adapter: the chart's control panel.
+ *
+ * Tabs: Superset puts a section in "Customize" only when every control in it
+ * has renderTrigger: true (re-render without a new query); otherwise "Data".
+ * So controls that change the query (columns, sort, limit) live in Data
+ * sections, and pure display controls in Customize sections.
+ *
+ * Control names are permanent: saved charts store them.
+ */
+
 import { ControlPanelConfig, ControlPanelState } from '@superset-ui/chart-controls';
+import { Translate } from '../i18n';
+import { DEFAULT_RAMP_HIGH, DEFAULT_RAMP_LOW } from '../core/settings';
 
 function columnChoices(state: ControlPanelState) {
   const cols = (state?.datasource as { columns?: { column_name: string; verbose_name?: string }[] })?.columns;
   return (cols || []).map(c => [c.column_name, c.verbose_name || c.column_name]);
 }
 
-const config: ControlPanelConfig = {
-  controlPanelSections: [
-    {
-      label: 'Requête',
-      expanded: true,
-      controlSetRows: [
-        ['adhoc_filters'],
-        [
-          {
-            name: 'sort_col',
-            config: {
-              type: 'SelectControl',
-              label: 'Trier par',
-              description: 'Colonne de tri (appliqué avant la limite de lignes)',
-              default: null,
-              renderTrigger: false,
-              clearable: true,
-              mapStateToProps: (state: ControlPanelState) => ({ choices: columnChoices(state) }),
-            },
-          },
-          {
-            name: 'sort_desc',
-            config: {
-              type: 'CheckboxControl',
-              label: 'Décroissant',
-              default: true,
-              renderTrigger: false,
-            },
-          },
-        ],
-        ['row_limit', null],
-      ],
+/** A column picker. Changes the query, so never a render trigger. */
+function columnSelect(name: string, label: string, description: string) {
+  return {
+    name,
+    config: {
+      type: 'SelectControl',
+      label,
+      description,
+      default: null,
+      renderTrigger: false,
+      clearable: true,
+      mapStateToProps: (state: ControlPanelState) => ({ choices: columnChoices(state) }),
     },
-    {
-      label: 'Colonnes',
-      expanded: true,
-      controlSetRows: [
-        [
-          {
-            name: 'geom_mode',
-            config: {
-              type: 'SelectControl',
-              label: 'Mode géométrie',
-              description: 'Comment la géométrie est stockée dans le jeu de données',
-              default: 'geojson',
-              renderTrigger: false,
-              choices: [
-                ['geojson', 'Colonne GeoJSON'],
-                ['latlon', 'Colonnes Latitude / Longitude'],
-              ],
-            },
-          },
-        ],
-        [
-          {
-            name: 'geom_col',
-            config: {
-              type: 'SelectControl',
-              label: 'Colonne GeoJSON',
-              description: 'Colonne contenant la géométrie GeoJSON (sortie ST_AsGeoJSON)',
-              default: null,
-              renderTrigger: false,
-              clearable: true,
-              mapStateToProps: (state: ControlPanelState) => ({ choices: columnChoices(state) }),
-            },
-          },
-        ],
-        [
-          {
-            name: 'lat_col',
-            config: {
-              type: 'SelectControl',
-              label: 'Colonne latitude',
-              description: 'Colonne contenant la latitude (EPSG:4326)',
-              default: null,
-              renderTrigger: false,
-              clearable: true,
-              mapStateToProps: (state: ControlPanelState) => ({ choices: columnChoices(state) }),
-            },
-          },
-        ],
-        [
-          {
-            name: 'lon_col',
-            config: {
-              type: 'SelectControl',
-              label: 'Colonne longitude',
-              description: 'Colonne contenant la longitude (EPSG:4326)',
-              default: null,
-              renderTrigger: false,
-              clearable: true,
-              mapStateToProps: (state: ControlPanelState) => ({ choices: columnChoices(state) }),
-            },
-          },
-        ],
-        [
-          {
-            name: 'label_col',
-            config: {
-              type: 'SelectControl',
-              label: 'Colonne libellé (optionnel)',
-              description: 'Colonne contenant le libellé',
-              default: null,
-              renderTrigger: false,
-              clearable: true,
-              mapStateToProps: (state: ControlPanelState) => ({ choices: columnChoices(state) }),
-            },
-          },
-        ],
-      ],
-    },
-    {
-      label: 'Symbologie',
-      expanded: true,
-      controlSetRows: [
-        [
-          {
-            name: 'feature_color',
-            config: {
-              type: 'ColorPickerControl',
-              label: 'Couleur fixe',
-              description: 'Couleur appliquée à toutes les géométries (ignorée si une rampe est configurée)',
-              default: { r: 0, g: 119, b: 187, a: 1 },
-              renderTrigger: false,
-            },
-          },
-        ],
-        [
-          {
-            name: 'size_col',
-            config: {
-              type: 'SelectControl',
-              label: 'Colonne taille (symboles proportionnels)',
-              description: 'Colonne numérique utilisée pour calculer la taille des symboles',
-              default: null,
-              renderTrigger: false,
-              clearable: true,
-              mapStateToProps: (state: ControlPanelState) => ({ choices: columnChoices(state) }),
-            },
-          },
-        ],
-        [
-          {
-            name: 'size_mode',
-            config: {
-              type: 'SelectControl',
-              label: 'Mode de normalisation (taille)',
-              description: 'Méthode de normalisation valeur → rayon',
-              default: 'sqrt',
-              renderTrigger: false,
-              choices: [
-                ['sqrt', 'Racine carrée (défaut)'],
-                ['linear', 'Linéaire'],
-                ['log', 'Logarithmique'],
-                ['quantile', 'Quantile'],
-                ['jenks', 'Jenks (coupures naturelles)'],
-                ['rank', 'Rang (continu)'],
-              ],
-            },
-          },
-        ],
-        [
-          {
-            name: 'color_ramp_col',
-            config: {
-              type: 'SelectControl',
-              label: 'Colonne rampe de couleurs (optionnel)',
-              description: 'Colonne numérique pour la couleur graduée — remplace la couleur fixe',
-              default: null,
-              renderTrigger: false,
-              clearable: true,
-              mapStateToProps: (state: ControlPanelState) => ({ choices: columnChoices(state) }),
-            },
-          },
-        ],
-        [
-          {
-            name: 'color_ramp_mode',
-            config: {
-              type: 'SelectControl',
-              label: 'Mode de normalisation (rampe)',
-              description: 'Méthode de normalisation valeur → couleur',
-              default: 'sqrt',
-              renderTrigger: false,
-              choices: [
-                ['sqrt', 'Racine carrée (défaut)'],
-                ['linear', 'Linéaire'],
-                ['log', 'Logarithmique'],
-                ['quantile', 'Quantile'],
-                ['jenks', 'Jenks (coupures naturelles)'],
-                ['rank', 'Rang (continu)'],
-              ],
-            },
-          },
-        ],
-        [
-          {
-            name: 'color_ramp_low',
-            config: {
-              type: 'ColorPickerControl',
-              label: 'Couleur basse (rampe)',
-              description: 'Couleur pour les valeurs les plus faibles',
-              default: { r: 255, g: 255, b: 204, a: 1 },
-              renderTrigger: false,
-            },
-          },
-          {
-            name: 'color_ramp_high',
-            config: {
-              type: 'ColorPickerControl',
-              label: 'Couleur haute (rampe)',
-              description: 'Couleur pour les valeurs les plus élevées',
-              default: { r: 0, g: 90, b: 50, a: 1 },
-              renderTrigger: false,
-            },
-          },
-        ],
-      ],
-    },
-    {
-      label: 'Carte',
-      expanded: true,
-      controlSetRows: [
-        [
-          {
-            name: 'auto_zoom',
-            config: {
-              type: 'CheckboxControl',
-              label: 'Zoom automatique sur les données',
-              description: 'Coché : recadre la carte à chaque mise à jour des données (utile pour les filtres). Non coché : recadre uniquement au premier chargement.',
-              default: false,
-              renderTrigger: false,
-            },
-          },
-        ],
-        [
-          {
-            name: 'sviewer_url',
-            config: {
-              type: 'TextControl',
-              label: 'URL sViewer',
-              description: 'URL de base (ex. https://mon-serveur/sviewer/) ou URL de partage complète. Si vous collez une URL de partage, l\'étendue, le fond de carte et le thème sont repris automatiquement.',
-              placeholder: 'https://mon-serveur/sviewer/',
-              default: '',
-              renderTrigger: false,
-            },
-          },
-        ],
-      ],
-    },
-  ],
-  controlOverrides: {
-    row_limit: {
-      default: 2000,
-    },
-  },
-};
+  };
+}
 
-export default config;
+function modeChoices(t: Translate) {
+  return [
+    ['sqrt', t('modeSqrt')],
+    ['linear', t('modeLinear')],
+    ['log', t('modeLog')],
+    ['quantile', t('modeQuantile')],
+    ['jenks', t('modeJenks')],
+    ['rank', t('modeRank')],
+  ];
+}
+
+export function makeControlPanel(t: Translate): ControlPanelConfig {
+  return {
+    controlPanelSections: [
+      // ---------------------------------------------------------------- Data
+      {
+        label: t('sectionQuery'),
+        expanded: true,
+        controlSetRows: [
+          ['adhoc_filters'],
+          [
+            columnSelect('sort_col', t('sortCol'), t('sortColHelp')),
+            {
+              name: 'sort_desc',
+              config: {
+                type: 'CheckboxControl',
+                label: t('sortDesc'),
+                default: true,
+                renderTrigger: false,
+              },
+            },
+          ],
+          ['row_limit', null],
+        ],
+      },
+      {
+        label: t('sectionColumns'),
+        expanded: true,
+        controlSetRows: [
+          [
+            {
+              name: 'geom_mode',
+              config: {
+                type: 'SelectControl',
+                label: t('geomMode'),
+                description: t('geomModeHelp'),
+                default: 'geojson',
+                renderTrigger: false,
+                choices: [
+                  ['geojson', t('geomModeGeojson')],
+                  ['latlon', t('geomModeLatlon')],
+                ],
+              },
+            },
+          ],
+          [columnSelect('geom_col', t('geomCol'), t('geomColHelp'))],
+          [columnSelect('lat_col', t('latCol'), t('latColHelp'))],
+          [columnSelect('lon_col', t('lonCol'), t('lonColHelp'))],
+          [columnSelect('label_col', t('labelCol'), t('labelColHelp'))],
+        ],
+      },
+      {
+        label: t('sectionStyleColumns'),
+        expanded: true,
+        controlSetRows: [
+          [columnSelect('size_col', t('sizeCol'), t('sizeColHelp'))],
+          [columnSelect('color_ramp_col', t('colorRampCol'), t('colorRampColHelp'))],
+        ],
+      },
+      // ----------------------------------------------------------- Customize
+      {
+        label: t('sectionSymbology'),
+        expanded: true,
+        controlSetRows: [
+          [
+            {
+              name: 'feature_color',
+              config: {
+                type: 'ColorPickerControl',
+                label: t('featureColor'),
+                description: t('featureColorHelp'),
+                default: { r: 0, g: 119, b: 187, a: 1 },
+                renderTrigger: true,
+              },
+            },
+          ],
+          [
+            {
+              name: 'size_mode',
+              config: {
+                type: 'SelectControl',
+                label: t('sizeMode'),
+                description: t('sizeModeHelp'),
+                default: 'sqrt',
+                renderTrigger: true,
+                choices: modeChoices(t),
+              },
+            },
+          ],
+          [
+            {
+              name: 'color_ramp_mode',
+              config: {
+                type: 'SelectControl',
+                label: t('colorRampMode'),
+                description: t('colorRampModeHelp'),
+                default: 'sqrt',
+                renderTrigger: true,
+                choices: modeChoices(t),
+              },
+            },
+          ],
+          [
+            {
+              name: 'color_ramp_low',
+              config: {
+                type: 'ColorPickerControl',
+                label: t('colorRampLow'),
+                description: t('colorRampLowHelp'),
+                default: DEFAULT_RAMP_LOW,
+                renderTrigger: true,
+              },
+            },
+            {
+              name: 'color_ramp_high',
+              config: {
+                type: 'ColorPickerControl',
+                label: t('colorRampHigh'),
+                description: t('colorRampHighHelp'),
+                default: DEFAULT_RAMP_HIGH,
+                renderTrigger: true,
+              },
+            },
+          ],
+        ],
+      },
+      {
+        label: t('sectionMap'),
+        expanded: true,
+        controlSetRows: [
+          [
+            {
+              name: 'auto_zoom',
+              config: {
+                type: 'CheckboxControl',
+                label: t('autoZoom'),
+                description: t('autoZoomHelp'),
+                default: false,
+                renderTrigger: true,
+              },
+            },
+          ],
+          [
+            {
+              name: 'sviewer_url',
+              config: {
+                type: 'TextControl',
+                label: t('sviewerUrl'),
+                description: t('sviewerUrlHelp'),
+                placeholder: t('sviewerUrlPlaceholder'),
+                default: '',
+                renderTrigger: true,
+              },
+            },
+          ],
+        ],
+      },
+    ],
+    controlOverrides: {
+      row_limit: {
+        default: 2000,
+      },
+    },
+  };
+}

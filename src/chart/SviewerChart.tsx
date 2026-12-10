@@ -10,6 +10,7 @@ import React, { useCallback, useEffect, useRef, useMemo } from 'react';
 import { FeatureCollection } from '../core/features';
 import { buildIframeSrc, hasLayersParam } from '../core/sviewerUrl';
 import { IframeOptions } from '../options';
+import { Lang, translator } from '../i18n';
 
 export interface SviewerChartProps {
   width: number;
@@ -24,13 +25,16 @@ export interface SviewerChartProps {
   /** null = no query result yet */
   featureCollection: FeatureCollection | null;
   iframe: IframeOptions;
+  /** UI language of the messages */
+  lang: Lang;
 }
 
 export default function SviewerChart(props: SviewerChartProps) {
   const {
     width, height, sviewerUrl, urlParams,
-    sliceName, autoZoom, queryError, featureCollection, iframe,
+    sliceName, autoZoom, queryError, featureCollection, iframe, lang,
   } = props;
+  const t = translator(lang);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const readyRef = useRef(false);
@@ -93,7 +97,7 @@ export default function SviewerChart(props: SviewerChartProps) {
   };
 
   if (!sviewerUrl) {
-    return <div style={{ ...centered, color: '#888' }}>Configurez l'URL sViewer dans les paramètres du graphique</div>;
+    return <div style={{ ...centered, color: '#888' }}>{t('needUrl')}</div>;
   }
 
   if (queryError) {
@@ -101,7 +105,7 @@ export default function SviewerChart(props: SviewerChartProps) {
   }
 
   if (featureCollection !== null && featureCollection.features.length === 0 && !hasLayersParam(urlParams)) {
-    return <div style={{ ...centered, color: '#888' }}>Aucune donnée</div>;
+    return <div style={{ ...centered, color: '#888' }}>{t('noData')}</div>;
   }
 
   return (
@@ -111,7 +115,7 @@ export default function SviewerChart(props: SviewerChartProps) {
       width={width}
       height={height}
       style={{ border: 'none', display: 'block' }}
-      title="sViewer Map"
+      title={t('iframeTitle')}
       sandbox={iframe.sandbox}
       referrerPolicy={(iframe.referrerPolicy || undefined) as React.HTMLAttributeReferrerPolicy}
       allowFullScreen

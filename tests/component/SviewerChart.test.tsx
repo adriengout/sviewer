@@ -17,7 +17,7 @@ function props(over: Partial<SviewerChartProps> = {}): SviewerChartProps {
     width: 400, height: 300,
     sviewerUrl: 'https://sv.example/sviewer/', urlParams: '',
     sliceName: 'Test chart', autoZoom: false, queryError: '',
-    featureCollection: fc, iframe: DEFAULT_IFRAME,
+    featureCollection: fc, iframe: DEFAULT_IFRAME, lang: 'fr',
     ...over,
   };
 }
@@ -112,6 +112,16 @@ describe('postMessage bridge', () => {
     const fc2 = { type: 'FeatureCollection' as const, features: fc.features.slice(0, 3) };
     rerender(<SviewerChart {...props({ featureCollection: fc2 })} />);
     expect(post).toHaveBeenLastCalledWith({ type: 'sv:geojson', data: fc2, autoZoom: false }, 'https://sv.example');
+  });
+});
+
+describe('language', () => {
+  test('messages follow lang', () => {
+    expect(renderChart({ sviewerUrl: '', lang: 'en' }).container.textContent).toBe('Set the sViewer URL in the chart settings');
+    cleanup();
+    expect(renderChart({ featureCollection: { type: 'FeatureCollection', features: [] }, lang: 'de' }).container.textContent).toBe('Keine Daten');
+    cleanup();
+    expect(renderChart({ lang: 'es' }).iframe!.getAttribute('title')).toBe('Mapa sViewer');
   });
 });
 

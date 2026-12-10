@@ -1,0 +1,59 @@
+import { LANGS, translator } from '../../src/i18n';
+import { makeControlPanel } from '../../src/superset/controlPanel';
+
+interface Ctl { name: string; config: { renderTrigger?: boolean; label?: string; description?: string; choices?: string[][] } }
+type Row = (Ctl | string | null)[];
+interface Section { label: string; controlSetRows: Row[] }
+
+const sections = (lang = 'en' as const) =>
+  makeControlPanel(translator(lang)).controlPanelSections as unknown as Section[];
+
+const custom = (s: Section) => s.controlSetRows.flat().filter((c): c is Ctl => !!c && typeof c === 'object');
+
+/** Superset's rule (ControlPanelsContainer): Data unless every custom control is a render trigger. */
+const tabOf = (s: Section) =>
+  s.controlSetRows.flat().some(c => typeof c === 'string') || custom(s).some(c => !c.config.renderTrigger)
+    ? 'data' : 'customize';
+
+test('two tabs: query sections in Data, display sections in Customize', () => {
+  expect(sections().map(s => [s.label, tabOf(s)])).toEqual([
+    ['Query', 'data'],
+    ['Columns', 'data'],
+    ['Styling columns', 'data'],
+    ['Symbology', 'customize'],
+    ['Map', 'customize'],
+  ]);
+});
+
+test('controls that change the query are never render triggers', () => {
+  const queryControls = /_col$|^sort_|^geom_mode$/;
+  for (const s of sections()) {
+    for (const c of custom(s)) {
+      if (queryControls.test(c.name)) expect({ name: c.name, renderTrigger: c.config.renderTrigger }).toEqual({ name: c.name, renderTrigger: false });
+    }
+  }
+});
+
+test('control names unchanged (saved charts depend on them)', () => {
+  const names = sections().flatMap(s => s.controlSetRows.flat()).map(c => (typeof c === 'string' ? c : c?.name)).filter(Boolean);
+  expect(names.sort()).toEqual([
+    'adhoc_filters', 'auto_zoom', 'color_ramp_col', 'color_ramp_high', 'color_ramp_low', 'color_ramp_mode',
+    'feature_color', 'geom_col', 'geom_mode', 'label_col', 'lat_col', 'lon_col', 'row_limit',
+    'size_col', 'size_mode', 'sort_col', 'sort_desc', 'sviewer_url',
+  ]);
+});
+
+test.each(LANGS)('%s: every section, label, description and choice is translated', lang => {
+  for (const s of sections(lang as 'en')) {
+    expect(s.label).toMatch(/\S/);
+    for (const c of custom(s)) {
+      expect(c.config.label).toMatch(/\S/);
+      if ('description' in c.config) expect(c.config.description).toMatch(/\S/);
+      (c.config.choices || []).forEach(([, text]) => expect(text).toMatch(/\S/));
+    }
+  }
+});
+
+test('French and English panels differ (strings really come from the dictionary)', () => {
+  expect(sections('fr' as 'en').map(s => s.label)).not.toEqual(sections().map(s => s.label));
+});

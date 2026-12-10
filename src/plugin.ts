@@ -6,7 +6,9 @@
 import { ChartPlugin } from '@superset-ui/core';
 import SviewerChart from './chart/SviewerChart';
 import buildQuery from './superset/buildQuery';
-import controlPanel from './superset/controlPanel';
+import { makeControlPanel } from './superset/controlPanel';
+import { supersetLang } from './superset/locale';
+import { translator } from './i18n';
 import { makeMetadata } from './superset/metadata';
 import { makeTransformProps } from './superset/transformProps';
 import { PluginOptions, resolveOptions } from './options';
@@ -21,11 +23,15 @@ export function createPlugin(options: PluginOptions = {}): SviewerChartPluginCla
   const resolved = resolveOptions(options);
   return class SviewerChartPlugin extends ChartPlugin {
     constructor() {
+      // Language read when the plugin is instantiated (Superset's page is
+      // loaded by then), not at import time.
+      const lang = supersetLang();
+      const t = translator(lang);
       super({
-        metadata: makeMetadata(),
+        metadata: makeMetadata(t),
         Chart: SviewerChart,
-        transformProps: makeTransformProps(resolved),
-        controlPanel,
+        transformProps: makeTransformProps(resolved, lang),
+        controlPanel: makeControlPanel(t),
         buildQuery,
       });
     }

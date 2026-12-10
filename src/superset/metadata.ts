@@ -3,11 +3,12 @@
  */
 
 import { Behavior, ChartMetadata } from '@superset-ui/core';
+import { Translate } from '../i18n';
 
-export function makeMetadata() {
+export function makeMetadata(t: Translate) {
   return new ChartMetadata({
-    name: 'sViewer Map',
-    description: 'Visualisation cartographique — WMS, GeoJSON, OGC',
+    name: t('chartName'),
+    description: t('chartDescription'),
     thumbnail: '',
     useLegacyApi: false,
     behaviors: [Behavior.InteractiveChart],

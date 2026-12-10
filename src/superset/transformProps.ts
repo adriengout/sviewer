@@ -8,10 +8,11 @@ import { buildFeatureCollection, Row, styleFeatures } from '../core/features';
 import { parseSviewerUrl } from '../core/sviewerUrl';
 import { SviewerChartProps } from '../chart/SviewerChart';
 import { ResolvedOptions } from '../options';
+import { Lang } from '../i18n';
 
 interface QueryResult { data?: Row[]; error?: string; }
 
-export function makeTransformProps(options: ResolvedOptions) {
+export function makeTransformProps(options: ResolvedOptions, lang: Lang) {
   return function transformProps(chartProps: ChartProps): SviewerChartProps {
     const { width, height, formData, queriesData } = chartProps;
     const rawFormData = (chartProps as ChartProps & { rawFormData?: { slice_name?: string } }).rawFormData;
@@ -32,6 +33,7 @@ export function makeTransformProps(options: ResolvedOptions) {
       queryError: query?.error || '',
       featureCollection: fc,
       iframe: options.iframe,
+      lang,
     };
   };
 }

@@ -28,3 +28,11 @@ def _with_frame_src(talisman):
 # Debug mode uses the DEV variant; keep both in step.
 TALISMAN_CONFIG = _with_frame_src(TALISMAN_CONFIG)
 TALISMAN_DEV_CONFIG = _with_frame_src(TALISMAN_DEV_CONFIG)
+
+# Language switcher with the plugin's four languages, to check its i18n.
+LANGUAGES = {
+    "en": {"flag": "us", "name": "English"},
+    "fr": {"flag": "fr", "name": "French"},
+    "es": {"flag": "es", "name": "Spanish"},
+    "de": {"flag": "de", "name": "German"},
+}
