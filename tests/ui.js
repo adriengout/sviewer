@@ -72,6 +72,10 @@
     function runGroup(group) {
         var label = document.getElementById('sv-summary');
         label.textContent = 'running…';
+        // The iframe must be visible: a display:none map has no size, renders nothing
+        // and requests no tiles (tile-dependent tests would silently never trigger).
+        document.getElementById('sv-test-frame').style.display = 'block';
+        document.getElementById('sv-empty').style.display = 'none';
         return SVRunner.runAll(group).then(function(results) {
             var pass = results.filter(function(r) { return r.pass; }).length;
             label.textContent = pass + '/' + results.length + ' passed';
