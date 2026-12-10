@@ -4,9 +4,9 @@
  * Loaded automatically when sViewer iframe src contains ?ext=superset.
  * Never load manually — only the Superset plugin should trigger this.
  *
- * Protocol (all messages carry { type: string, ... }):
+ * Protocol: see PROTOCOL.md next to this file. Summary:
  *   parent → iframe  sv:geojson  { data: GeoJSON FeatureCollection, autoZoom: boolean }
- *   iframe → parent  sv:ready    {}
+ *   iframe → parent  sv:ready    { protocol: number, capabilities: string[] }
  *   iframe → parent  sv:click    { properties: object }
  *
  * autoZoom behaviour:
@@ -24,11 +24,18 @@
 
     var hasParent = window.parent !== window;
 
+    // Protocol version and optional features this sViewer supports. The plugin
+    // and sViewer are released separately: the plugin reads these from sv:ready
+    // and turns off what this sViewer cannot do. Bump PROTOCOL only for a
+    // breaking change; add a capability name for each new optional feature.
+    var PROTOCOL = 1;
+    var CAPABILITIES = [];
+
     // --- Announce readiness to parent -------------------------------------
 
     function announceReady() {
         if (!hasParent) return;
-        window.parent.postMessage({ type: 'sv:ready' }, '*');
+        window.parent.postMessage({ type: 'sv:ready', protocol: PROTOCOL, capabilities: CAPABILITIES.slice() }, '*');
     }
 
     // --- Fit map to loaded vector layer extent ----------------------------
