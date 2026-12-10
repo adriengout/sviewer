@@ -90,7 +90,10 @@ function crossFilterProps(
     onCrossFilter: chart.emitCrossFilters && setDataMask
       ? (value: CrossValue | null) => setDataMask({
         extraFormData: { filters: value === null ? [] : [{ col, op: 'IN', val: [value] }] },
-        filterState: { value: value === null ? null : [value], selectedValues: value === null ? null : [value] },
+        // label: what the dashboard's cross-filter panel shows (as the table chart in 6.x)
+        filterState: value === null
+          ? { value: null, selectedValues: null, label: null }
+          : { value: [value], selectedValues: [value], label: String(value) },
       })
       : null,
   };

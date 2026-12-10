@@ -35,12 +35,12 @@ describe('cross-filter props (M6)', () => {
     p.onCrossFilter!('site 3');
     expect(setDataMask).toHaveBeenLastCalledWith({
       extraFormData: { filters: [{ col: 'site', op: 'IN', val: ['site 3'] }] },
-      filterState: { value: ['site 3'], selectedValues: ['site 3'] },
+      filterState: { value: ['site 3'], selectedValues: ['site 3'], label: 'site 3' },
     });
     p.onCrossFilter!(null);
     expect(setDataMask).toHaveBeenLastCalledWith({
       extraFormData: { filters: [] },
-      filterState: { value: null, selectedValues: null },
+      filterState: { value: null, selectedValues: null, label: null },
     });
   });
 });
