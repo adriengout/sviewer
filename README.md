@@ -145,7 +145,7 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 
 **Ordre d'affichage** : sur la carte, le lecteur change l'ordre des catégories (ou des groupes) en les glissant dans la légende, ou avec les boutons ▲ ▼ (clavier) : en haut de la légende = dessiné au-dessus, entre objets du même type (points au-dessus des lignes, lignes au-dessus des polygones). « Ordre auto » revient à l'ordre de la requête. Pour la session seulement.
 
-**Légende en image** : le bouton ⤓ de la légende télécharge une image PNG de la légende telle qu'affichée (ordre et cases du lecteur), à joindre à l'impression de la carte, qui ne contient pas la légende.
+**Impression** : le bouton d'impression du sViewer (extension `print`) est ajouté automatiquement à la carte : l'export d'image de Superset ne capture pas la carte (iframe d'un autre site). **Légende en image** : le bouton ⤓ de la légende télécharge une image PNG de la légende telle qu'affichée (ordre et cases du lecteur), à joindre à l'impression de la carte, qui ne contient pas la légende.
 
 ### Étape 4 — Enregistrer et intégrer au tableau de bord
 

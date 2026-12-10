@@ -18,16 +18,16 @@ describe('parseSviewerUrl', () => {
 describe('buildIframeSrc', () => {
   const q = (src: string) => new URL(src).searchParams;
 
-  test('adds ext=superset and the chart title', () => {
+  test('adds ext=superset,print and the chart title', () => {
     const src = buildIframeSrc('https://h/sviewer/', '', 'My chart');
     expect(src.startsWith('https://h/sviewer/?')).toBe(true);
-    expect(q(src).get('ext')).toBe('superset');
+    expect(q(src).get('ext')).toBe('superset,print');
     expect(q(src).get('title')).toBe('My chart');
   });
 
-  test('keeps other extensions and parameters, superset added once', () => {
-    const src = buildIframeSrc('https://h/sviewer', 'ext=foo,superset&x=1&title=Old', 'New');
-    expect(q(src).get('ext')).toBe('foo,superset');
+  test('keeps other extensions and parameters, superset and print added once', () => {
+    const src = buildIframeSrc('https://h/sviewer', 'ext=foo,print, superset&x=1&title=Old', 'New');
+    expect(q(src).get('ext')).toBe('foo,print,superset');
     expect(q(src).get('x')).toBe('1');
     expect(q(src).get('title')).toBe('New');
   });

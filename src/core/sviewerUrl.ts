@@ -43,7 +43,9 @@ export function buildIframeSrc(base: string, params: string, sliceName: string):
   if (!base || !/^https?:\/\//i.test(base)) return '';
   const p = new URLSearchParams(params);
   const exts = (p.get('ext') || '').split(',').map(e => e.trim()).filter(Boolean);
-  if (!exts.includes('superset')) exts.push('superset');
+  // superset: the bridge. print: sViewer's print button (as evo), since
+  // Superset's own exports cannot capture a cross-origin iframe.
+  ['superset', 'print'].forEach(e => { if (!exts.includes(e)) exts.push(e); });
   p.set('ext', exts.join(','));
   // Title always follows the Superset chart name
   if (sliceName) p.set('title', sliceName); else p.delete('title');

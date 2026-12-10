@@ -85,10 +85,10 @@ describe('states', () => {
 });
 
 describe('iframe', () => {
-  test('src carries ext=superset and the chart title', () => {
+  test('src carries ext=superset,print and the chart title', () => {
     const { iframe } = renderChart();
     const q = new URL(iframe!.src).searchParams;
-    expect(q.get('ext')).toBe('superset');
+    expect(q.get('ext')).toBe('superset,print');
     expect(q.get('title')).toBe('Test chart');
   });
 
