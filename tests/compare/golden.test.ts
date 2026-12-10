@@ -39,6 +39,12 @@ const evoCharts: Record<string, Record<string, unknown>> = {
     feature_color: { r: 9, g: 8, b: 7, a: 1 },
   },
   'ramp mode with a category column set': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_mode: 'ramp', color_cat_col: 'category', color_ramp_col: 'value' },
+  'ramp-palette: viridis': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_mode: 'ramp', color_ramp_col: 'value', ramp_palette: 'viridis' },
+  'ramp-palette: rdylgn, rank': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_ramp_col: 'value', color_ramp_mode: 'rank', ramp_palette: 'rdylgn' },
+  'ramp-palette: custom': {
+    viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_ramp_col: 'value', ramp_palette: 'custom',
+    color_ramp_low: { r: 1, g: 2, b: 3, a: 1 }, color_ramp_high: { r: 200, g: 100, b: 50, a: 1 },
+  },
   'viz-type: size + gradient': {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', size_col: 'value', size_mode: 'linear',
     color_ramp_col: 'value', color_ramp_mode: 'quantile',

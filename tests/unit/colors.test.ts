@@ -1,4 +1,4 @@
-import { autoCategoryColors, CAT_OTHER, CAT_PALETTE, categoryColors, categoryKey, colorModeOf, rankCategories } from '../../src/core/colors';
+import { autoCategoryColors, CAT_OTHER, CAT_PALETTE, categoryColors, categoryKey, colorModeOf, paletteColor, RAMP_PALETTE_IDS, RAMP_PALETTES, rankCategories } from '../../src/core/colors';
 
 describe('colorModeOf', () => {
   test.each([
@@ -57,4 +57,18 @@ test('autoCategoryColors: deterministic hues past the palette', () => {
   const ranked = Array.from({ length: 20 }, (_, i) => `c${i}`);
   expect([...autoCategoryColors(ranked, true).values()]).toEqual([...autoCategoryColors(ranked, true).values()]);
   expect(autoCategoryColors(ranked).size).toBe(12);
+});
+
+describe('palettes', () => {
+  test('paletteColor: ends are the first and last stops, clamped', () => {
+    const stops = RAMP_PALETTES.viridis;
+    expect(paletteColor(stops, 0)).toBe('rgb(68,1,84)');
+    expect(paletteColor(stops, 1)).toBe('rgb(253,231,37)');
+    expect(paletteColor(stops, -1)).toBe(paletteColor(stops, 0));
+    expect(paletteColor(stops, 2)).toBe(paletteColor(stops, 1));
+  });
+
+  test('ids: custom first, then the predefined ones', () => {
+    expect(RAMP_PALETTE_IDS).toEqual(['custom', 'viridis', 'blues', 'greens', 'ylorrd', 'rdylgn']);
+  });
 });

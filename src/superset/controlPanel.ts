@@ -12,7 +12,8 @@
 import { ControlPanelConfig, ControlPanelState } from '@superset-ui/chart-controls';
 import { Translate } from '../i18n';
 import { DEFAULT_RAMP_HIGH, DEFAULT_RAMP_LOW } from '../core/settings';
-import { ColorMode, colorModeOf } from '../core/colors';
+import { ColorMode, colorModeOf, RAMP_PALETTE_IDS } from '../core/colors';
+import { MessageKey } from '../i18n';
 
 /** Explore's control values, as `visibility` receives them. */
 interface VisibilityProps { controls?: Record<string, { value?: unknown } | undefined> }
@@ -21,6 +22,15 @@ const value = (p: VisibilityProps, name: string) => p?.controls?.[name]?.value;
 /** Shown only in this colour mode (an empty mode follows the columns, as at render). */
 const inMode = (mode: ColorMode) => (p: VisibilityProps) =>
   colorModeOf(value(p, 'color_mode'), value(p, 'color_cat_col'), value(p, 'color_ramp_col')) === mode;
+
+/** Low / high colours: gradient mode with the custom palette. */
+const customRamp = (p: VisibilityProps) =>
+  inMode('ramp')(p) && (value(p, 'color_ramp_palette') || 'custom') === 'custom';
+
+const PALETTE_LABEL: Record<string, MessageKey> = {
+  custom: 'paletteCustom', viridis: 'paletteViridis', blues: 'paletteBlues',
+  greens: 'paletteGreens', ylorrd: 'paletteYlOrRd', rdylgn: 'paletteRdYlGn',
+};
 
 /**
  * A control shown only in some state. Hidden controls keep their value (no
@@ -229,6 +239,22 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
           ],
           [
             {
+              name: 'color_ramp_palette',
+              config: {
+                type: 'SelectControl',
+                label: t('colorRampPalette'),
+                description: t('colorRampPaletteHelp'),
+                default: 'custom',
+                clearable: false,
+                renderTrigger: true,
+                visibility: inMode('ramp'),
+                resetOnHide: false,
+                choices: RAMP_PALETTE_IDS.map(id => [id, t(PALETTE_LABEL[id])]),
+              },
+            },
+          ],
+          [
+            {
               name: 'color_ramp_low',
               config: {
                 type: 'ColorPickerControl',
@@ -236,7 +262,7 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
                 description: t('colorRampLowHelp'),
                 default: DEFAULT_RAMP_LOW,
                 renderTrigger: true,
-                visibility: inMode('ramp'),
+                visibility: customRamp,
                 resetOnHide: false,
               },
             },
@@ -248,7 +274,7 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
                 description: t('colorRampHighHelp'),
                 default: DEFAULT_RAMP_HIGH,
                 renderTrigger: true,
-                visibility: inMode('ramp'),
+                visibility: customRamp,
                 resetOnHide: false,
               },
             },

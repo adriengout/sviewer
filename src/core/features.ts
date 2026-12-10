@@ -6,7 +6,7 @@
  */
 
 import { normalizeValues } from './classify';
-import { categoryColors } from './colors';
+import { categoryColors, paletteColor, RAMP_PALETTES } from './colors';
 import { renderLabel } from './label';
 import { columnKey, RgbaColor, SviewerSettings } from './settings';
 
@@ -84,8 +84,9 @@ function numbers(features: Feature[], col: string): number[] {
 }
 
 export function rampColors(features: Feature[], s: SviewerSettings): string[] {
+  const stops = RAMP_PALETTES[s.colorRampPalette];
   return normalizeValues(numbers(features, s.colorRampCol), s.colorRampMode)
-    .map(t => lerpColor(s.colorRampLow, s.colorRampHigh, t));
+    .map(t => (stops ? paletteColor(stops, t) : lerpColor(s.colorRampLow, s.colorRampHigh, t)));
 }
 
 export function radii(features: Feature[], s: SviewerSettings): number[] {

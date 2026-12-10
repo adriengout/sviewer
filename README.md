@@ -122,7 +122,8 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 | Mode de normalisation (taille) | Racine carrée (défaut), linéaire, log, quantile, Jenks |
 | Colonne rampe de couleurs | Colonne numérique → couleur graduée (remplace la couleur fixe) |
 | Mode de normalisation (rampe) | Même modes que la taille |
-| Couleur basse / haute | Bornes de la rampe |
+| Palette du dégradé | Viridis, Bleus, Verts, Jaune → Rouge, Rouge → Vert, ou personnalisée (couleurs basse / haute) |
+| Couleur basse / haute | Bornes du dégradé personnalisé |
 
 ### Étape 4 — Enregistrer et intégrer au tableau de bord
 

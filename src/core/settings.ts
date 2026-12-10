@@ -8,7 +8,7 @@
  * Pure: no React, no Superset import.
  */
 
-import { ColorMode, colorModeOf } from './colors';
+import { ColorMode, colorModeOf, RAMP_PALETTE_IDS } from './colors';
 
 export interface RgbaColor { r: number; g: number; b: number; a: number; }
 
@@ -45,6 +45,8 @@ export interface SviewerSettings {
   sizeMode: NormalizeMode;
   colorRampCol: string;
   colorRampMode: NormalizeMode;
+  /** Gradient palette id (core/colors.ts RAMP_PALETTES), 'custom' = low / high colours. */
+  colorRampPalette: string;
   colorRampLow: RgbaColor;
   colorRampHigh: RgbaColor;
   autoZoom: boolean;
@@ -118,6 +120,7 @@ export function readSettings(formData: unknown): SviewerSettings {
     sizeMode: mode(fd, 'size_mode'),
     colorRampCol: str(fd, 'color_ramp_col'),
     colorRampMode: mode(fd, 'color_ramp_mode'),
+    colorRampPalette: RAMP_PALETTE_IDS.includes(str(fd, 'color_ramp_palette')) ? str(fd, 'color_ramp_palette') : 'custom',
     colorRampLow: color(fd, 'color_ramp_low') || DEFAULT_RAMP_LOW,
     colorRampHigh: color(fd, 'color_ramp_high') || DEFAULT_RAMP_HIGH,
     autoZoom: !!pick(fd, 'auto_zoom'),

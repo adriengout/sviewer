@@ -67,7 +67,7 @@ export const LEDGER: Record<string, Fate> = {
 
   // Evo only
   cat_colors: { pending: 'M2', note: 'D5 rename → color_cat_colors, D6 v:c text → JSON (rules)' },
-  ramp_palette: { pending: 'M2', note: 'D5 rename → color_ramp_palette (rule), D14 palettes' },
+  ramp_palette: { rule: 'ramp-palette' }, // M2 (D5) → color_ramp_palette
   show_legend: { pending: 'M3', note: 'legend' },
   legend_toggle: { pending: 'M3', note: 'legend check boxes' },
   legend_color_label: { pending: 'M3', note: 'D5 rename → legend_title (rule), D7' },

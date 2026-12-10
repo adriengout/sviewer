@@ -98,3 +98,34 @@ export function categoryColors(
     overflow: ranked.length - legend.length,
   };
 }
+
+/**
+ * Predefined gradient palettes (D14), low → high:
+ * - viridis: matplotlib's Viridis (van der Walt, Smith, Firing), CC0;
+ * - blues, greens, ylorrd, rdylgn: ColorBrewer 2.0 (Cynthia Brewer, Penn State), Apache-2.0.
+ * 'custom' (not listed) = the chart's low / high colours.
+ */
+export const RAMP_PALETTES: Record<string, string[]> = {
+  viridis: ['#440154', '#443983', '#31688e', '#21918c', '#35b779', '#90d743', '#fde725'],
+  blues: ['#f7fbff', '#deebf7', '#c6dbef', '#9ecae1', '#6baed6', '#3182bd', '#08519c'],
+  greens: ['#f7fcf5', '#e5f5e0', '#c7e9c0', '#a1d99b', '#74c476', '#31a354', '#006d2c'],
+  ylorrd: ['#ffffcc', '#ffeda0', '#fed976', '#feb24c', '#fd8d3c', '#fc4e2a', '#e31a1c', '#b10026'],
+  rdylgn: ['#d73027', '#f46d43', '#fdae61', '#fee08b', '#d9ef8b', '#a6d96a', '#66bd63', '#1a9850'],
+};
+export const RAMP_PALETTE_IDS = ['custom', ...Object.keys(RAMP_PALETTES)];
+
+function hexToRgb(hex: string): { r: number; g: number; b: number } {
+  const h = hex.replace('#', '');
+  return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+}
+
+/** Colour at t in [0, 1] along the palette's stops (CSS rgb()). */
+export function paletteColor(stops: string[], t: number): string {
+  const pos = Math.min(1, Math.max(0, t)) * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(pos));
+  const frac = pos - i;
+  const a = hexToRgb(stops[i]);
+  const b = hexToRgb(stops[i + 1]);
+  const mix = (x: number, y: number) => Math.round(x + (y - x) * frac);
+  return `rgb(${mix(a.r, b.r)},${mix(a.g, b.g)},${mix(a.b, b.b)})`;
+}

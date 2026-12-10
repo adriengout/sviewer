@@ -7,6 +7,7 @@ import { migrate, SOURCE_VIZ_TYPES } from '../../migrate/migrate';
 import { RULES } from '../../migrate/rules';
 import { FormData } from '../../migrate/rules/types';
 import { labelTemplate } from '../../migrate/rules/label-template';
+import { rampPalette } from '../../migrate/rules/ramp-palette';
 import { vizType } from '../../migrate/rules/viz-type';
 
 /** Form data as saved by each source plugin; every rule sees all of them. */
@@ -110,5 +111,26 @@ describe('label-template (D4)', () => {
       formData: { viz_type: 'sviewer_map', label_template: '{{n}}' }, applied: ['label-template'],
     });
     expect(migrate({ viz_type: 'sviewer_map_evo', label_col: 'n' }).applied).toEqual(['viz-type']);
+  });
+});
+
+describe('ramp-palette (D5, via renameRule)', () => {
+  test.each([
+    ['renamed', { ramp_palette: 'viridis' }, { color_ramp_palette: 'viridis' }],
+    ['new key already set wins', { ramp_palette: 'blues', color_ramp_palette: 'greens' }, { color_ramp_palette: 'greens' }],
+    ['empty new key is filled', { ramp_palette: 'blues', color_ramp_palette: '' }, { color_ramp_palette: 'blues' }],
+  ])('%s', (_l, before, after) => {
+    expect(rampPalette.apply({ viz_type: 'sviewer_map_evo', ...before })).toEqual({ viz_type: 'sviewer_map_evo', ...after });
+  });
+
+  test('no old key: same object back', () => {
+    const fd = { viz_type: 'sviewer_map_evo', color_ramp_palette: 'blues' };
+    expect(rampPalette.apply(fd)).toBe(fd);
+  });
+
+  test('runs on evo charts only', () => {
+    expect(migrate({ viz_type: 'sviewer_map_evo', ramp_palette: 'blues' })).toEqual({
+      formData: { viz_type: 'sviewer_map', color_ramp_palette: 'blues' }, applied: ['viz-type', 'ramp-palette'],
+    });
   });
 });
