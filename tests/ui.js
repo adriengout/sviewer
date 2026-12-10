@@ -72,11 +72,38 @@
     function runGroup(group) {
         var label = document.getElementById('sv-summary');
         label.textContent = 'running…';
-        SVRunner.runAll(group).then(function(results) {
+        return SVRunner.runAll(group).then(function(results) {
             var pass = results.filter(function(r) { return r.pass; }).length;
             label.textContent = pass + '/' + results.length + ' passed';
             label.style.color = (pass === results.length) ? '#4caf50' : '#f44336';
+            return results;
         });
+    }
+
+    // ------ Headless hook -----------------------------------------------------
+    // ?autorun=1            run every test on load
+    // ?skip=Live,Embed      exclude these groups (comma-separated)
+    // On completion, results are published for headless drivers (tests/headless.js):
+    //   window.SV_TEST_RESULTS = { passed, failed, total, results: [{id, group, label, pass, detail, ms}] }
+    //   document.title starts with "SV_TESTS_DONE"
+
+    function skippedGroups() {
+        var m = /[?&]skip=([^&]*)/.exec(window.location.search);
+        if (!m) return [];
+        return decodeURIComponent(m[1]).split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+    }
+
+    function publishResults(results) {
+        var passed = results.filter(function(r) { return r.pass; }).length;
+        window.SV_TEST_RESULTS = {
+            passed: passed,
+            failed: results.length - passed,
+            total: results.length,
+            results: results.map(function(r) {
+                return { id: r.test.id, group: r.test.group, label: r.test.label, pass: r.pass, detail: r.detail, ms: r.ms };
+            })
+        };
+        document.title = 'SV_TESTS_DONE ' + passed + '/' + results.length;
     }
 
     // ------ Helpers -----------------------------------------------------------
@@ -88,7 +115,9 @@
     buildPanel();
 
     if (/[?&]autorun=1/.test(window.location.search)) {
-        runGroup(null);
+        var skip = skippedGroups();
+        var filter = skip.length ? function(t) { return skip.indexOf(t.group) === -1; } : null;
+        runGroup(filter).then(publishResults);
     }
 
 })();

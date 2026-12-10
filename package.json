@@ -16,7 +16,8 @@
     "lint": "npm run lint:js && npm run lint:css",
     "build:catalog": "node build/generate-catalog.js",
     "build:psv": "esbuild build/psv-entry.js --bundle --minify --format=iife --outfile=ext/panoramax/psv.min.js",
-    "build:mvt": "esbuild build/mvt-entry.js --bundle --minify --format=iife --outfile=ext/panoramax/mvt.min.js"
+    "build:mvt": "esbuild build/mvt-entry.js --bundle --minify --format=iife --outfile=ext/panoramax/mvt.min.js",
+    "test:browser": "node tests/headless.js"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",
@@ -30,6 +31,7 @@
     "globals": "^17.5.0",
     "ol": "^9.1.0",
     "postcss-cli": "^11.0.1",
+    "puppeteer-core": "26.1.0",
     "qr-creator": "^1.0.0",
     "stylelint": "^17.11.0",
     "stylelint-config-standard": "^40.0.0",

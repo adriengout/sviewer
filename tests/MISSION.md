@@ -111,10 +111,28 @@ to load the test profile, or `params: {}` to test defaults.
 | `SViewer.onReady(fn)` | `sviewer.js` | Hook for embed callers |
 | `layername@url` no-namespace fix | `sviewer.js` | Alien WMS without geOrchestra namespace |
 
-## CI Integration (future)
+## Headless run (terminal / CI)
 
 ```bash
-npx playwright test --config tests/playwright.config.js
+npm run test:browser
 ```
 
-Runs only non-`Live` groups (`?autorun=1` skips Live by convention — implement filter in CI config).
+`tests/headless.js` opens the suite in the **system Firefox** (headless, WebDriver BiDi via
+`puppeteer-core` — no browser download), runs `?autorun=1&skip=Live`, prints a per-test
+report and exits `0` (all pass), `1` (failures) or `2` (runner error / timeout).
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SV_TEST_URL` | `http://localhost/sviewer/tests/` | Suite location |
+| `SV_TEST_SKIP` | `Live` | Groups to skip, comma-separated; empty = run all (needs internet) |
+| `FIREFOX_BIN` | `/usr/bin/firefox` | Browser executable |
+| `SV_TEST_TIMEOUT` | `180000` | Whole-suite timeout (ms); on timeout the stuck test is reported |
+
+Page hooks used by the driver (`ui.js`):
+
+- `?skip=Group1,Group2` — exclude groups from `?autorun=1`
+- `window.SV_TEST_RESULTS` — `{ passed, failed, total, results[] }` published when the run ends
+- `document.title` — starts with `SV_TESTS_DONE` when the run ends
+
+Modal dialogs (e.g. the `window.prompt()` clipboard fallback) are dismissed automatically —
+in headless mode they would freeze the tab.

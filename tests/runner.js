@@ -126,8 +126,10 @@
         });
     }
 
+    // filter: null (all), a group name, or a predicate function(test) → boolean
     function runAll(filter) {
         var tests = window.SV_TESTS.filter(function(t) {
+            if (typeof filter === 'function') { return filter(t); }
             return !filter || t.group === filter;
         });
         return tests.reduce(function(chain, test) {
