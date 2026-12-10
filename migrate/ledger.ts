@@ -60,6 +60,8 @@ export const LEDGER: Record<string, Fate> = {
   columns: kept, // M1 (D2): popup fields
   color_mode: kept, // M2: empty = derived from the columns, as evo
   color_cat_col: kept, // M2
+  show_legend: kept, // M3; default on; 0.1 charts keep no legend (rule legend-off-v01)
+  legend_toggle: kept, // M3
   id_col: kept, // M1 (D3): optional; evo's _sv_id + GeoJSON id when unique
 
   // 0.1 only
@@ -68,9 +70,7 @@ export const LEDGER: Record<string, Fate> = {
   // Evo only
   cat_colors: { rule: 'cat-colors' }, // M2 (D5, D6) → color_cat_colors, JSON
   ramp_palette: { rule: 'ramp-palette' }, // M2 (D5) → color_ramp_palette
-  show_legend: { pending: 'M3', note: 'legend' },
-  legend_toggle: { pending: 'M3', note: 'legend check boxes' },
-  legend_color_label: { pending: 'M3', note: 'D5 rename → legend_title (rule), D7' },
+  legend_color_label: { rule: 'legend-title' }, // M3 (D5) → legend_title
   legend_group_col: { pending: 'M4', note: 'legend groups' },
   legend_group_order: { pending: 'M4', note: 'legend group order' },
   legend_hidden_cats: { pending: 'M4', note: 'groups hidden at open' },

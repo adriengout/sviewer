@@ -3,11 +3,13 @@
  * key, unique id. Plus the runner and each rule's own before/after cases.
  */
 
-import { migrate, SOURCE_VIZ_TYPES } from '../../migrate/migrate';
+import { migrate, ORIGIN_KEY, SOURCE_VIZ_TYPES } from '../../migrate/migrate';
 import { RULES } from '../../migrate/rules';
 import { FormData } from '../../migrate/rules/types';
 import { catColors } from '../../migrate/rules/cat-colors';
 import { labelTemplate } from '../../migrate/rules/label-template';
+import { legendOffV01 } from '../../migrate/rules/legend-off-v01';
+import { legendTitle } from '../../migrate/rules/legend-title';
 import { rampPalette } from '../../migrate/rules/ramp-palette';
 import { vizType } from '../../migrate/rules/viz-type';
 
@@ -51,7 +53,7 @@ test('rule ids are unique', () => {
 describe('migrate()', () => {
   test('runs the rules of the source plugin and lists those that changed something', () => {
     expect(migrate({ viz_type: 'sviewer_map_evo', geom_col: 'g' })).toEqual({
-      formData: { viz_type: 'sviewer_map', geom_col: 'g' },
+      formData: { viz_type: 'sviewer_map', geom_col: 'g', [ORIGIN_KEY]: 'sviewer_map_evo' },
       applied: ['viz-type'],
     });
   });
@@ -64,6 +66,12 @@ describe('migrate()', () => {
     });
     migrate({ viz_type: 'sviewer_map_evo' }, [vizType, spy('evo-only', ['sviewer_map_evo']), spy('v01-only', ['sviewer_map'])]);
     expect(seen).toEqual(['evo-only']);
+  });
+
+  test('a migrated evo chart never takes the 0.1 rules', () => {
+    const once = migrate({ viz_type: 'sviewer_map_evo', label_col: 'x' }).formData;
+    expect(once).not.toHaveProperty('show_legend');
+    expect(migrate(once).formData).toEqual(once);
   });
 
   test('a migrated chart migrates to itself', () => {
@@ -108,8 +116,9 @@ describe('label-template (D4)', () => {
   });
 
   test('only on 0.1 charts (evo charts never had label_col)', () => {
-    expect(migrate({ viz_type: 'sviewer_map', label_col: 'n' })).toEqual({
-      formData: { viz_type: 'sviewer_map', label_template: '{{n}}' }, applied: ['label-template'],
+    expect(migrate({ viz_type: 'sviewer_map', label_col: 'n', show_legend: true })).toEqual({
+      formData: { viz_type: 'sviewer_map', label_template: '{{n}}', show_legend: true, [ORIGIN_KEY]: 'sviewer_map' },
+      applied: ['label-template'],
     });
     expect(migrate({ viz_type: 'sviewer_map_evo', label_col: 'n' }).applied).toEqual(['viz-type']);
   });
@@ -131,7 +140,8 @@ describe('ramp-palette (D5, via renameRule)', () => {
 
   test('runs on evo charts only', () => {
     expect(migrate({ viz_type: 'sviewer_map_evo', ramp_palette: 'blues' })).toEqual({
-      formData: { viz_type: 'sviewer_map', color_ramp_palette: 'blues' }, applied: ['viz-type', 'ramp-palette'],
+      formData: { viz_type: 'sviewer_map', color_ramp_palette: 'blues', [ORIGIN_KEY]: 'sviewer_map_evo' },
+      applied: ['viz-type', 'ramp-palette'],
     });
   });
 });
@@ -144,5 +154,24 @@ describe('cat-colors (D5, D6)', () => {
     ['new key already set wins', { cat_colors: 'a:#000000', color_cat_colors: '{"b":"#111111"}' }, { color_cat_colors: '{"b":"#111111"}' }],
   ])('%s', (_l, before, after) => {
     expect(catColors.apply({ viz_type: 'sviewer_map_evo', ...before })).toEqual({ viz_type: 'sviewer_map_evo', ...after });
+  });
+});
+
+describe('legend-title (D5)', () => {
+  test('renamed', () => {
+    expect(legendTitle.apply({ viz_type: 'sviewer_map_evo', legend_color_label: 'Type' })).toEqual({ viz_type: 'sviewer_map_evo', legend_title: 'Type' });
+  });
+});
+
+describe('legend-off-v01', () => {
+  test('0.1 chart without show_legend: off', () => {
+    expect(legendOffV01.apply({ viz_type: 'sviewer_map' })).toEqual({ viz_type: 'sviewer_map', show_legend: false });
+  });
+  test('saved value kept', () => {
+    const fd = { viz_type: 'sviewer_map', show_legend: true };
+    expect(legendOffV01.apply(fd)).toBe(fd);
+  });
+  test('evo charts keep evo\'s default (on)', () => {
+    expect(migrate({ viz_type: 'sviewer_map_evo' }).formData).not.toHaveProperty('show_legend');
   });
 });

@@ -18,8 +18,15 @@ import { loadBundle, loadBundleAt, loadEvoBundle, PluginConfig, toCamel, V01_REF
 type Fd = Record<string, unknown>;
 type Rows = Record<string, unknown>[];
 
+/** Legend content, in a form both plugins' legends reduce to. */
+export interface SeenLegend {
+  categories?: { title: string; items: [string, string][]; overflow: number };
+  ramp?: { title: string; min: number; max: number; stops: string[] };
+}
+
 export interface Seen {
   features: { geometry: unknown; properties: Record<string, unknown> }[];
+  legend: SeenLegend | null;
   columns: unknown[];
   orderby: unknown[];
 }
@@ -36,6 +43,26 @@ export const ourBundle = () => (ourPlugin ||= loadBundle(fs.readFileSync(DIST, '
 /** Both plugins need a URL they accept: evo only allows geobretagne.fr. */
 const URL_FOR_BOTH = 'https://geobretagne.fr/sviewer/';
 
+// Evo: { col, items: [{ key, label, color }] }; ours: { title, items: [{ key, color }] }
+function seeLegend(raw: unknown): SeenLegend | null {
+  const l = raw as Record<string, Record<string, unknown> | undefined> | null | undefined;
+  if (!l || (!l.categories && !l.ramp)) return null;
+  const out: SeenLegend = {};
+  if (l.categories) {
+    const c = l.categories;
+    out.categories = {
+      title: String(c.title ?? c.col),
+      items: (c.items as { key: string; color: string }[]).map(it => [it.key, it.color]),
+      overflow: Number(c.overflow),
+    };
+  }
+  if (l.ramp) {
+    const r = l.ramp;
+    out.ramp = { title: String(r.title ?? r.col), min: Number(r.min), max: Number(r.max), stops: r.stops as string[] };
+  }
+  return out;
+}
+
 function see(plugin: PluginConfig, fd: Fd, rows: Rows): Seen {
   const formData = { sviewer_url: URL_FOR_BOTH, row_limit: 2000, ...fd };
   const props = plugin.transformProps({
@@ -47,6 +74,7 @@ function see(plugin: PluginConfig, fd: Fd, rows: Rows): Seen {
   const q = plugin.buildQuery(formData).queries[0];
   return {
     features: fc.features.map(f => ({ geometry: f.geometry, properties: f.properties })),
+    legend: seeLegend(props.legend),
     columns: q.columns as unknown[],
     orderby: q.orderby as unknown[],
   };

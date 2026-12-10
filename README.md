@@ -128,6 +128,14 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 | Palette du dégradé | Viridis, Bleus, Verts, Jaune → Rouge, Rouge → Vert, ou personnalisée (couleurs basse / haute) |
 | Couleur basse / haute | Bornes du dégradé personnalisé |
 
+**Section Légende**
+
+| Champ | Valeur |
+|-------|--------|
+| Afficher la légende | En bas à gauche de la carte, au-dessus de l'échelle : catégories (avec « Autres ») ou bornes du dégradé |
+| Cases à cocher | Le lecteur masque ou affiche chaque catégorie (pour la session) ; la carte n'est pas recadrée |
+| Titre de la légende | Vide : nom de la colonne de couleur |
+
 ### Étape 4 — Enregistrer et intégrer au tableau de bord
 
 Enregistrez le graphique, ajoutez-le au tableau de bord. Les filtres natifs Superset s'appliquent automatiquement.

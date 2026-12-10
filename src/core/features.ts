@@ -171,6 +171,12 @@ export function shapePopup(fc: FeatureCollection, s: SviewerSettings): FeatureCo
   };
 }
 
+/** The dashboard's colour for a category, unless the chart has its own. */
+export function dashboardColor(cat: string, dashboard: Map<string, string>, own: Map<string, string>): string | undefined {
+  if (own.has(cat) || own.has(cat.trim())) return undefined;
+  return dashboard.get(cat) ?? dashboard.get(cat.trim());
+}
+
 /**
  * Dashboard colours (the dashboard's `label_colors`): a category the chart has
  * no colour of its own for takes the dashboard's colour for that label, if any.
@@ -183,10 +189,7 @@ export function applyDashboardColors(
   own: Map<string, string>,
 ): FeatureCollection {
   if (dashboard.size === 0) return fc;
-  const colorOf = (cat: string) => {
-    if (own.has(cat) || own.has(cat.trim())) return undefined;
-    return dashboard.get(cat) ?? dashboard.get(cat.trim());
-  };
+  const colorOf = (cat: string) => dashboardColor(cat, dashboard, own);
   let changed = false;
   const features = fc.features.map(f => {
     const cat = f.properties._sv_cat;

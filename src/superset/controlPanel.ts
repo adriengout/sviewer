@@ -309,6 +309,28 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
         ],
       },
       {
+        label: t('sectionLegend'),
+        expanded: true,
+        controlSetRows: [
+          [
+            {
+              name: 'show_legend',
+              config: { type: 'CheckboxControl', label: t('showLegend'), description: t('showLegendHelp'), default: true, renderTrigger: true },
+            },
+            {
+              name: 'legend_toggle',
+              config: { type: 'CheckboxControl', label: t('legendToggle'), description: t('legendToggleHelp'), default: true, renderTrigger: true },
+            },
+          ],
+          [
+            {
+              name: 'legend_title',
+              config: { type: 'TextControl', label: t('legendTitle'), description: t('legendTitleHelp'), default: '', renderTrigger: true },
+            },
+          ],
+        ],
+      },
+      {
         label: t('sectionMap'),
         expanded: true,
         controlSetRows: [

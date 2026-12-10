@@ -7,8 +7,10 @@
  */
 
 import React, { useCallback, useEffect, useRef, useMemo, useState } from 'react';
-import { applyDashboardColors, FeatureCollection } from '../core/features';
-import { Bridge, LEGACY_BRIDGE, mergeReady, parseReady } from '../core/protocol';
+import { applyDashboardColors, dashboardColor, FeatureCollection } from '../core/features';
+import { LegendData, OTHERS_KEY, visibleFeatures } from '../core/legend';
+import Legend from './Legend';
+import { Bridge, hasCapability, LEGACY_BRIDGE, mergeReady, parseReady } from '../core/protocol';
 import { buildIframeSrc, hasLayersParam } from '../core/sviewerUrl';
 import { IframeOptions } from '../options';
 import { SviewerResolver } from '../core/resolve';
@@ -34,18 +36,26 @@ export interface SviewerChartProps {
   labelColors?: (() => Promise<Map<string, string>>) | null;
   /** The chart's own category colours: dashboard colours never replace them. */
   ownCatColors?: Map<string, string>;
+  /** Legend overlay; null = none. */
+  legend?: LegendData | null;
+  /** Check boxes in the legend. */
+  legendToggle?: boolean;
+  /** Hidden categories reset when this changes (the category column). */
+  legendScope?: string;
   iframe: IframeOptions;
   /** UI language of the messages */
   lang: Lang;
 }
 
 const NO_COLORS = new Map<string, string>();
+const NO_KEYS = new Set<string>();
 
 export default function SviewerChart(props: SviewerChartProps) {
   const {
     width, height, sviewerUrl, candidates, resolver, urlParams,
     sliceName, autoZoom, queryError, featureCollection: drawn, iframe, lang,
     labelColors = null, ownCatColors = NO_COLORS,
+    legend: rawLegend = null, legendToggle = false, legendScope = '',
   } = props;
 
   // Dashboard label colours, once loaded, recolour categories the chart left automatic
@@ -56,10 +66,31 @@ export default function SviewerChart(props: SviewerChartProps) {
     labelColors().then(c => { if (live) setDashColors(c); });
     return () => { live = false; };
   }, [labelColors]);
-  const featureCollection = useMemo(
+  const colored = useMemo(
     () => (drawn && labelColors ? applyDashboardColors(drawn, dashColors, ownCatColors) : drawn),
     [drawn, labelColors, dashColors, ownCatColors],
   );
+  const legend = useMemo<LegendData | null>(() => {
+    if (!rawLegend?.categories || !labelColors || dashColors.size === 0) return rawLegend;
+    const items = rawLegend.categories.items.map(it => ({ ...it, color: dashboardColor(it.key, dashColors, ownCatColors) || it.color }));
+    return { ...rawLegend, categories: { ...rawLegend.categories, items } };
+  }, [rawLegend, labelColors, dashColors, ownCatColors]);
+
+  // Categories unchecked in the legend: this session only, reset with the category column
+  const [hiddenState, setHiddenState] = useState<{ scope: string; keys: Set<string> }>(() => ({ scope: '', keys: new Set() }));
+  const hidden = legendToggle && hiddenState.scope === legendScope ? hiddenState.keys : NO_KEYS;
+  const legendKeys = useMemo(() => {
+    const cats = legend?.categories;
+    if (!cats) return [];
+    return [...cats.items.map(it => it.key), ...(cats.overflow > 0 ? [OTHERS_KEY] : [])];
+  }, [legend]);
+  const listed = useMemo(() => new Set(legend?.categories?.items.map(it => it.key)), [legend]);
+  const featureCollection = useMemo(
+    () => (colored && hidden.size ? visibleFeatures(colored, hidden, listed) : colored),
+    [colored, hidden, listed],
+  );
+  // A legend action re-sends the features without re-framing the map
+  const quietRef = useRef(false);
   const t = translator(lang);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -80,11 +111,27 @@ export default function SviewerChart(props: SviewerChartProps) {
     { src: '', bridge: LEGACY_BRIDGE });
   const bridge = bridgeState.src === iframeSrc ? bridgeState.bridge : LEGACY_BRIDGE;
 
-  const sendGeoJSON = useCallback((fc: FeatureCollection) => {
+  const sendGeoJSON = useCallback((fc: FeatureCollection, zoom: boolean = autoZoom) => {
     if (!iframeRef.current?.contentWindow) return;
     const targetOrigin = new URL(iframeSrc).origin;
-    iframeRef.current.contentWindow.postMessage({ type: 'sv:geojson', data: fc, autoZoom }, targetOrigin);
+    iframeRef.current.contentWindow.postMessage({ type: 'sv:geojson', data: fc, autoZoom: zoom }, targetOrigin);
   }, [iframeSrc, autoZoom]);
+
+  // An sViewer without 'clear-on-empty' ignores an empty FeatureCollection: the
+  // map would keep the old features, so the last visible category stays checked.
+  const canClear = hasCapability(bridge, 'clear-on-empty');
+  const locked = useMemo(() => {
+    const visible = legendKeys.filter(k => !hidden.has(k));
+    return !canClear && visible.length === 1 ? new Set(visible) : NO_KEYS;
+  }, [legendKeys, hidden, canClear]);
+  const toggle = useCallback((key: string) => {
+    const next = new Set(hidden);
+    if (next.has(key)) next.delete(key);
+    else if (!locked.has(key)) next.add(key);
+    else return;
+    quietRef.current = true;
+    setHiddenState({ scope: legendScope, keys: next });
+  }, [hidden, locked, legendScope]);
 
   // Listen for messages from iframe
   useEffect(() => {
@@ -116,11 +163,15 @@ export default function SviewerChart(props: SviewerChartProps) {
   // Send GeoJSON when featureCollection changes
   useEffect(() => {
     if (!featureCollection) return;
+    const quiet = quietRef.current;
+    quietRef.current = false;
     if (readyRef.current) {
-      sendGeoJSON(featureCollection);
+      sendGeoJSON(featureCollection, quiet ? false : autoZoom);
     } else {
       pendingRef.current = featureCollection;
     }
+  // autoZoom read at send time; a change of autoZoom alone does not re-send
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [featureCollection, sendGeoJSON]);
 
   // Reset ready flag when iframe src changes (reload); capture current featureCollection
@@ -155,11 +206,12 @@ export default function SviewerChart(props: SviewerChartProps) {
     return <div style={{ ...centered, color: '#c62828' }}>{queryError}</div>;
   }
 
-  if (featureCollection !== null && featureCollection.features.length === 0 && !hasLayersParam(urlParams)) {
+  if (drawn !== null && drawn.features.length === 0 && !hasLayersParam(urlParams)) {
     return <div style={{ ...centered, color: '#767676' }}>{t('noData')}</div>;
   }
 
   return (
+    <div style={{ position: 'relative', width, height }}>
     <iframe
       ref={iframeRef}
       src={iframeSrc}
@@ -174,5 +226,17 @@ export default function SviewerChart(props: SviewerChartProps) {
       data-sv-protocol={bridge.protocol}
       data-sv-capabilities={bridge.capabilities.join(' ')}
     />
+    {legend && (
+      <Legend
+        legend={legend}
+        t={t}
+        lang={lang}
+        hidden={hidden}
+        onToggle={legendToggle && legend.categories ? toggle : undefined}
+        locked={locked}
+        maxHeight={height}
+      />
+    )}
+    </div>
   );
 }

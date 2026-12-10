@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import SviewerChart, { SviewerChartProps } from '../../src/chart/SviewerChart';
 import { buildFeatureCollection } from '../../src/core/features';
@@ -268,5 +268,36 @@ describe('dashboard label colours (M2)', () => {
     const { iframe, post } = renderChart({ featureCollection: styled });
     message({ type: 'sv:ready' }, iframe!.contentWindow);
     expect(post).toHaveBeenLastCalledWith({ type: 'sv:geojson', data: styled, autoZoom: false }, 'https://sv.example');
+  });
+});
+
+describe('legend (M3)', () => {
+  const two = {
+    type: 'FeatureCollection' as const,
+    features: ['A', 'B'].map((c, i) => ({ type: 'Feature' as const, geometry: { type: 'Point', coordinates: [i, i] }, properties: { _sv_cat: c, _sv_color: '#000000' } })),
+  };
+  const legend = { categories: { title: 'Type', items: [{ key: 'A', color: '#000000' }, { key: 'B', color: '#000000' }], overflow: 0 } };
+  const lastSent = (post: jest.SpyInstance) => post.mock.calls[post.mock.calls.length - 1][0] as { data: typeof two; autoZoom: boolean };
+
+  test('unchecking a category re-sends the others without re-framing', () => {
+    const { iframe, post, getByRole } = renderChart({ featureCollection: two, legend, legendToggle: true, autoZoom: true });
+    message({ type: 'sv:ready' }, iframe!.contentWindow);
+    expect(lastSent(post!).autoZoom).toBe(true);
+    fireEvent.click(getByRole('checkbox', { name: 'A' }));
+    expect(lastSent(post!).data.features.map(f => f.properties._sv_cat)).toEqual(['B']);
+    expect(lastSent(post!).autoZoom).toBe(false);
+  });
+
+  test('old sViewer: the last visible category cannot be unchecked (D9)', () => {
+    const { iframe, getByRole } = renderChart({ featureCollection: two, legend, legendToggle: true });
+    message({ type: 'sv:ready' }, iframe!.contentWindow);
+    fireEvent.click(getByRole('checkbox', { name: 'A' }));
+    expect((getByRole('checkbox', { name: 'B' }) as HTMLInputElement).disabled).toBe(true);
+  });
+
+  test('no check boxes when the setting is off', () => {
+    const { queryByRole, getByRole } = renderChart({ featureCollection: two, legend, legendToggle: false });
+    expect(getByRole('group', { name: 'Type' })).toBeTruthy();
+    expect(queryByRole('checkbox')).toBeNull();
   });
 });

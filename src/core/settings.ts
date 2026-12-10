@@ -52,6 +52,12 @@ export interface SviewerSettings {
   colorRampLow: RgbaColor;
   colorRampHigh: RgbaColor;
   autoZoom: boolean;
+  /** Legend overlay on the map (default on). */
+  showLegend: boolean;
+  /** Check boxes in the legend to hide categories (default on). */
+  legendToggle: boolean;
+  /** Legend title; '' = the colour column's name. */
+  legendTitle: string;
   sviewerUrl: string;
 }
 
@@ -75,6 +81,12 @@ function pick(fd: FormData, snake: string): unknown {
 function str(fd: FormData, snake: string, fallback = ''): string {
   const v = pick(fd, snake);
   return typeof v === 'string' && v !== '' ? v : fallback;
+}
+
+/** A checkbox; missing or null = its default. */
+function bool(fd: FormData, snake: string, fallback: boolean): boolean {
+  const v = pick(fd, snake);
+  return v === undefined || v === null ? fallback : !!v;
 }
 
 function color(fd: FormData, snake: string): RgbaColor | null {
@@ -127,6 +139,9 @@ export function readSettings(formData: unknown): SviewerSettings {
     colorRampLow: color(fd, 'color_ramp_low') || DEFAULT_RAMP_LOW,
     colorRampHigh: color(fd, 'color_ramp_high') || DEFAULT_RAMP_HIGH,
     autoZoom: !!pick(fd, 'auto_zoom'),
+    showLegend: bool(fd, 'show_legend', true),
+    legendToggle: bool(fd, 'legend_toggle', true),
+    legendTitle: str(fd, 'legend_title').trim(),
     sviewerUrl: str(fd, 'sviewer_url'),
   };
 }

@@ -36,6 +36,7 @@ export const MESSAGES = m({
   sectionPopup: { fr: 'Fiche au clic', en: 'Popup', es: 'Ficha al hacer clic', de: 'Popup beim Klicken' },
   sectionSymbology: { fr: 'Symbologie', en: 'Symbology', es: 'Simbología', de: 'Darstellung' },
   sectionMap: { fr: 'Carte', en: 'Map', es: 'Mapa', de: 'Karte' },
+  sectionLegend: { fr: 'Légende', en: 'Legend', es: 'Leyenda', de: 'Legende' },
 
   // --- Query ---
   sortCol: { fr: 'Trier par', en: 'Sort by', es: 'Ordenar por', de: 'Sortieren nach' },
@@ -393,6 +394,37 @@ export const MESSAGES = m({
     de: 'Kein sViewer gefunden unter:',
   },
   noData: { fr: 'Aucune donnée', en: 'No data', es: 'Sin datos', de: 'Keine Daten' },
+
+  // --- Legend ---
+  showLegend: { fr: 'Afficher la légende', en: 'Show legend', es: 'Mostrar leyenda', de: 'Legende anzeigen' },
+  showLegendHelp: {
+    fr: 'Légende en bas à gauche de la carte, pour les modes de couleur « Par catégorie » et « Dégradé ».',
+    en: 'Legend at the bottom left of the map, for the "By category" and "Gradient" colour modes.',
+    es: 'Leyenda abajo a la izquierda del mapa, para los modos de color «Por categoría» y «Degradado».',
+    de: 'Legende unten links auf der Karte, für die Farbmodi „Nach Kategorie“ und „Verlauf“.',
+  },
+  legendToggle: { fr: 'Cases à cocher', en: 'Check boxes', es: 'Casillas', de: 'Kontrollkästchen' },
+  legendToggleHelp: {
+    fr: 'Pour laisser l\'utilisateur masquer ou afficher chaque catégorie sur la carte. Coché : une case par catégorie. Décoché : légende simple. Sans effet si « Afficher la légende » est décoché.',
+    en: 'Lets the viewer hide or show each category on the map. Checked: one box per category. Unchecked: plain legend. No effect when "Show legend" is unchecked.',
+    es: 'Permite al usuario ocultar o mostrar cada categoría en el mapa. Marcado: una casilla por categoría. Desmarcado: leyenda simple. Sin efecto si «Mostrar leyenda» está desmarcado.',
+    de: 'Lässt den Betrachter jede Kategorie auf der Karte aus- oder einblenden. Aktiviert: ein Kästchen pro Kategorie. Deaktiviert: einfache Legende. Ohne Wirkung, wenn „Legende anzeigen“ deaktiviert ist.',
+  },
+  legendTitle: { fr: 'Titre de la légende', en: 'Legend title', es: 'Título de la leyenda', de: 'Legendentitel' },
+  legendTitleHelp: {
+    fr: 'Si le nom de la colonne n\'est pas parlant (ex. « Type de zone » au lieu de « type_zone »). Vide : nom de la colonne.',
+    en: 'When the column name is not telling (e.g. "Zone type" instead of "zone_type"). Empty: the column name.',
+    es: 'Si el nombre de la columna no es claro (p. ej. «Tipo de zona» en lugar de «tipo_zona»). Vacío: nombre de la columna.',
+    de: 'Wenn der Spaltenname nicht aussagekräftig ist (z. B. „Zonentyp“ statt „zonen_typ“). Leer: Spaltenname.',
+  },
+  legendOthers: { fr: 'Autres ({n})', en: 'Others ({n})', es: 'Otros ({n})', de: 'Andere ({n})' },
+  legendRange: { fr: 'De {min} à {max}', en: 'From {min} to {max}', es: 'De {min} a {max}', de: 'Von {min} bis {max}' },
+  legendLastVisible: {
+    fr: 'Au moins une catégorie reste affichée',
+    en: 'At least one category stays shown',
+    es: 'Al menos una categoría permanece visible',
+    de: 'Mindestens eine Kategorie bleibt sichtbar',
+  },
   iframeTitle: {
     fr: 'Carte sViewer',
     en: 'sViewer map',

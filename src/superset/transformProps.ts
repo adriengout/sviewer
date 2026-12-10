@@ -12,6 +12,7 @@ import { SviewerResolver } from '../core/resolve';
 import { Lang } from '../i18n';
 import { rankCategories } from '../core/colors';
 import { publishCategories } from './categoryStore';
+import { buildLegend } from '../core/legend';
 import { dashboardIdFromUrl, labelColorsLoader } from './dashboardColors';
 
 interface QueryResult { data?: Row[]; error?: string; }
@@ -24,9 +25,10 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolve
 
     const query = queriesData[0] as QueryResult | undefined;
     const rows = query?.data || [];
-    const fc = rows.length > 0
-      ? shapePopup(applyIds(styleFeatures(buildFeatureCollection(rows, s), s), s), s)
-      : null;
+    const styled = rows.length > 0 ? applyIds(styleFeatures(buildFeatureCollection(rows, s), s), s) : null;
+    // Before shapePopup: the gradient's range reads its column, maybe not in the popup
+    const legend = buildLegend(styled, s);
+    const fc = styled ? shapePopup(styled, s) : null;
     const url = parseSviewerUrl(s.sviewerUrl, window.location.href);
     const dashboard = dashboardIdFromUrl();
     // For the "Category colours" control in Explore: the categories just drawn
@@ -48,6 +50,9 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolve
       // Dashboard label colours: on a dashboard, in category mode only
       labelColors: dashboard && s.colorMode === 'category' && s.colorCatCol ? labelColorsLoader(dashboard) : null,
       ownCatColors: s.colorCatColors,
+      legend,
+      legendToggle: s.legendToggle,
+      legendScope: s.colorCatCol,
       iframe: options.iframe,
       lang,
     };
