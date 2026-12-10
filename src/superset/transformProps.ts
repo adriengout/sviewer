@@ -10,6 +10,8 @@ import { SviewerChartProps } from '../chart/SviewerChart';
 import { ResolvedOptions } from '../options';
 import { SviewerResolver } from '../core/resolve';
 import { Lang } from '../i18n';
+import { rankCategories } from '../core/colors';
+import { publishCategories } from './categoryStore';
 
 interface QueryResult { data?: Row[]; error?: string; }
 
@@ -25,6 +27,10 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolve
       ? shapePopup(applyIds(styleFeatures(buildFeatureCollection(rows, s), s), s), s)
       : null;
     const url = parseSviewerUrl(s.sviewerUrl, window.location.href);
+    // For the "Category colours" control in Explore: the categories just drawn
+    if (fc && s.colorMode === 'category' && s.colorCatCol) {
+      publishCategories(s.colorCatCol, rankCategories(fc.features.map(f => String(f.properties._sv_cat ?? ''))));
+    }
 
     return {
       width,

@@ -14,6 +14,16 @@ import { Translate } from '../i18n';
 import { DEFAULT_RAMP_HIGH, DEFAULT_RAMP_LOW } from '../core/settings';
 import { ColorMode, colorModeOf, RAMP_PALETTE_IDS } from '../core/colors';
 import { MessageKey } from '../i18n';
+import { categoryKey, rankCategories } from '../core/colors';
+import { makeCatColorsControl } from './CatColorsControl';
+
+/** Category column and, when Explore has the query results, its categories (most frequent first). */
+function currentCategories(state: ControlPanelState, chart?: { queriesResponse?: { data?: unknown[] }[] }) {
+  const catCol = (state?.controls?.color_cat_col?.value as string | undefined) || '';
+  const rows = chart?.queriesResponse?.[0]?.data as Record<string, unknown>[] | undefined;
+  if (!catCol || !Array.isArray(rows) || !rows.length || !(catCol in rows[0])) return { catCol, categories: [] };
+  return { catCol, categories: rankCategories(rows.map(r => categoryKey(r[catCol]))) };
+}
 
 /** Explore's control values, as `visibility` receives them. */
 interface VisibilityProps { controls?: Record<string, { value?: unknown } | undefined> }
@@ -79,6 +89,7 @@ function modeChoices(t: Translate) {
  *                found automatically, when known (best effort, sync).
  */
 export function makeControlPanel(t: Translate, urlHint: () => string = () => t('sviewerUrlPlaceholder')): ControlPanelConfig {
+  const CatColorsControl = makeCatColorsControl(t);
   return {
     controlPanelSections: [
       // ---------------------------------------------------------------- Data
@@ -219,6 +230,22 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
                 default: 'sqrt',
                 renderTrigger: true,
                 choices: modeChoices(t),
+              },
+            },
+          ],
+          [
+            {
+              name: 'color_cat_colors',
+              config: {
+                type: CatColorsControl,
+                label: t('colorCatColors'),
+                description: t('colorCatColorsHelp'),
+                default: '',
+                renderTrigger: true,
+                visibility: inMode('category'),
+                resetOnHide: false,
+                mapStateToProps: (state: ControlPanelState, _control: unknown, chart?: { queriesResponse?: { data?: unknown[] }[] }) =>
+                  currentCategories(state, chart),
               },
             },
           ],

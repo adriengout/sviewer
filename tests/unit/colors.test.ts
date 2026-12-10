@@ -1,4 +1,4 @@
-import { autoCategoryColors, CAT_OTHER, CAT_PALETTE, categoryColors, categoryKey, colorModeOf, paletteColor, RAMP_PALETTE_IDS, RAMP_PALETTES, rankCategories } from '../../src/core/colors';
+import { autoCategoryColors, CAT_OTHER, CAT_PALETTE, categoryColors, categoryKey, colorModeOf, paletteColor, parseCatColors, parseColorPairs, RAMP_PALETTE_IDS, RAMP_PALETTES, rankCategories, storeCatColors } from '../../src/core/colors';
 
 describe('colorModeOf', () => {
   test.each([
@@ -70,5 +70,26 @@ describe('palettes', () => {
 
   test('ids: custom first, then the predefined ones', () => {
     expect(RAMP_PALETTE_IDS).toEqual(['custom', 'viridis', 'blues', 'greens', 'ylorrd', 'rdylgn']);
+  });
+});
+
+describe('category colour storage (D6)', () => {
+  test('stored JSON read back; anything else is no colours', () => {
+    expect([...parseCatColors('{"a":"#111111","":"#222222","x":3}')]).toEqual([['a', '#111111'], ['', '#222222']]);
+    expect(parseCatColors('a:#111111').size).toBe(0);
+    expect(parseCatColors('{broken').size).toBe(0);
+    expect(parseCatColors(undefined).size).toBe(0);
+  });
+
+  test('store: JSON, or empty', () => {
+    expect(storeCatColors(new Map([['a;b', '#000000']]))).toBe('{"a;b":"#000000"}');
+    expect(storeCatColors(new Map())).toBe('');
+  });
+
+  test('typed pairs: ; , or new line; last colon splits', () => {
+    expect([...parseColorPairs('Forêt:#2ca02c; Prairie:#bcbd22\nzone:a:#000000, bad')]).toEqual([
+      ['Forêt', '#2ca02c'], ['Prairie', '#bcbd22'], ['zone:a', '#000000'],
+    ]);
+    expect([...parseColorPairs('{"a;b":"#000000"}')]).toEqual([['a;b', '#000000']]);
   });
 });

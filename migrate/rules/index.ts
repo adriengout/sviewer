@@ -4,6 +4,7 @@
  */
 
 import { Rule } from './types';
+import { catColors } from './cat-colors';
 import { labelTemplate } from './label-template';
 import { rampPalette } from './ramp-palette';
 import { vizType } from './viz-type';
@@ -12,4 +13,5 @@ export const RULES: Rule[] = [
   vizType,
   labelTemplate,
   rampPalette,
+  catColors,
 ];

@@ -6,6 +6,7 @@
 import { migrate, SOURCE_VIZ_TYPES } from '../../migrate/migrate';
 import { RULES } from '../../migrate/rules';
 import { FormData } from '../../migrate/rules/types';
+import { catColors } from '../../migrate/rules/cat-colors';
 import { labelTemplate } from '../../migrate/rules/label-template';
 import { rampPalette } from '../../migrate/rules/ramp-palette';
 import { vizType } from '../../migrate/rules/viz-type';
@@ -132,5 +133,16 @@ describe('ramp-palette (D5, via renameRule)', () => {
     expect(migrate({ viz_type: 'sviewer_map_evo', ramp_palette: 'blues' })).toEqual({
       formData: { viz_type: 'sviewer_map', color_ramp_palette: 'blues' }, applied: ['viz-type', 'ramp-palette'],
     });
+  });
+});
+
+describe('cat-colors (D5, D6)', () => {
+  test.each([
+    ['JSON (picker) kept, renamed', { cat_colors: '{"a;b":"#000000"}' }, { color_cat_colors: '{"a;b":"#000000"}' }],
+    ['typed pairs → JSON', { cat_colors: 'Forêt:#2ca02c; zone:a:#111111' }, { color_cat_colors: '{"Forêt":"#2ca02c","zone:a":"#111111"}' }],
+    ['empty → empty', { cat_colors: '' }, { color_cat_colors: '' }],
+    ['new key already set wins', { cat_colors: 'a:#000000', color_cat_colors: '{"b":"#111111"}' }, { color_cat_colors: '{"b":"#111111"}' }],
+  ])('%s', (_l, before, after) => {
+    expect(catColors.apply({ viz_type: 'sviewer_map_evo', ...before })).toEqual({ viz_type: 'sviewer_map_evo', ...after });
   });
 });

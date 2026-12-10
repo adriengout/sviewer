@@ -45,6 +45,13 @@ const evoCharts: Record<string, Record<string, unknown>> = {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_ramp_col: 'value', ramp_palette: 'custom',
     color_ramp_low: { r: 1, g: 2, b: 3, a: 1 }, color_ramp_high: { r: 200, g: 100, b: 50, a: 1 },
   },
+  'cat-colors: JSON from the picker': {
+    viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_mode: 'category', color_cat_col: 'category',
+    cat_colors: '{"A":"#000000","C":"#ffffff"}',
+  },
+  'cat-colors: typed pairs, padded value': {
+    viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_cat_col: 'kind', cat_colors: 'zone:#111111; parcel :#222222',
+  },
   'viz-type: size + gradient': {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', size_col: 'value', size_mode: 'linear',
     color_ramp_col: 'value', color_ramp_mode: 'quantile',

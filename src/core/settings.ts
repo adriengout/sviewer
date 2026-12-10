@@ -8,7 +8,7 @@
  * Pure: no React, no Superset import.
  */
 
-import { ColorMode, colorModeOf, RAMP_PALETTE_IDS } from './colors';
+import { ColorMode, colorModeOf, parseCatColors, RAMP_PALETTE_IDS } from './colors';
 
 export interface RgbaColor { r: number; g: number; b: number; a: number; }
 
@@ -41,6 +41,8 @@ export interface SviewerSettings {
   colorModeSaved: ColorMode | '';
   featureColor: RgbaColor | null;
   colorCatCol: string;
+  /** The chart's own category colours (they win over automatic and dashboard ones). */
+  colorCatColors: Map<string, string>;
   sizeCol: string;
   sizeMode: NormalizeMode;
   colorRampCol: string;
@@ -116,6 +118,7 @@ export function readSettings(formData: unknown): SviewerSettings {
       ? (pick(fd, 'color_mode') as ColorMode) : '',
     featureColor: color(fd, 'feature_color'),
     colorCatCol: str(fd, 'color_cat_col'),
+    colorCatColors: parseCatColors(pick(fd, 'color_cat_colors')),
     sizeCol: str(fd, 'size_col'),
     sizeMode: mode(fd, 'size_mode'),
     colorRampCol: str(fd, 'color_ramp_col'),

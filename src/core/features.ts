@@ -103,7 +103,7 @@ export function radii(features: Feature[], s: SviewerSettings): number[] {
 export function styleFeatures(fc: FeatureCollection, s: SviewerSettings): FeatureCollection {
   const fixedColor = s.featureColor ? rgbaCss(s.featureColor) : '';
   const cats = s.colorMode === 'category' && s.colorCatCol && fc.features.length
-    ? categoryColors(fc.features.map(f => f.properties[s.colorCatCol]))
+    ? categoryColors(fc.features.map(f => f.properties[s.colorCatCol]), s.colorCatColors)
     : null;
   const colors = cats ? cats.colors
     : s.colorMode === 'ramp' && s.colorRampCol ? rampColors(fc.features, s)

@@ -129,3 +129,46 @@ export function paletteColor(stops: string[], t: number): string {
   const mix = (x: number, y: number) => Math.round(x + (y - x) * frac);
   return `rgb(${mix(a.r, b.r)},${mix(a.g, b.g)},${mix(a.b, b.b)})`;
 }
+
+/**
+ * The chart's own category colours (color_cat_colors), stored as a JSON object
+ * {"value": "#rrggbb"} (D6: one format; values may contain , ; : or be empty).
+ * Anything else reads as no colours.
+ */
+export function parseCatColors(stored: unknown): Map<string, string> {
+  const out = new Map<string, string>();
+  if (typeof stored !== 'string' || !stored.trim().startsWith('{')) return out;
+  try {
+    const obj = JSON.parse(stored) as Record<string, unknown>;
+    Object.entries(obj).forEach(([k, c]) => { if (typeof c === 'string' && c) out.set(k, c); });
+  } catch {
+    // malformed: no colours
+  }
+  return out;
+}
+
+/** Map → stored form; '' when empty. */
+export function storeCatColors(colors: Map<string, string>): string {
+  return colors.size ? JSON.stringify(Object.fromEntries(colors)) : '';
+}
+
+/**
+ * Hand-typed pairs "value:colour", separated by ; , or new lines (evo's manual
+ * entry, and its older stored form). The last colon splits: colours never
+ * contain one, values may. A JSON object is read as stored.
+ */
+export function parseColorPairs(text: string): Map<string, string> {
+  if (text.trim().startsWith('{')) {
+    const stored = parseCatColors(text);
+    if (stored.size) return stored;
+  }
+  const out = new Map<string, string>();
+  text.split(/[\n,;]/).forEach(pair => {
+    const idx = pair.lastIndexOf(':');
+    if (idx <= 0) return;
+    const key = pair.slice(0, idx).trim();
+    const color = pair.slice(idx + 1).trim();
+    if (key && color) out.set(key, color);
+  });
+  return out;
+}
