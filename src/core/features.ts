@@ -111,7 +111,8 @@ export function styleFeatures(fc: FeatureCollection, s: SviewerSettings): Featur
     : s.colorMode === 'ramp' && s.colorRampCol ? rampColors(fc.features, s)
       : null;
   const sizes = s.sizeCol ? radii(fc.features, s) : null;
-  if (!fixedColor && !colors && !s.labelTemplate && !sizes) return fc;
+  const template = s.showMapLabels ? s.labelTemplate : '';
+  if (!fixedColor && !colors && !template && !sizes) return fc;
 
   return {
     ...fc,
@@ -124,8 +125,8 @@ export function styleFeatures(fc: FeatureCollection, s: SviewerSettings): Featur
         props._sv_group = categoryKey(props[groupCol]);
         props._sv_key = groupCatKey(props._sv_group as string, cats!.values[i]);
       }
-      if (s.labelTemplate) {
-        const label = renderLabel(s.labelTemplate, props);
+      if (template) {
+        const label = renderLabel(template, props);
         if (label) props._label = label;
       }
       if (sizes) props._sv_radius = Math.round(sizes[i]);

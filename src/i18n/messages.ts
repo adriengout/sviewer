@@ -395,6 +395,14 @@ export const MESSAGES = m({
   },
   noData: { fr: 'Aucune donnée', en: 'No data', es: 'Sin datos', de: 'Keine Daten' },
 
+  showMapLabels: { fr: 'Afficher les libellés', en: 'Show labels', es: 'Mostrar etiquetas', de: 'Beschriftungen anzeigen' },
+  showMapLabelsHelp: {
+    fr: 'Décoché : aucun texte à côté des entités, sans effacer le modèle de libellé. La fiche au clic n\'est pas affectée.',
+    en: 'Unchecked: no text next to the features, without clearing the label template. The popup is not affected.',
+    es: 'Desmarcado: ningún texto junto a los objetos, sin borrar la plantilla de etiqueta. La ficha al hacer clic no se ve afectada.',
+    de: 'Deaktiviert: kein Text neben den Objekten, ohne die Beschriftungsvorlage zu löschen. Das Popup ist nicht betroffen.',
+  },
+
   // --- Legend ---
   showLegend: { fr: 'Afficher la légende', en: 'Show legend', es: 'Mostrar leyenda', de: 'Legende anzeigen' },
   showLegendHelp: {

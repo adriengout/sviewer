@@ -76,7 +76,7 @@ export const LEDGER: Record<string, Fate> = {
   legend_hidden_cats: kept,
   fill_mode: { pending: 'M5', note: 'fill / outline only' },
   group_outline: { pending: 'M5', note: 'outline only for some groups' },
-  show_map_labels: { pending: 'M5', note: 'label toggle' },
+  show_map_labels: kept,
   zoom_col: { pending: 'M5', note: 'zoom column' },
   cross_filter_col: { pending: 'M6', note: 'cross-filter, 2nd click (O3)' },
 };

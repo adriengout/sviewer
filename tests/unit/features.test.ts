@@ -219,3 +219,11 @@ describe('applyDashboardColors', () => {
     expect(applyDashboardColors(fc, new Map([['Z', '#z']]), new Map())).toBe(fc);
   });
 });
+
+describe('show_map_labels (M5)', () => {
+  test('off: no _label, template columns still in the data', () => {
+    const s = readSettings({ geom_col: 'geojson', label_template: '{{name}}', show_map_labels: false });
+    const fc = styleFeatures(buildFeatureCollection([{ geojson: '{"type":"Point","coordinates":[0,0]}', name: 'x' }], s), s);
+    expect(fc.features[0].properties).toEqual({ name: 'x' });
+  });
+});

@@ -29,6 +29,8 @@ export interface SviewerSettings {
   idCol: string;
   /** Label template with {{column}} placeholders (core/label.ts); '' = no label. */
   labelTemplate: string;
+  /** Labels drawn on the map (default on); off keeps the template. */
+  showMapLabels: boolean;
   /** Popup fields (D2), as chosen in the `columns` control; [] = every column. */
   popupColumns: QueryColumn[];
   sortCol: string;
@@ -139,6 +141,7 @@ export function readSettings(formData: unknown): SviewerSettings {
     lonCol: str(fd, 'lon_col'),
     idCol: str(fd, 'id_col'),
     labelTemplate: str(fd, 'label_template').trim(),
+    showMapLabels: bool(fd, 'show_map_labels', true),
     popupColumns: columns(fd, 'columns'),
     sortCol: str(fd, 'sort_col'),
     sortDesc: sortDesc === undefined || sortDesc === null ? true : !!sortDesc,

@@ -121,6 +121,7 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 | Couleurs par catégorie | Une pastille par valeur pour choisir sa couleur (clavier : Tab puis Entrée), ou saisir `valeur:#code; …`. L'emporte sur la palette automatique |
 | Colonne de groupe | Optionnel, mode par catégorie. Grandes familles (ex. Zonages, Parcelles) : la légende devient un arbre, un titre repliable par groupe avec une case pour masquer tout le groupe ; chaque catégorie a sa couleur (pas de gris « Autres ») |
 | Colonne taille | Colonne numérique → symboles proportionnels |
+| Afficher les libellés | Décoché : pas de texte sur la carte, le modèle de libellé est conservé |
 | Mode de normalisation (taille) | Racine carrée (défaut), linéaire, log, quantile, Jenks |
 | Colonne rampe de couleurs | Colonne numérique → couleur graduée (remplace la couleur fixe) |
 | Mode de normalisation (rampe) | Même modes que la taille |

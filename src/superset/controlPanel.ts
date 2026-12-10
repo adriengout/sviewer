@@ -224,6 +224,12 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
           ],
           [
             {
+              name: 'show_map_labels',
+              config: { type: 'CheckboxControl', label: t('showMapLabels'), description: t('showMapLabelsHelp'), default: true, renderTrigger: true },
+            },
+          ],
+          [
+            {
               name: 'size_mode',
               config: {
                 type: 'SelectControl',

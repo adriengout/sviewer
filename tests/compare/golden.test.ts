@@ -79,6 +79,7 @@ const evoCharts: Record<string, Record<string, unknown>> = {
   'hidden at open without check boxes: ignored': {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_cat_col: 'category', legend_toggle: false, legend_hidden_cats: 'A',
   },
+  'labels off, template kept (M5)': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', label_template: '{{name}}', show_map_labels: false },
   'legend off': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_cat_col: 'category', show_legend: false },
   'viz-type: size + gradient': {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', size_col: 'value', size_mode: 'linear',
