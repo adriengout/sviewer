@@ -109,6 +109,20 @@ function groupTree(fc: FeatureCollection, s: SviewerSettings, ranked: { key: str
 }
 
 /**
+ * Legend keys unchecked when the map opens (as evo): entries whose category
+ * or group is named in the setting (as is, then trimmed). Only with check
+ * boxes, else they could not be shown again; never every entry.
+ */
+export function initialHidden(legend: LegendData | null, s: SviewerSettings): string[] {
+  const cats = legend?.categories;
+  if (!cats || !s.legendToggle || s.legendHiddenCats.length === 0) return [];
+  const wanted = new Set(s.legendHiddenCats);
+  const named = (v: string | undefined) => v !== undefined && (wanted.has(v) || wanted.has(v.trim()));
+  const keys = cats.items.filter(it => named(it.cat ?? it.key) || named(it.group)).map(it => it.key);
+  return keys.length === cats.items.length && cats.overflow === 0 ? [] : keys;
+}
+
+/**
  * Features of the categories left visible. `listed`: categories with their own
  * legend row; the others row hides every other category.
  */

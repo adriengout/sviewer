@@ -339,6 +339,15 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
               },
             },
           ],
+          [
+            {
+              name: 'legend_hidden_cats',
+              config: {
+                type: 'TextControl', label: t('legendHiddenCats'), description: t('legendHiddenCatsHelp'),
+                placeholder: t('legendGroupOrderPlaceholder'), default: '', renderTrigger: true,
+              },
+            },
+          ],
         ],
       },
       {

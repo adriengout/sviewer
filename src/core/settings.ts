@@ -62,6 +62,8 @@ export interface SviewerSettings {
   legendGroupCol: string;
   /** Groups listed first in the legend, in this order. */
   legendGroupOrder: string[];
+  /** Categories or groups unchecked when the map opens (with check boxes only). */
+  legendHiddenCats: string[];
   sviewerUrl: string;
 }
 
@@ -160,6 +162,7 @@ export function readSettings(formData: unknown): SviewerSettings {
     legendTitle: str(fd, 'legend_title').trim(),
     legendGroupCol: str(fd, 'legend_group_col'),
     legendGroupOrder: parseList(pick(fd, 'legend_group_order')),
+    legendHiddenCats: parseList(pick(fd, 'legend_hidden_cats')),
     sviewerUrl: str(fd, 'sviewer_url'),
   };
 }

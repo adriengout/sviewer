@@ -137,6 +137,7 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 | Cases à cocher | Le lecteur masque ou affiche chaque catégorie (pour la session) ; la carte n'est pas recadrée. Avec sViewer 0.20.0 ou antérieur, la dernière catégorie visible ne peut pas être masquée |
 | Titre de la légende | Vide : nom de la colonne de couleur |
 | Ordre des groupes | Groupes à placer en tête, séparés par `;` ou `,` (ex. `Commune; Parcelle`). Les autres suivent dans l'ordre d'apparition |
+| Masquées à l'ouverture | Catégories ou groupes décochés à l'ouverture, séparés par `;` ou `,` ; le lecteur peut les recocher. Avec les cases à cocher seulement ; jamais toutes |
 
 ### Étape 4 — Enregistrer et intégrer au tableau de bord
 

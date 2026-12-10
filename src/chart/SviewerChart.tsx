@@ -40,7 +40,9 @@ export interface SviewerChartProps {
   legend?: LegendData | null;
   /** Check boxes in the legend. */
   legendToggle?: boolean;
-  /** Hidden categories reset when this changes (category and group columns). */
+  /** Legend keys unchecked when the map opens. */
+  legendHidden?: string[];
+  /** Hidden entries go back to legendHidden when this changes (columns, setting). */
   legendScope?: string;
   iframe: IframeOptions;
   /** UI language of the messages */
@@ -49,13 +51,14 @@ export interface SviewerChartProps {
 
 const NO_COLORS = new Map<string, string>();
 const NO_KEYS = new Set<string>();
+const NO_LIST: string[] = [];
 
 export default function SviewerChart(props: SviewerChartProps) {
   const {
     width, height, sviewerUrl, candidates, resolver, urlParams,
     sliceName, autoZoom, queryError, featureCollection: drawn, iframe, lang,
     labelColors = null, ownCatColors = NO_COLORS,
-    legend: rawLegend = null, legendToggle = false, legendScope = '',
+    legend: rawLegend = null, legendToggle = false, legendScope = '', legendHidden = NO_LIST,
   } = props;
 
   // Dashboard label colours, once loaded, recolour categories the chart left automatic
@@ -78,7 +81,10 @@ export default function SviewerChart(props: SviewerChartProps) {
 
   // Categories unchecked in the legend: this session only, reset with the category column
   const [hiddenState, setHiddenState] = useState<{ scope: string; keys: Set<string> }>(() => ({ scope: '', keys: new Set() }));
-  const hidden = legendToggle && hiddenState.scope === legendScope ? hiddenState.keys : NO_KEYS;
+  // A new query result gives a new array: compare its content
+  const initialKey = legendHidden.join('\u0000');
+  const initial = useMemo(() => (initialKey ? new Set(initialKey.split('\u0000')) : NO_KEYS), [initialKey]);
+  const hidden = !legendToggle ? NO_KEYS : hiddenState.scope === legendScope ? hiddenState.keys : initial;
   const legendKeys = useMemo(() => {
     const cats = legend?.categories;
     if (!cats) return [];

@@ -432,6 +432,13 @@ export const MESSAGES = m({
     de: 'Stellt bestimmte Gruppen an den Anfang der Legende (Gruppen der „Gruppenspalte“). Namen durch „;“ oder „,“ getrennt. Nicht genannte Gruppen folgen in der Reihenfolge ihres Auftretens in den Daten. Leer: Reihenfolge des Auftretens.',
   },
   legendGroupOrderPlaceholder: { fr: 'Commune; Parcelle', en: 'Town; Parcel', es: 'Municipio; Parcela', de: 'Gemeinde; Flurstück' },
+  legendHiddenCats: { fr: 'Masquées à l\'ouverture', en: 'Hidden at open', es: 'Ocultas al abrir', de: 'Beim Öffnen ausgeblendet' },
+  legendHiddenCatsHelp: {
+    fr: 'Si certaines catégories encombrent la carte au premier affichage. Cases décochées à l\'ouverture, l\'utilisateur peut les recocher. Noms de catégories ou de groupes, séparés par « ; » ou « , ». Sans effet si « Afficher la légende » ou « Cases à cocher » est décoché.',
+    en: 'When some categories clutter the map at first display. Their boxes start unchecked; the viewer can check them again. Category or group names, separated by ";" or ",". No effect when "Show legend" or "Check boxes" is unchecked.',
+    es: 'Si ciertas categorías sobrecargan el mapa al abrirlo. Casillas desmarcadas al abrir; el usuario puede volver a marcarlas. Nombres de categorías o de grupos, separados por «;» o «,». Sin efecto si «Mostrar leyenda» o «Casillas» está desmarcado.',
+    de: 'Wenn manche Kategorien die Karte beim ersten Anzeigen überladen. Ihre Kästchen sind beim Öffnen deaktiviert; der Betrachter kann sie wieder aktivieren. Kategorie- oder Gruppennamen, durch „;“ oder „,“ getrennt. Ohne Wirkung, wenn „Legende anzeigen“ oder „Kontrollkästchen“ deaktiviert ist.',
+  },
   legendNoGroup: { fr: '(sans groupe)', en: '(no group)', es: '(sin grupo)', de: '(ohne Gruppe)' },
   legendGroupFold: {
     fr: 'Catégories du groupe {group}',

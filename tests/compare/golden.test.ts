@@ -64,6 +64,19 @@ const evoCharts: Record<string, Record<string, unknown>> = {
   'group column in gradient mode: ignored': {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_mode: 'ramp', color_ramp_col: 'value', legend_group_col: 'category',
   },
+  'hidden at open: categories and a group (M4)': {
+    viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_cat_col: 'category', legend_group_col: 'kind',
+    legend_hidden_cats: 'B; parcel , road',
+  },
+  'hidden at open, no groups, padded names': {
+    viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_cat_col: 'category', legend_hidden_cats: ' A ;X;river',
+  },
+  'hidden at open: every category named (none hidden)': {
+    viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_cat_col: 'category', legend_hidden_cats: 'A;B;C;D;X;Y;road;rail;river',
+  },
+  'hidden at open without check boxes: ignored': {
+    viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_cat_col: 'category', legend_toggle: false, legend_hidden_cats: 'A',
+  },
   'legend off': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_cat_col: 'category', show_legend: false },
   'viz-type: size + gradient': {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', size_col: 'value', size_mode: 'linear',

@@ -1,5 +1,5 @@
 import { buildFeatureCollection, styleFeatures } from '../../src/core/features';
-import { buildLegend, OTHERS_KEY, visibleFeatures } from '../../src/core/legend';
+import { buildLegend, initialHidden, OTHERS_KEY, visibleFeatures } from '../../src/core/legend';
 import { readSettings } from '../../src/core/settings';
 import { colocated, lines, manyCategories } from '../fixtures/rows';
 import { groupCatKey } from '../../src/core/colors';
@@ -104,5 +104,25 @@ describe('groups (M4)', () => {
     const { fc, s } = styled(colocated, { color_mode: 'ramp', color_ramp_col: 'value', legend_group_col: 'site' });
     expect(fc.features[0].properties._sv_group).toBeUndefined();
     expect(buildLegend(fc, s)!.categories).toBeUndefined();
+  });
+});
+
+describe('initialHidden (M4)', () => {
+  const hiddenFor = (fd: Record<string, unknown>) => {
+    const { fc, s } = styled(colocated, { color_cat_col: 'category', ...fd });
+    return initialHidden(buildLegend(fc, s), s);
+  };
+  test('named categories, as is or trimmed; unknown names ignored', () => {
+    expect(hiddenFor({ legend_hidden_cats: ' A ; nowhere' })).toEqual(['A']);
+  });
+  test('a group name hides all its entries', () => {
+    const keys = hiddenFor({ legend_group_col: 'site', legend_hidden_cats: 'site 1' });
+    expect(keys.length).toBeGreaterThan(1);
+    expect(keys.every(k => k.startsWith('site 1\u0001'))).toBe(true);
+  });
+  test('never every entry; nothing without check boxes or legend', () => {
+    expect(hiddenFor({ legend_hidden_cats: 'A;B;C;D' })).toEqual([]);
+    expect(hiddenFor({ legend_hidden_cats: 'A', legend_toggle: false })).toEqual([]);
+    expect(hiddenFor({ legend_hidden_cats: 'A', show_legend: false })).toEqual([]);
   });
 });

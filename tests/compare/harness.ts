@@ -27,6 +27,8 @@ export interface SeenLegend {
 export interface Seen {
   features: { geometry: unknown; properties: Record<string, unknown> }[];
   legend: SeenLegend | null;
+  /** Legend keys unchecked at open, sorted. */
+  hidden: string[];
   columns: unknown[];
   orderby: unknown[];
 }
@@ -79,6 +81,7 @@ function see(plugin: PluginConfig, fd: Fd, rows: Rows): Seen {
   return {
     features: fc.features.map(f => ({ geometry: f.geometry, properties: f.properties })),
     legend: seeLegend(props.legend),
+    hidden: [...((props.initialHidden ?? props.legendHidden ?? []) as string[])].sort(),
     columns: q.columns as unknown[],
     orderby: q.orderby as unknown[],
   };

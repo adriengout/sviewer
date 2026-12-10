@@ -335,6 +335,20 @@ describe('legend (M3)', () => {
     expect(lastSent(post!).data.features).toHaveLength(3);
   });
 
+  test('hidden at open; viewer changes kept across new data; new setting restarts (M4)', () => {
+    const { iframe, post, getByRole, rerender } = renderChart({ featureCollection: two, legend, legendToggle: true, legendHidden: ['A'], legendScope: 's1' });
+    message({ type: 'sv:ready' }, iframe!.contentWindow);
+    expect(lastSent(post!).data.features.map(f => f.properties._sv_cat)).toEqual(['B']);
+    expect((getByRole('checkbox', { name: 'A' }) as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(getByRole('checkbox', { name: 'A' }));
+    expect(lastSent(post!).data.features).toHaveLength(2);
+    rerender(<SviewerChart {...props({ featureCollection: { ...two }, legend, legendToggle: true, legendHidden: ['A'], legendScope: 's1' })} />);
+    expect((getByRole('checkbox', { name: 'A' }) as HTMLInputElement).checked).toBe(true);
+    rerender(<SviewerChart {...props({ featureCollection: { ...two }, legend, legendToggle: true, legendHidden: ['B'], legendScope: 's2' })} />);
+    expect((getByRole('checkbox', { name: 'B' }) as HTMLInputElement).checked).toBe(false);
+    expect((getByRole('checkbox', { name: 'A' }) as HTMLInputElement).checked).toBe(true);
+  });
+
   test('no check boxes when the setting is off', () => {
     const { queryByRole, getByRole } = renderChart({ featureCollection: two, legend, legendToggle: false });
     expect(getByRole('group', { name: 'Type' })).toBeTruthy();

@@ -73,7 +73,7 @@ export const LEDGER: Record<string, Fate> = {
   legend_color_label: { rule: 'legend-title' }, // M3 (D5) → legend_title
   legend_group_col: kept,
   legend_group_order: kept,
-  legend_hidden_cats: { pending: 'M4', note: 'groups hidden at open' },
+  legend_hidden_cats: kept,
   fill_mode: { pending: 'M5', note: 'fill / outline only' },
   group_outline: { pending: 'M5', note: 'outline only for some groups' },
   show_map_labels: { pending: 'M5', note: 'label toggle' },

@@ -12,7 +12,7 @@ import { SviewerResolver } from '../core/resolve';
 import { Lang } from '../i18n';
 import { rankCategories } from '../core/colors';
 import { publishCategories } from './categoryStore';
-import { buildLegend } from '../core/legend';
+import { buildLegend, initialHidden } from '../core/legend';
 import { dashboardIdFromUrl, labelColorsLoader } from './dashboardColors';
 
 interface QueryResult { data?: Row[]; error?: string; }
@@ -52,7 +52,9 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolve
       ownCatColors: s.colorCatColors,
       legend,
       legendToggle: s.legendToggle,
-      legendScope: `${s.colorCatCol}\u0000${isGrouped(s) ? s.legendGroupCol : ''}`,
+      legendHidden: initialHidden(legend, s),
+      // Viewer's check boxes kept across filters while these settings stay
+      legendScope: [s.colorCatCol, isGrouped(s) ? s.legendGroupCol : '', s.legendHiddenCats.join(';')].join('\u0000'),
       iframe: options.iframe,
       lang,
     };
