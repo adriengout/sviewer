@@ -77,7 +77,7 @@ export const fetch404 = () => Promise.resolve({ ok: false, status: 404, headers:
 
 /** Browser globals the bundles read: Explore page, French UI, fetch answering 404. */
 const PAGE = {
-  location: { href: PAGE_HREF },
+  location: { href: PAGE_HREF, pathname: new URL(PAGE_HREF).pathname },
   navigator: { language: 'fr' },
   document: { documentElement: { lang: 'fr' }, getElementById: () => null },
   fetch: fetch404,

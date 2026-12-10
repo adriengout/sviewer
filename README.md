@@ -119,6 +119,8 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 | Couleur fixe | Couleur appliquée à toutes les entités (mode couleur unique) |
 | Colonne catégorie | Colonne texte : une couleur par valeur (palette Tableau 10 + 2) ; au-delà de 12 valeurs, les moins fréquentes en gris |
 | Couleurs par catégorie | Une pastille par valeur pour choisir sa couleur (clavier : Tab puis Entrée), ou saisir `valeur:#code; …`. L'emporte sur la palette automatique |
+
+**Couleurs communes au tableau de bord** : dans le tableau de bord, *Modifier → Propriétés → Avancé*, métadonnées JSON, `"label_colors": {"Forêt": "#2ca02c"}`. Elles s'appliquent aux catégories sans couleur choisie dans le graphique, dans le tableau de bord seulement (pas dans l'éditeur du graphique).
 | Colonne taille | Colonne numérique → symboles proportionnels |
 | Mode de normalisation (taille) | Racine carrée (défaut), linéaire, log, quantile, Jenks |
 | Colonne rampe de couleurs | Colonne numérique → couleur graduée (remplace la couleur fixe) |

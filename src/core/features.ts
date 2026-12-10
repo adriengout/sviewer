@@ -170,3 +170,30 @@ export function shapePopup(fc: FeatureCollection, s: SviewerSettings): FeatureCo
     }),
   };
 }
+
+/**
+ * Dashboard colours (the dashboard's `label_colors`): a category the chart has
+ * no colour of its own for takes the dashboard's colour for that label, if any.
+ * Labels are matched as is, then trimmed (Superset trims them when storing).
+ * Same object back when nothing changes.
+ */
+export function applyDashboardColors(
+  fc: FeatureCollection,
+  dashboard: Map<string, string>,
+  own: Map<string, string>,
+): FeatureCollection {
+  if (dashboard.size === 0) return fc;
+  const colorOf = (cat: string) => {
+    if (own.has(cat) || own.has(cat.trim())) return undefined;
+    return dashboard.get(cat) ?? dashboard.get(cat.trim());
+  };
+  let changed = false;
+  const features = fc.features.map(f => {
+    const cat = f.properties._sv_cat;
+    const color = typeof cat === 'string' ? colorOf(cat) : undefined;
+    if (!color) return f;
+    changed = true;
+    return { ...f, properties: { ...f.properties, _sv_color: color } };
+  });
+  return changed ? { ...fc, features } : fc;
+}

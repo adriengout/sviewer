@@ -7,7 +7,7 @@
  */
 
 import React, { useCallback, useEffect, useRef, useMemo, useState } from 'react';
-import { FeatureCollection } from '../core/features';
+import { applyDashboardColors, FeatureCollection } from '../core/features';
 import { Bridge, LEGACY_BRIDGE, mergeReady, parseReady } from '../core/protocol';
 import { buildIframeSrc, hasLayersParam } from '../core/sviewerUrl';
 import { IframeOptions } from '../options';
@@ -30,16 +30,36 @@ export interface SviewerChartProps {
   queryError: string;
   /** null = no query result yet */
   featureCollection: FeatureCollection | null;
+  /** On a dashboard, in category mode: loads the dashboard's label colours. */
+  labelColors?: (() => Promise<Map<string, string>>) | null;
+  /** The chart's own category colours: dashboard colours never replace them. */
+  ownCatColors?: Map<string, string>;
   iframe: IframeOptions;
   /** UI language of the messages */
   lang: Lang;
 }
 
+const NO_COLORS = new Map<string, string>();
+
 export default function SviewerChart(props: SviewerChartProps) {
   const {
     width, height, sviewerUrl, candidates, resolver, urlParams,
-    sliceName, autoZoom, queryError, featureCollection, iframe, lang,
+    sliceName, autoZoom, queryError, featureCollection: drawn, iframe, lang,
+    labelColors = null, ownCatColors = NO_COLORS,
   } = props;
+
+  // Dashboard label colours, once loaded, recolour categories the chart left automatic
+  const [dashColors, setDashColors] = useState<Map<string, string>>(NO_COLORS);
+  useEffect(() => {
+    if (!labelColors) return undefined;
+    let live = true;
+    labelColors().then(c => { if (live) setDashColors(c); });
+    return () => { live = false; };
+  }, [labelColors]);
+  const featureCollection = useMemo(
+    () => (drawn && labelColors ? applyDashboardColors(drawn, dashColors, ownCatColors) : drawn),
+    [drawn, labelColors, dashColors, ownCatColors],
+  );
   const t = translator(lang);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);

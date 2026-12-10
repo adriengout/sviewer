@@ -1,4 +1,4 @@
-import { applyIds, buildFeatureCollection, lerpColor, MAX_RADIUS, MIN_RADIUS, shapePopup, styleFeatures } from '../../src/core/features';
+import { applyDashboardColors, applyIds, buildFeatureCollection, lerpColor, MAX_RADIUS, MIN_RADIUS, shapePopup, styleFeatures } from '../../src/core/features';
 import { readSettings } from '../../src/core/settings';
 import { colocated, lines, nested, nulls } from '../fixtures/rows';
 
@@ -202,5 +202,20 @@ describe('category colours', () => {
   test('category mode without its column: fixed colour', () => {
     const out = styleFeatures(fc, s({ color_mode: 'category', feature_color: { r: 1, g: 2, b: 3, a: 1 } }));
     expect(out.features[0].properties._sv_color).toBe('rgba(1,2,3,1)');
+  });
+});
+
+describe('applyDashboardColors', () => {
+  const fc = {
+    type: 'FeatureCollection' as const,
+    features: ['A', ' B ', 'C'].map(c => ({ type: 'Feature' as const, geometry: {}, properties: { _sv_cat: c, _sv_color: 'auto' } as Record<string, unknown> })),
+  };
+  test('dashboard colour for categories without their own, labels matched trimmed', () => {
+    const out = applyDashboardColors(fc, new Map([['A', '#a'], ['B', '#b'], ['C', '#c']]), new Map([['C', '#own']]));
+    expect(out.features.map(f => f.properties._sv_color)).toEqual(['#a', '#b', 'auto']);
+  });
+  test('nothing to apply: same object back', () => {
+    expect(applyDashboardColors(fc, new Map(), new Map())).toBe(fc);
+    expect(applyDashboardColors(fc, new Map([['Z', '#z']]), new Map())).toBe(fc);
   });
 });

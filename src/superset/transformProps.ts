@@ -12,6 +12,7 @@ import { SviewerResolver } from '../core/resolve';
 import { Lang } from '../i18n';
 import { rankCategories } from '../core/colors';
 import { publishCategories } from './categoryStore';
+import { dashboardIdFromUrl, labelColorsLoader } from './dashboardColors';
 
 interface QueryResult { data?: Row[]; error?: string; }
 
@@ -27,6 +28,7 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolve
       ? shapePopup(applyIds(styleFeatures(buildFeatureCollection(rows, s), s), s), s)
       : null;
     const url = parseSviewerUrl(s.sviewerUrl, window.location.href);
+    const dashboard = dashboardIdFromUrl();
     // For the "Category colours" control in Explore: the categories just drawn
     if (fc && s.colorMode === 'category' && s.colorCatCol) {
       publishCategories(s.colorCatCol, rankCategories(fc.features.map(f => String(f.properties._sv_cat ?? ''))));
@@ -43,6 +45,9 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolve
       autoZoom: s.autoZoom,
       queryError: query?.error || '',
       featureCollection: fc,
+      // Dashboard label colours: on a dashboard, in category mode only
+      labelColors: dashboard && s.colorMode === 'category' && s.colorCatCol ? labelColorsLoader(dashboard) : null,
+      ownCatColors: s.colorCatColors,
       iframe: options.iframe,
       lang,
     };

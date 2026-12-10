@@ -243,3 +243,30 @@ describe('sViewer lookup (no URL in the chart)', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe('dashboard label colours (M2)', () => {
+  const styled = {
+    type: 'FeatureCollection' as const,
+    features: [
+      { type: 'Feature' as const, geometry: { type: 'Point', coordinates: [0, 0] }, properties: { _sv_cat: 'A', _sv_color: '#4e79a7' } },
+      { type: 'Feature' as const, geometry: { type: 'Point', coordinates: [1, 1] }, properties: { _sv_cat: 'B', _sv_color: '#000000' } },
+    ],
+  };
+
+  test('categories without a chart colour take the dashboard\'s; the chart\'s own win', async () => {
+    const labelColors = jest.fn(async () => new Map([['A', '#ff0000'], ['B', '#00ff00']]));
+    const { iframe, post } = renderChart({ featureCollection: styled, labelColors, ownCatColors: new Map([['B', '#000000']]) });
+    await act(async () => { await Promise.resolve(); });
+    message({ type: 'sv:ready' }, iframe!.contentWindow);
+    const calls = post!.mock.calls;
+    const sent = (calls[calls.length - 1][0] as { data: typeof styled }).data;
+    expect(sent.features.map(f => f.properties._sv_color)).toEqual(['#ff0000', '#000000']);
+    expect(labelColors).toHaveBeenCalledTimes(1);
+  });
+
+  test('no loader (Explore, other modes): features sent as drawn', () => {
+    const { iframe, post } = renderChart({ featureCollection: styled });
+    message({ type: 'sv:ready' }, iframe!.contentWindow);
+    expect(post).toHaveBeenLastCalledWith({ type: 'sv:geojson', data: styled, autoZoom: false }, 'https://sv.example');
+  });
+});
