@@ -19,7 +19,8 @@
     "dev": "webpack --mode development --watch",
     "lint": "eslint src/ tests/",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "test:evo": "npm run build:dynamic && jest tests/compare --testPathIgnorePatterns=/node_modules/"
   },
   "peerDependencies": {
     "@superset-ui/chart-controls": "*",

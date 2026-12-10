@@ -89,6 +89,21 @@ the plugin's code is in the built assets. Ends with `V1 OK` or `V1 FAILED: <step
 Independent of the dev stack above (separate git worktree). Re-run on each Superset version
 we claim to support (change `TAG` in the script).
 
+## Comparison with evo (L2)
+
+Runs evo's plugin and ours on the same rows and compares what the map shows (features) and
+what Superset queries. Evo's committed bundle is read from git (`evo/main`) into memory:
+nothing from evo is copied into this tree.
+
+```bash
+git fetch evo                 # remote https://github.com/mgtlbn/sviewer-superset-plugin (read-only)
+npm run test:evo              # rebuilds dist/, then tests/compare/
+EVO_REF=<commit> npm run test:evo   # against another evo version
+```
+
+Not part of `npm test` (needs the `evo` remote). Each milestone keeps it green and adds the
+golden cases of its migration rules.
+
 ## Stop / remove
 
 ```bash
