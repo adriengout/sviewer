@@ -193,12 +193,15 @@ SV_TESTS.push({
     group: 'LoadExtension',
     type: 'visual',
     timeout: 8000,
+    // Fixed profile + language: the button is found by its translated aria-label
+    params: { c: 'test', lang: 'en' },
     assert: function(hardConfig, event, queryDOM) {
         return SVRunner.apiCall('loadExtension', ['print']).then(function() {
             // Print extension fetches i18n then registers onMapReady — wait briefly
             var attempts = 0;
             function poll() {
-                return queryDOM('.bi-printer', 'tagName').then(function(r) {
+                // The print button uses an inline SVG icon (no .bi-printer font class)
+                return queryDOM('#sv-panel-controls button[aria-label="Print"]', 'tagName').then(function(r) {
                     if (r.found) { return; }
                     if (++attempts > 20) { throw new Error('Print toolbar button never appeared'); }
                     return new Promise(function(res) { setTimeout(res, 100); }).then(poll);

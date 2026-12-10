@@ -135,7 +135,9 @@
         return tests.reduce(function(chain, test) {
             return chain.then(function(results) {
                 renderRunning(test);
-                return run(test).then(function(result) {
+                // Go through the public SVRunner.run so suite-level overrides apply
+                // (12-embed-mode.js routes embed tests to embed-host.html this way).
+                return window.SVRunner.run(test).then(function(result) {
                     results.push(result);
                     renderResult(result);
                     return results;
