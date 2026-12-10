@@ -6,31 +6,6 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [0.20.0] - 2026-06-11
 
-### Added
-
-- **Extension `tide` 1.1 — modèle de marée harmonique FES2022 (EXPÉRIMENTAL).**
-  La marée n'est plus tirée d'un modèle météo mais **calculée localement** dans le
-  navigateur par **synthèse harmonique** des constituants du modèle global FES2022
-  (CNES/LEGOS/NOVELTIS/CLS, AVISO), calée sur les RAM SHOM.
-  - **Toute date, sans horizon** (passée ou future, domaine FES 1700–2100) et
-    **hors-ligne** : les constituants par port (34, ~80 ko) sont livrés.
-  - **Moteur `tide-engine.js`** (BSD-3, sans dépendance) reproduisant la formule de
-    Darwin de PyFES/LIBFES ; validé maille par maille (JS vs PyFES ~1,4 cm ; JS vs
-    SHOM ~3,8 cm à Concarneau ; médiane 14 ports ~7 cm).
-  - **Indicateur de qualité par port** mesuré face au SHOM, en **hauteur** (cm) ET
-    en **heure** (min), affiché à côté des repères PM/BM : 🟢 fiable (mer ouverte,
-    ~5 cm) / 🟡 indicatif / 🔴 approximatif (estuaire/ria — résolution de grille).
-  - **Cadre expérimental affiché partout** : ne remplace pas le SHOM, non destiné à
-    la navigation ; note technique `MODEL.md` (méthode, validation, limites).
-  - Open-Meteo **retiré comme source de marée** (vent/vagues/courants Open-Meteo
-    inchangés). Plus aucun appel réseau pour la courbe de marée.
-- **Onglet « Carte »** : fond de carte **hors-ligne PMTiles** (sélecteur de fichier
-  local, BSD-3, lecture par plages, zéro réseau) + **bascules de superpositions**
-  (Bathymétrie / Courants / Amers) — visibilité seule, le moteur de calcul reste
-  actif (sonde + courbe).
-- **`tide_open=1`** : ouverture automatique de l'outil au chargement.
-- Bouton de la barre d'outils : icône **voilier**.
-
 ### Fixed
 
 - **Panneau dock (bas) sous les boutons de carte** — le dock héritait du z-index du
@@ -40,38 +15,6 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [0.19.0] - 2026-06-08
 
-### Added
-
-- **Extension `tide` 1.0** — l'outil passe d'une visualisation de marée à un
-  **préparateur de sortie côtière à la journée** :
-  - **Onglet Vagues** (Open-Meteo Marine) : hauteur significative + houle + période
-    + direction, graphe uPlot, badge et provenance. Modèle global → honnête « vague
-    au large » (grossier près des côtes abritées).
-  - **Onglet Vent en nœuds** (l'unité du marin ; données récupérées en km/h,
-    converties à l'affichage) + **lignes de référence Beaufort**.
-  - **Sonde de profondeur au clic** : GetFeatureInfo sur la bathymétrie rendue →
-    hauteur d'eau et **marge sous la quille** au point cliqué, signes ± explicites,
-    couleurs calées sur la rampe ; recalcul au défilement curseur/tirant d'eau ;
-    **caution amber** sur un vide de données (jamais lu comme eau sûre).
-  - **Marnage du jour** (réel) + **coefficient ~ approché** aux repères PM/BM
-    (méthode énoncée dans Données — pas le coef officiel SHOM).
-  - **Amers OpenSeaMap** (XYZ, permanents) et **courants de marée SHOM** (WMTS,
-    auto-déduits de l'instant, référencés Brest) en superposition.
-  - **Échelle nautique** propre à l'outil (nm, bascule en mètres sous ~500 m),
-    haut-centre, suit le thème clair/sombre.
-  - **Deux repères temps partagés** (maintenant / instant choisi) sur les trois
-    graphes ; **clic sur n'importe quel graphe** engage l'instant partout.
-  - **Badge carte** glyphé (date/heure · hauteur · vent kn · vagues m) lié au
-    curseur, visible dock masqué.
-  - **WMS mer tuilé 512×512** (`TileWMS`) : rendu SLD parallèle + caché par tuile
-    (bien plus rapide sur grand écran haute résolution).
-  - **Persistance hors-ligne** (localStorage) marée/vent/vagues/Brest/port ;
-    bathymétrie + sonde restent en ligne.
-  - **UX mobile** : bouton port (icône + nom), menu tirant d'eau (pas 10 cm), axes
-    gras lisibles au soleil (HH:MM puis JJ/MM), cibles tactiles ≥ 44 px.
-  - **Robustesse horizon** : `end_date` borné + auto-correction sur l'erreur de
-    plage Open-Meteo (relance plafonnée), au-delà → « Pas de prévision ».
-
 ### Fixed
 
 - **Mobile : la carte ne répondait plus à l'ouverture d'un panneau.** Le voile
@@ -80,33 +23,6 @@ Versioning: [Semantic Versioning](https://semver.org/).
   panneau couvre la carte par son propre élément (cœur, touche tous les panneaux).
 
 ## [0.18.0] - 2026-06-07
-
-### Added
-
-- **Extension `tide` (Marée).** Visualise l'étendue de la mer prévue sur une zone
-  côtière pour une date/heure choisie. La bathymétrie SHOM (`shom:bathy_5m`) est
-  peinte bleu (immergé) / orange (découvert) de part et d'autre du niveau de la
-  mer, donné par une courbe de marée interactive (uPlot) que l'utilisateur fait
-  défiler. Données :
-  - **Port + référence verticale** via les RAM (Références Altimétriques
-    Maritimes, WFS ouvert SHOM, sans clé) : `zh_ref` donne la séparation zéro
-    hydrographique → IGN69.
-  - **Courbe de marée** via Open-Meteo Marine (gratuit, sans clé, CORS ouvert →
-    appel direct, sans backend ni proxy), **calée sur les RAM** (la moyenne du
-    jour est ancrée sur le niveau moyen IGN69 du port) — accord ~5-10 cm avec le
-    SHOM.
-  - **Seuil mer/terre** calculé côté serveur par SLD inline sur le WMS (aucune
-    valeur de terrain ne transite par le navigateur).
-  - **Curseur tirant d'eau** (0–3 m) : signale les zones d'échouage pour un bateau.
-  - Navigation de date (fetch fenêtré 14 jours, un seul appel ; cache par jour),
-    lecture double-référentiel (ZH + IGN69), ligne « maintenant » + instant
-    sélectionné sur le graphe, 2 onglets (Marée / Données) adaptés mobile.
-  - Paramètres d'URL permanents `tide_port` / `tide_t` / `tide_draft` /
-    `tide_minzoom`, reflétés en continu dans la barre d'adresse (lien partageable).
-  - **Outil de visualisation de marée prédite, non destiné à la navigation**
-    (marée astronomique modélisée ; surcote/houle/pression non garanties). Toute
-    donnée source (origine, date, valeur) affichée — traçabilité scientifique.
-    Voir `ext/tide/SPEC.md`.
 
 ### Changed
 
