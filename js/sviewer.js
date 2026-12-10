@@ -334,8 +334,12 @@ window.SViewer.app = (function() {
             var _wmsErrTimer = null;
             wmsSource.on('tileloaderror', function() {
                 loadingBar.end();
-                clearTimeout(_wmsErrTimer);
+                // Show the banner 2 s after the FIRST error. Do not restart the timer on
+                // each failed tile: a broken service keeps failing while the map renders,
+                // which would postpone the banner indefinitely.
+                if (_wmsErrTimer) { return; }
                 _wmsErrTimer = setTimeout(function() {
+                    _wmsErrTimer = null;
                     var bannerId = 'sv-wms-err-' + self.options.layername.replace(/\W/g, '_');
                     if (document.getElementById(bannerId)) { return; }
                     var banner = document.createElement('div');
