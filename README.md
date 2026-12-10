@@ -239,6 +239,8 @@ npm run migrate -- --url https://mon-serveur/superset --apply --all
 
 À faire sur Superset 5 tant que les deux plugins sont chargés (comparaison avec la version evo), avant la montée en version 6.
 
+Procédure complète (prérequis, vérifications, retour arrière, dépannage, passage à Superset 6) : [docs/MIGRATION.md](docs/MIGRATION.md).
+
 ## Limitations connues
 
 | Sujet | État |
