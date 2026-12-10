@@ -18,6 +18,8 @@ SV_TESTS.push({
     label: 'hasExtension("me") returns false before load',
     group: 'LoadExtension',
     type: 'visual',
+    // Pin the committed test profile: the local customConfig.js may list boot extensions
+    params: { c: 'test' },
     assert: function() {
         return SVRunner.apiCall('hasExtension', ['me']).then(function(v) {
             if (v !== false) { throw new Error('expected false, got ' + JSON.stringify(v)); }
@@ -32,6 +34,8 @@ SV_TESTS.push({
     label: 'loadedExtensions() returns [] when no ?ext= or customConfig.extensions',
     group: 'LoadExtension',
     type: 'visual',
+    // Pin the committed test profile: the local customConfig.js may list boot extensions
+    params: { c: 'test' },
     assert: function() {
         return SVRunner.apiCall('loadedExtensions', []).then(function(v) {
             if (!Array.isArray(v)) { throw new Error('expected array, got ' + typeof v); }
