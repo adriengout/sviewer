@@ -61,6 +61,12 @@ describe('createResolver', () => {
     await expect(r.find(['/sviewer/'])).resolves.toMatchObject({ status: 'none' });
   });
 
+  test('a probe that throws before returning a promise counts as absent', async () => {
+    // e.g. window.fetch missing: fetchProbe(undefined) throws synchronously
+    const r = createResolver(() => { throw new TypeError('fetch is not a function'); }, page);
+    await expect(r.find(['/sviewer/'])).resolves.toMatchObject({ status: 'none' });
+  });
+
   test('peek: pending until probed, then the cached answer', async () => {
     const r = createResolver(async () => true, page);
     expect(r.peek(['/sviewer/'])).toEqual({ status: 'pending' });

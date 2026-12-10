@@ -62,7 +62,8 @@ export function createResolver(probe: Probe, pageHref: () => string): SviewerRes
   function probeOnce(base: string): Promise<boolean> {
     let p = probes.get(base);
     if (!p) {
-      p = probe(base).catch(() => false).then(ok => {
+      // Inside then(): a probe that throws synchronously also counts as absent
+      p = Promise.resolve().then(() => probe(base)).catch(() => false).then(ok => {
         known.set(base, ok);
         return ok;
       });
