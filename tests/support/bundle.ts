@@ -103,14 +103,18 @@ export function loadBundle(code: string): PluginConfig {
 
 /** Git ref of the evo source (remote `evo`, read-only). Override with EVO_REF. */
 export const EVO_REF = process.env.EVO_REF || 'evo/main';
-const EVO_BUNDLE = 'dist/superset-plugin-chart-sviewer.js';
+/** Our plugin 0.1.0 as split from sViewer: what 0.1 charts were saved with. */
+export const V01_REF = '3c428be';
+const BUNDLE = 'dist/superset-plugin-chart-sviewer.js';
 const ROOT = path.resolve(__dirname, '..', '..');
 
-/** Evo's committed bundle, read from git into memory: no file is written. */
-export function loadEvoBundle(ref = EVO_REF): PluginConfig {
-  const code = execFileSync('git', ['-C', ROOT, 'show', `${ref}:${EVO_BUNDLE}`], { encoding: 'utf8', maxBuffer: 64 << 20 });
+/** A committed bundle, read from git into memory: no file is written. */
+export function loadBundleAt(ref: string): PluginConfig {
+  const code = execFileSync('git', ['-C', ROOT, 'show', `${ref}:${BUNDLE}`], { encoding: 'utf8', maxBuffer: 64 << 20 });
   return loadBundle(code);
 }
+
+export const loadEvoBundle = (ref = EVO_REF) => loadBundleAt(ref);
 
 /** Control names of a control panel, in panel order (string shortcuts included). */
 export function controlNames(panel: PluginConfig['controlPanel']): string[] {

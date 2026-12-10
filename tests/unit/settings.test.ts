@@ -20,10 +20,10 @@ describe('readSettings', () => {
   });
 
   test('snake_case (buildQuery) and camelCase (transformProps) read the same', () => {
-    const snake = { geom_mode: 'latlon', lat_col: 'y', lon_col: 'x', label_col: 'n',
+    const snake = { geom_mode: 'latlon', lat_col: 'y', lon_col: 'x', label_template: ' {{n}} ',
       size_col: 'v', size_mode: 'jenks', sort_col: 'v', sort_desc: false, auto_zoom: true,
       sviewer_url: 'https://h/sviewer/' };
-    const camel = { geomMode: 'latlon', latCol: 'y', lonCol: 'x', labelCol: 'n',
+    const camel = { geomMode: 'latlon', latCol: 'y', lonCol: 'x', labelTemplate: '{{n}}',
       sizeCol: 'v', sizeMode: 'jenks', sortCol: 'v', sortDesc: false, autoZoom: true,
       sviewerUrl: 'https://h/sviewer/' };
     expect(readSettings(snake)).toEqual(readSettings(camel));

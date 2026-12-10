@@ -4,6 +4,7 @@
  * what Superset queries (columns, order by).
  *
  * Evo: committed bundle read from git (tests/support/bundle.ts, EVO_REF).
+ * 0.1: our own 0.1.0 bundle, read from git the same way (V01_REF).
  * Ours: dist/ (the dynamic bundle; `npm run test:evo` rebuilds it first).
  *
  * Golden migration tests (PLAN §8) use it as:
@@ -12,7 +13,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { loadBundle, loadEvoBundle, PluginConfig, toCamel } from '../support/bundle';
+import { loadBundle, loadBundleAt, loadEvoBundle, PluginConfig, toCamel, V01_REF } from '../support/bundle';
 
 type Fd = Record<string, unknown>;
 type Rows = Record<string, unknown>[];
@@ -26,8 +27,10 @@ export interface Seen {
 const DIST = path.resolve(__dirname, '..', '..', 'dist', 'superset-plugin-chart-sviewer.js');
 
 let evoPlugin: PluginConfig | null = null;
+let v01Plugin: PluginConfig | null = null;
 let ourPlugin: PluginConfig | null = null;
 export const evoBundle = () => (evoPlugin ||= loadEvoBundle());
+export const v01Bundle = () => (v01Plugin ||= loadBundleAt(V01_REF));
 export const ourBundle = () => (ourPlugin ||= loadBundle(fs.readFileSync(DIST, 'utf8')));
 
 /** Both plugins need a URL they accept: evo only allows geobretagne.fr. */
@@ -50,4 +53,6 @@ function see(plugin: PluginConfig, fd: Fd, rows: Rows): Seen {
 }
 
 export const evo = (fd: Fd, rows: Rows) => see(evoBundle(), fd, rows);
+/** Our plugin 0.1.0 (V01_REF): golden reference for 0.1 charts. */
+export const v01 = (fd: Fd, rows: Rows) => see(v01Bundle(), fd, rows);
 export const ours = (fd: Fd, rows: Rows) => see(ourBundle(), fd, rows);

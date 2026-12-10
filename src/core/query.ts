@@ -4,6 +4,7 @@
  * Pure: no React, no Superset import.
  */
 
+import { templateColumns } from './label';
 import { SviewerSettings } from './settings';
 
 /** Selected columns, without duplicates, geometry first. */
@@ -17,7 +18,7 @@ export function queryColumns(s: SviewerSettings): string[] {
     add(s.lonCol);
   }
   add(s.idCol);
-  add(s.labelCol);
+  templateColumns(s.labelTemplate).forEach(add);
   add(s.sizeCol);
   add(s.colorRampCol);
   return cols;

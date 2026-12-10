@@ -109,7 +109,20 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
           [columnSelect('lat_col', t('latCol'), t('latColHelp'))],
           [columnSelect('lon_col', t('lonCol'), t('lonColHelp'))],
           [columnSelect('id_col', t('idCol'), t('idColHelp'))],
-          [columnSelect('label_col', t('labelCol'), t('labelColHelp'))],
+          [
+            {
+              name: 'label_template',
+              config: {
+                type: 'TextControl',
+                label: t('labelTemplate'),
+                description: t('labelTemplateHelp'),
+                placeholder: t('labelTemplatePlaceholder'),
+                default: '',
+                // Its columns are queried: changes need a new query
+                renderTrigger: false,
+              },
+            },
+          ],
         ],
       },
       {

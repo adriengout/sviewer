@@ -27,6 +27,7 @@ const shared: Record<string, Record<string, unknown>> = {
   },
   'fixed colour': { geom_col: 'geojson', feature_color: { r: 200, g: 0, b: 0, a: 0.8 } },
   'sort ascending': { geom_col: 'geojson', sort_col: 'value', sort_desc: false },
+  'label template': { geom_col: 'geojson', label_template: '{{name}} ({{ value }}) {{missing}}' },
 };
 
 test('evo bundle registers its own chart type', () => {
@@ -37,15 +38,6 @@ describe.each(Object.entries(shared))('shared setting: %s', (_label, fd) => {
   test.each(fixtures)('%s: same features and query', (_name, data) => {
     expect(ours(fd, data)).toEqual(evo(fd, data));
   });
-});
-
-// D4: 0.1 label_col became evo's label_template. The label-template rule
-// relies on this equivalence: label_col = c  <=>  label_template = "{{c}}".
-test.each(fixtures)('%s: label_col c shows what label_template "{{c}}" shows', (_name, data) => {
-  const base = { geom_col: 'geojson' };
-  const a = ours({ ...base, label_col: 'name' }, data);
-  const b = evo({ ...base, label_template: '{{name}}' }, data);
-  expect(a.features).toEqual(b.features);
 });
 
 // The migration ledger lists evo's settings by hand: it must match evo's panel

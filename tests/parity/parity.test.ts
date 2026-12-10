@@ -79,7 +79,7 @@ const settings: Record<string, Record<string, unknown>> = {
   'lat/lon': { geom_mode: 'latlon', lat_col: 'lat', lon_col: 'lon' },
   'size + ramp + label + sort': {
     geom_col: 'geojson', size_col: 'value', size_mode: 'log', color_ramp_col: 'value',
-    color_ramp_mode: 'rank', label_col: 'name', sort_col: 'value', sort_desc: false, auto_zoom: true,
+    color_ramp_mode: 'rank', label_template: '{{name}} ({{ value }})', sort_col: 'value', sort_desc: false, auto_zoom: true,
   },
   'sViewer URL with parameters': { geom_col: 'geojson', sviewer_url: 'https://h.example/sviewer/?x=1&layers=a:b&title=T' },
   'relative sViewer URL': { geom_col: 'geojson', sviewer_url: '/sviewer/' },

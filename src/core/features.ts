@@ -6,6 +6,7 @@
  */
 
 import { normalizeValues } from './classify';
+import { renderLabel } from './label';
 import { RgbaColor, SviewerSettings } from './settings';
 
 export type Row = Record<string, unknown>;
@@ -99,7 +100,7 @@ export function styleFeatures(fc: FeatureCollection, s: SviewerSettings): Featur
   const fixedColor = s.featureColor ? rgbaCss(s.featureColor) : '';
   const colors = s.colorRampCol ? rampColors(fc.features, s) : null;
   const sizes = s.sizeCol ? radii(fc.features, s) : null;
-  if (!fixedColor && !colors && !s.labelCol && !sizes) return fc;
+  if (!fixedColor && !colors && !s.labelTemplate && !sizes) return fc;
 
   return {
     ...fc,
@@ -107,7 +108,10 @@ export function styleFeatures(fc: FeatureCollection, s: SviewerSettings): Featur
       const props = { ...f.properties };
       if (colors) props._sv_color = colors[i];
       else if (fixedColor) props._sv_color = fixedColor;
-      if (s.labelCol && props[s.labelCol] != null) props._label = props[s.labelCol];
+      if (s.labelTemplate) {
+        const label = renderLabel(s.labelTemplate, props);
+        if (label) props._label = label;
+      }
       if (sizes) props._sv_radius = Math.round(sizes[i]);
       return { ...f, properties: props };
     }),

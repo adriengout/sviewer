@@ -22,7 +22,8 @@ export interface SviewerSettings {
   lonCol: string;
   /** Unique id per feature; '' = none. */
   idCol: string;
-  labelCol: string;
+  /** Label template with {{column}} placeholders (core/label.ts); '' = no label. */
+  labelTemplate: string;
   sortCol: string;
   sortDesc: boolean;
   /** Random order before the row limit, when no sort column. */
@@ -81,7 +82,7 @@ export function readSettings(formData: unknown): SviewerSettings {
     latCol: str(fd, 'lat_col'),
     lonCol: str(fd, 'lon_col'),
     idCol: str(fd, 'id_col'),
-    labelCol: str(fd, 'label_col'),
+    labelTemplate: str(fd, 'label_template').trim(),
     sortCol: str(fd, 'sort_col'),
     sortDesc: sortDesc === undefined || sortDesc === null ? true : !!sortDesc,
     randomSample: !!pick(fd, 'random_sample'),

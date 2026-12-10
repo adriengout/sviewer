@@ -11,12 +11,12 @@ describe('queryColumns', () => {
   });
 
   test('styling columns added once each', () => {
-    const s = readSettings({ geom_col: 'g', label_col: 'v', size_col: 'v', color_ramp_col: 'w' });
+    const s = readSettings({ geom_col: 'g', label_template: '{{v}}', size_col: 'v', color_ramp_col: 'w' });
     expect(queryColumns(s)).toEqual(['g', 'v', 'w']);
   });
 
   test('id column right after the geometry (as evo)', () => {
-    expect(queryColumns(readSettings({ geom_col: 'g', id_col: 'id', label_col: 'n', size_col: 'id' }))).toEqual(['g', 'id', 'n']);
+    expect(queryColumns(readSettings({ geom_col: 'g', id_col: 'id', label_template: '{{n}}', size_col: 'id' }))).toEqual(['g', 'id', 'n']);
   });
 
   test('lat/lon mode with missing columns asks for nothing undefined', () => {

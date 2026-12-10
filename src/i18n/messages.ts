@@ -101,17 +101,23 @@ export const MESSAGES = m({
     es: 'Un valor único por entidad (p. ej. id, NIF). Oculto en la ficha. Útil con la muestra aleatoria, que si no fusiona las filas idénticas.',
     de: 'Ein eindeutiger Wert pro Objekt (z. B. ID, Handelsregisternummer). Im Popup ausgeblendet. Nützlich mit der Zufallsstichprobe, die sonst gleiche Zeilen zusammenführt.',
   },
-  labelCol: {
-    fr: 'Colonne libellé (optionnel)',
-    en: 'Label column (optional)',
-    es: 'Columna de etiqueta (opcional)',
-    de: 'Beschriftungsspalte (optional)',
+  labelTemplate: {
+    fr: 'Libellé des entités (optionnel)',
+    en: 'Feature label (optional)',
+    es: 'Etiqueta de las entidades (opcional)',
+    de: 'Objektbeschriftung (optional)',
   },
-  labelColHelp: {
-    fr: 'Colonne contenant le libellé',
-    en: 'Column holding the label',
-    es: 'Columna con la etiqueta',
-    de: 'Spalte mit der Beschriftung',
+  labelTemplateHelp: {
+    fr: 'Modèle avec {{nom_colonne}}, ex. : {{nom}} ({{commune}}). Les colonnes du modèle sont demandées automatiquement (cliquer « Mettre à jour le graphique » après modification). Vide : pas de libellé sur la carte.',
+    en: 'Template with {{column_name}}, e.g. {{name}} ({{town}}). The template\'s columns are queried automatically (click "Update chart" after a change). Empty: no label on the map.',
+    es: 'Plantilla con {{nombre_columna}}, p. ej. {{nombre}} ({{municipio}}). Las columnas de la plantilla se consultan automáticamente (pulse «Actualizar gráfico» tras un cambio). Vacío: sin etiqueta en el mapa.',
+    de: 'Vorlage mit {{spaltenname}}, z. B. {{name}} ({{gemeinde}}). Die Spalten der Vorlage werden automatisch abgefragt (nach einer Änderung „Diagramm aktualisieren“ klicken). Leer: keine Beschriftung auf der Karte.',
+  },
+  labelTemplatePlaceholder: {
+    fr: '{{nom}} ({{commune}})',
+    en: '{{name}} ({{town}})',
+    es: '{{nombre}} ({{municipio}})',
+    de: '{{name}} ({{gemeinde}})',
   },
 
   // --- Symbology ---

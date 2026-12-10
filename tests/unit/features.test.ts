@@ -71,7 +71,7 @@ describe('styleFeatures', () => {
   });
 
   test('label: copied when present, absent for NULL', () => {
-    const out = styleFeatures(fc, readSettings({ label_col: 'label' }));
+    const out = styleFeatures(fc, readSettings({ label_template: '{{label}}' }));
     expect(out.features[0].properties._label).toBe('label 1');
     const nullLabel = out.features.find(f => f.properties.label === null)!;
     expect(nullLabel.properties).not.toHaveProperty('_label');
@@ -90,7 +90,7 @@ describe('styleFeatures', () => {
   });
 
   test('input is not mutated', () => {
-    styleFeatures(fc, readSettings({ label_col: 'label', size_col: 'value' }));
+    styleFeatures(fc, readSettings({ label_template: '{{label}}', size_col: 'value' }));
     expect(fc.features[0].properties).not.toHaveProperty('_label');
   });
 });

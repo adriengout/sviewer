@@ -6,6 +6,7 @@
 import { migrate, SOURCE_VIZ_TYPES } from '../../migrate/migrate';
 import { RULES } from '../../migrate/rules';
 import { FormData } from '../../migrate/rules/types';
+import { labelTemplate } from '../../migrate/rules/label-template';
 import { vizType } from '../../migrate/rules/viz-type';
 
 /** Form data as saved by each source plugin; every rule sees all of them. */
@@ -85,5 +86,29 @@ describe('viz-type', () => {
   test('already sviewer_map: same object back', () => {
     const fd = { viz_type: 'sviewer_map' };
     expect(vizType.apply(fd)).toBe(fd);
+  });
+});
+
+describe('label-template (D4)', () => {
+  test.each([
+    ['label column → template', { label_col: 'name', size_col: 'v' }, { label_template: '{{name}}', size_col: 'v' }],
+    ['empty label column → dropped, no template', { label_col: '' }, {}],
+    ['null label column → dropped', { label_col: null }, {}],
+    ['a template already set wins', { label_col: 'name', label_template: '{{a}} {{b}}' }, { label_template: '{{a}} {{b}}' }],
+    ['blank template is replaced', { label_col: 'name', label_template: '  ' }, { label_template: '{{name}}' }],
+  ])('%s', (_l, before, after) => {
+    expect(labelTemplate.apply({ viz_type: 'sviewer_map', ...before })).toEqual({ viz_type: 'sviewer_map', ...after });
+  });
+
+  test('no label column: same object back', () => {
+    const fd = { viz_type: 'sviewer_map', label_template: '{{x}}' };
+    expect(labelTemplate.apply(fd)).toBe(fd);
+  });
+
+  test('only on 0.1 charts (evo charts never had label_col)', () => {
+    expect(migrate({ viz_type: 'sviewer_map', label_col: 'n' })).toEqual({
+      formData: { viz_type: 'sviewer_map', label_template: '{{n}}' }, applied: ['label-template'],
+    });
+    expect(migrate({ viz_type: 'sviewer_map_evo', label_col: 'n' }).applied).toEqual(['viz-type']);
   });
 });

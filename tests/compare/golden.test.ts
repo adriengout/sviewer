@@ -12,7 +12,7 @@
 
 import * as rows from '../fixtures/rows';
 import { migrate } from '../../migrate/migrate';
-import { evo, ours } from './harness';
+import { evo, ours, v01 } from './harness';
 
 const fixtures = Object.entries(rows).filter(([name]) => name !== 'big');
 
@@ -39,5 +39,21 @@ describe.each(Object.entries(evoCharts))('%s', (_label, fd) => {
 
   test.each(fixtures)('%s: same map and query as on evo', (_name, data) => {
     expect(ours(migrate(fd).formData, data)).toEqual(evo(fd, data));
+  });
+});
+
+/** Saved 0.1 charts (viz_type sviewer_map, our plugin before M1). */
+const v01Charts: Record<string, Record<string, unknown>> = {
+  'label-template: label column': { viz_type: 'sviewer_map', geom_col: 'geojson', label_col: 'name' },
+  'label-template: label column, lat/lon, styled': {
+    viz_type: 'sviewer_map', geom_mode: 'latlon', lat_col: 'lat', lon_col: 'lon', label_col: 'name',
+    size_col: 'value', color_ramp_col: 'value', sort_col: 'value',
+  },
+  'no label': { viz_type: 'sviewer_map', geom_col: 'geojson', size_col: 'value' },
+};
+
+describe.each(Object.entries(v01Charts))('0.1 chart, %s', (_label, fd) => {
+  test.each(fixtures)('%s: same map and query as on 0.1', (_name, data) => {
+    expect(ours(migrate(fd).formData, data)).toEqual(v01(fd, data));
   });
 });

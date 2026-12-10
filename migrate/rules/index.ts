@@ -4,8 +4,10 @@
  */
 
 import { Rule } from './types';
+import { labelTemplate } from './label-template';
 import { vizType } from './viz-type';
 
 export const RULES: Rule[] = [
   vizType,
+  labelTemplate,
 ];
