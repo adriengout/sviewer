@@ -11,14 +11,14 @@ index 5b43687..cc46054 100644
      "@superset-ui/plugin-chart-table": "file:./plugins/plugin-chart-table",
      "@superset-ui/plugin-chart-word-cloud": "file:./plugins/plugin-chart-word-cloud",
 diff --git a/superset-frontend/src/visualizations/presets/MainPreset.ts b/superset-frontend/src/visualizations/presets/MainPreset.ts
-index c484ae1..0847ebf 100644
+index c484ae1..5140a0a 100644
 --- a/superset-frontend/src/visualizations/presets/MainPreset.ts
 +++ b/superset-frontend/src/visualizations/presets/MainPreset.ts
 @@ -88,6 +88,7 @@ import {
  } from 'src/chartCustomizations/components';
  import { PivotTableChartPlugin as PivotTableChartPluginV2 } from '@superset-ui/plugin-chart-pivot-table';
  import { HandlebarsChartPlugin } from '@superset-ui/plugin-chart-handlebars';
-+import SviewerChartPlugin from 'superset-plugin-chart-sviewer/src';
++import SviewerChartPlugin from 'superset-plugin-chart-sviewer';
  import { ChartCustomizationPlugins, FilterPlugins } from 'src/constants';
  import AgGridTableChartPlugin from '@superset-ui/plugin-chart-ag-grid-table';
  import TimeTableChartPlugin from '../TimeTable';

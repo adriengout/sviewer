@@ -163,14 +163,27 @@ Le filtre ne passe pas côté client — seules les entités correspondantes arr
 ## Build (développeurs)
 
 ```bash
-cd ext/superset
 npm install
-npm run build   # → dist/superset-plugin-chart-sviewer.js
+npm run build   # → dist/ (plugin dynamique, Superset 4.x) + esm/ (paquet, Superset 6.1+)
 ```
 
 Committer `dist/` après chaque build — les administrateurs déploient sans Node.
+`esm/` n'est pas versionné : il est produit pour le paquet.
 
 ```bash
 npm run typecheck   # vérification TypeScript
 npm run lint        # ESLint
 ```
+
+Structure de `src/` :
+
+| Dossier | Rôle |
+|---|---|
+| `core/` | logique pure (réglages, géométries, classes, URL) — ni React ni Superset |
+| `superset/` | adaptateur Superset (buildQuery, transformProps, panneau, métadonnées) |
+| `chart/` | composant React (iframe sViewer) |
+| `plugin.ts` | `createPlugin(options)` → classe du plugin, sans enregistrement |
+| `entries/dynamic.ts` | bundle dynamique : s'enregistre sous `sviewer_map` |
+| `entries/package.ts` | paquet : exporte la classe, l'intégrateur l'enregistre dans `MainPreset` |
+
+Superset 6.1 local avec le plugin intégré : voir `dev/README.md`.

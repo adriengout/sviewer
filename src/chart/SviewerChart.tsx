@@ -1,50 +1,45 @@
+/**
+ * The chart: an sViewer iframe fed with GeoJSON over postMessage.
+ *
+ * Protocol (see sViewer ext/superset/extension.js):
+ *   chart → iframe  sv:geojson  { data: FeatureCollection, autoZoom }
+ *   iframe → chart  sv:ready    {}
+ */
+
 import React, { useCallback, useEffect, useRef, useMemo } from 'react';
+import { FeatureCollection } from '../core/features';
+import { buildIframeSrc, hasLayersParam } from '../core/sviewerUrl';
+import { IframeOptions } from '../options';
 
-interface FeatureCollection {
-  type: 'FeatureCollection';
-  features: object[];
-}
-
-interface SviewerChartProps {
+export interface SviewerChartProps {
   width: number;
   height: number;
+  /** sViewer base URL (origin + path) */
   sviewerUrl: string;
-  urlParams: URLSearchParams;
+  /** query string of a pasted share URL */
+  urlParams: string;
   sliceName: string;
   autoZoom: boolean;
   queryError: string;
+  /** null = no query result yet */
   featureCollection: FeatureCollection | null;
+  iframe: IframeOptions;
 }
 
 export default function SviewerChart(props: SviewerChartProps) {
   const {
     width, height, sviewerUrl, urlParams,
-    sliceName, autoZoom, queryError, featureCollection,
+    sliceName, autoZoom, queryError, featureCollection, iframe,
   } = props;
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const readyRef = useRef(false);
   const pendingRef = useRef<FeatureCollection | null>(null);
 
-  // Stable string for useMemo dep — URLSearchParams has no value equality
-  const urlParamsStr = urlParams.toString();
-
-  const iframeSrc = useMemo(() => {
-    if (!sviewerUrl) return '';
-    if (!/^https?:\/\//i.test(sviewerUrl)) return '';
-    const base = sviewerUrl.replace(/\/$/, '');
-    // Start from share URL params (full passthrough), then enforce plugin params
-    const params = new URLSearchParams(urlParamsStr);
-    // Ensure superset is in the ext list
-    const exts = params.get('ext') || '';
-    const extList = exts.split(',').map(s => s.trim()).filter(Boolean);
-    if (!extList.includes('superset')) extList.push('superset');
-    params.set('ext', extList.join(','));
-    // Title always driven by Superset slice name
-    if (sliceName) params.set('title', sliceName); else params.delete('title');
-    return `${base}/?${params.toString()}`;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sviewerUrl, urlParamsStr, sliceName]);
+  const iframeSrc = useMemo(
+    () => buildIframeSrc(sviewerUrl, urlParams, sliceName),
+    [sviewerUrl, urlParams, sliceName],
+  );
 
   const sendGeoJSON = useCallback((fc: FeatureCollection) => {
     if (!iframeRef.current?.contentWindow) return;
@@ -105,7 +100,7 @@ export default function SviewerChart(props: SviewerChartProps) {
     return <div style={{ ...centered, color: '#e8413d' }}>{queryError}</div>;
   }
 
-  if (featureCollection !== null && featureCollection.features.length === 0 && !urlParams.get('layers')) {
+  if (featureCollection !== null && featureCollection.features.length === 0 && !hasLayersParam(urlParams)) {
     return <div style={{ ...centered, color: '#888' }}>Aucune donnée</div>;
   }
 
@@ -117,7 +112,8 @@ export default function SviewerChart(props: SviewerChartProps) {
       height={height}
       style={{ border: 'none', display: 'block' }}
       title="sViewer Map"
-      sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+      sandbox={iframe.sandbox}
+      referrerPolicy={(iframe.referrerPolicy || undefined) as React.HTMLAttributeReferrerPolicy}
       allowFullScreen
     />
   );

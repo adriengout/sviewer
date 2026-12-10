@@ -1,0 +1,92 @@
+/**
+ * Chart settings: one typed, normalised view of the chart's form data.
+ *
+ * Superset hands the form data to buildQuery in snake_case and to
+ * transformProps in camelCase. readSettings() accepts either, so the rest of
+ * the code never deals with both spellings.
+ *
+ * Pure: no React, no Superset import.
+ */
+
+export interface RgbaColor { r: number; g: number; b: number; a: number; }
+
+export type GeomMode = 'geojson' | 'latlon';
+
+/** Value → [0, 1] normalisation used by sizes and color ramps. */
+export type NormalizeMode = 'sqrt' | 'linear' | 'log' | 'quantile' | 'jenks' | 'rank';
+
+export interface SviewerSettings {
+  geomMode: GeomMode;
+  geomCol: string;
+  latCol: string;
+  lonCol: string;
+  labelCol: string;
+  sortCol: string;
+  sortDesc: boolean;
+  featureColor: RgbaColor | null;
+  sizeCol: string;
+  sizeMode: NormalizeMode;
+  colorRampCol: string;
+  colorRampMode: NormalizeMode;
+  colorRampLow: RgbaColor;
+  colorRampHigh: RgbaColor;
+  autoZoom: boolean;
+  sviewerUrl: string;
+}
+
+export const DEFAULT_GEOM_COL = 'geojson';
+export const DEFAULT_RAMP_LOW: RgbaColor = { r: 255, g: 255, b: 204, a: 1 };
+export const DEFAULT_RAMP_HIGH: RgbaColor = { r: 0, g: 90, b: 50, a: 1 };
+
+type FormData = Record<string, unknown>;
+
+/** snake_case control name → camelCase key, as Superset converts it. */
+function camel(snake: string): string {
+  return snake.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
+}
+
+/** Read a control value under either spelling; camelCase wins if both exist. */
+function pick(fd: FormData, snake: string): unknown {
+  const c = fd[camel(snake)];
+  return c !== undefined ? c : fd[snake];
+}
+
+function str(fd: FormData, snake: string, fallback = ''): string {
+  const v = pick(fd, snake);
+  return typeof v === 'string' && v !== '' ? v : fallback;
+}
+
+function color(fd: FormData, snake: string): RgbaColor | null {
+  const v = pick(fd, snake) as RgbaColor | undefined;
+  return v && typeof v === 'object' && typeof v.r === 'number' ? v : null;
+}
+
+const NORMALIZE_MODES: NormalizeMode[] = ['sqrt', 'linear', 'log', 'quantile', 'jenks', 'rank'];
+
+function mode(fd: FormData, snake: string): NormalizeMode {
+  const v = pick(fd, snake);
+  return NORMALIZE_MODES.includes(v as NormalizeMode) ? (v as NormalizeMode) : 'sqrt';
+}
+
+export function readSettings(formData: unknown): SviewerSettings {
+  const fd = (formData || {}) as FormData;
+  const sortDesc = pick(fd, 'sort_desc');
+  return {
+    geomMode: pick(fd, 'geom_mode') === 'latlon' ? 'latlon' : 'geojson',
+    geomCol: str(fd, 'geom_col', DEFAULT_GEOM_COL),
+    latCol: str(fd, 'lat_col'),
+    lonCol: str(fd, 'lon_col'),
+    labelCol: str(fd, 'label_col'),
+    sortCol: str(fd, 'sort_col'),
+    sortDesc: sortDesc === undefined || sortDesc === null ? true : !!sortDesc,
+    featureColor: color(fd, 'feature_color'),
+    sizeCol: str(fd, 'size_col'),
+    sizeMode: mode(fd, 'size_mode'),
+    colorRampCol: str(fd, 'color_ramp_col'),
+    colorRampMode: mode(fd, 'color_ramp_mode'),
+    colorRampLow: color(fd, 'color_ramp_low') || DEFAULT_RAMP_LOW,
+    colorRampHigh: color(fd, 'color_ramp_high') || DEFAULT_RAMP_HIGH,
+    autoZoom: !!pick(fd, 'auto_zoom'),
+    sviewerUrl: str(fd, 'sviewer_url'),
+  };
+}

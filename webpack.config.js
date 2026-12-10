@@ -1,7 +1,7 @@
 const path = require('path');
 
 module.exports = {
-  entry: './src/index.tsx',
+  entry: './src/entries/dynamic.ts',
   output: {
     path: path.resolve(__dirname, 'dist'),
     filename: 'superset-plugin-chart-sviewer.js',

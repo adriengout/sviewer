@@ -1,0 +1,113 @@
+/**
+ * Query rows → GeoJSON FeatureCollection, with the style properties sViewer
+ * reads (_sv_color, _sv_radius, _label).
+ *
+ * Pure: no React, no Superset import.
+ */
+
+import { normalizeValues } from './classify';
+import { RgbaColor, SviewerSettings } from './settings';
+
+export type Row = Record<string, unknown>;
+
+export interface Feature {
+  type: 'Feature';
+  geometry: object;
+  properties: Record<string, unknown>;
+}
+
+export interface FeatureCollection {
+  type: 'FeatureCollection';
+  features: Feature[];
+}
+
+/** Proportional symbol radius range, in pixels. */
+export const MIN_RADIUS = 4;
+export const MAX_RADIUS = 20;
+
+function rowGeometry(row: Row, s: SviewerSettings): object | null {
+  if (s.geomMode === 'latlon') {
+    const lat = parseFloat(String(row[s.latCol]));
+    const lon = parseFloat(String(row[s.lonCol]));
+    return isFinite(lat) && isFinite(lon) ? { type: 'Point', coordinates: [lon, lat] } : null;
+  }
+  const raw = row[s.geomCol];
+  if (!raw) return null;
+  try {
+    return typeof raw === 'string' ? JSON.parse(raw) : (raw as object);
+  } catch {
+    return null; // malformed geometry: skip the row
+  }
+}
+
+/** Rows without a usable geometry are skipped. */
+export function buildFeatureCollection(rows: Row[], s: SviewerSettings): FeatureCollection {
+  const features: Feature[] = [];
+  for (const row of rows) {
+    const geometry = rowGeometry(row, s);
+    if (!geometry) continue;
+    // Drop geometry column(s) from properties: avoids doubling the payload
+    const properties: Record<string, unknown> = { ...row };
+    if (s.geomMode === 'latlon') {
+      delete properties[s.latCol];
+      delete properties[s.lonCol];
+    } else {
+      delete properties[s.geomCol];
+    }
+    features.push({ type: 'Feature', geometry, properties });
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+export function rgbaCss(c: RgbaColor): string {
+  return `rgba(${c.r},${c.g},${c.b},${c.a})`;
+}
+
+export function lerpColor(low: RgbaColor, high: RgbaColor, t: number): string {
+  const r = Math.round(low.r + (high.r - low.r) * t);
+  const g = Math.round(low.g + (high.g - low.g) * t);
+  const b = Math.round(low.b + (high.b - low.b) * t);
+  const a = low.a + (high.a - low.a) * t;
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+/** Numeric value of a property; non-numeric and missing count as 0. */
+function numbers(features: Feature[], col: string): number[] {
+  return features.map(f => {
+    const v = parseFloat(String(f.properties[col]));
+    return isFinite(v) ? v : 0;
+  });
+}
+
+export function rampColors(features: Feature[], s: SviewerSettings): string[] {
+  return normalizeValues(numbers(features, s.colorRampCol), s.colorRampMode)
+    .map(t => lerpColor(s.colorRampLow, s.colorRampHigh, t));
+}
+
+export function radii(features: Feature[], s: SviewerSettings): number[] {
+  return normalizeValues(numbers(features, s.sizeCol), s.sizeMode)
+    .map(t => MIN_RADIUS + (MAX_RADIUS - MIN_RADIUS) * t);
+}
+
+/**
+ * Add sViewer style properties. A color ramp overrides the fixed color.
+ * Returns the input unchanged when no style setting applies.
+ */
+export function styleFeatures(fc: FeatureCollection, s: SviewerSettings): FeatureCollection {
+  const fixedColor = s.featureColor ? rgbaCss(s.featureColor) : '';
+  const colors = s.colorRampCol ? rampColors(fc.features, s) : null;
+  const sizes = s.sizeCol ? radii(fc.features, s) : null;
+  if (!fixedColor && !colors && !s.labelCol && !sizes) return fc;
+
+  return {
+    ...fc,
+    features: fc.features.map((f, i) => {
+      const props = { ...f.properties };
+      if (colors) props._sv_color = colors[i];
+      else if (fixedColor) props._sv_color = fixedColor;
+      if (s.labelCol && props[s.labelCol] != null) props._label = props[s.labelCol];
+      if (sizes) props._sv_radius = Math.round(sizes[i]);
+      return { ...f, properties: props };
+    }),
+  };
+}

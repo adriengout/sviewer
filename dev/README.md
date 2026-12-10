@@ -21,8 +21,9 @@ server's type check reports it and webpack's error overlay then covers every pag
 The plugin's `src/` and a minimal `plugin-package.json` are mounted into
 `superset-frontend/plugins/plugin-chart-sviewer/` (a workspace of Superset's frontend).
 
-Temporary: `MainPreset` imports `superset-plugin-chart-sviewer/src` until the package
-gets a proper ESM entry (milestone M0).
+In dev, `plugin-package.json` points the package entry at `src/entries/package.ts`, so
+Superset compiles the TypeScript source and hot-reloads it. The published package points
+at the compiled `esm/` instead; the `MainPreset` import line is the same in both cases.
 
 ## Start
 
