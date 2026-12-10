@@ -34,6 +34,8 @@ const value = (p: VisibilityProps, name: string) => p?.controls?.[name]?.value;
 const inMode = (mode: ColorMode) => (p: VisibilityProps) =>
   colorModeOf(value(p, 'color_mode'), value(p, 'color_cat_col'), value(p, 'color_ramp_col')) === mode;
 
+const latlon = (p: VisibilityProps) => value(p, 'geom_mode') === 'latlon';
+
 /** Fill mode as at render (an empty mode follows "group_outline"). */
 const fillMode = (p: VisibilityProps) => fillModeOf(value(p, 'fill_mode'), value(p, 'group_outline'));
 
@@ -150,9 +152,10 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
               },
             },
           ],
-          [columnSelect('geom_col', t('geomCol'), t('geomColHelp'))],
-          [columnSelect('lat_col', t('latCol'), t('latColHelp'))],
-          [columnSelect('lon_col', t('lonCol'), t('lonColHelp'))],
+          // Only the geometry mode's own column(s)
+          [onlyWhen(columnSelect('geom_col', t('geomCol'), t('geomColHelp')), p => value(p, 'geom_mode') !== 'latlon')],
+          [onlyWhen(columnSelect('lat_col', t('latCol'), t('latColHelp')), latlon)],
+          [onlyWhen(columnSelect('lon_col', t('lonCol'), t('lonColHelp')), latlon)],
           [columnSelect('id_col', t('idCol'), t('idColHelp'))],
           [columnSelect('zoom_col', t('zoomCol'), t('zoomColHelp'))],
           [

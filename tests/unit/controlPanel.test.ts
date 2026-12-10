@@ -59,3 +59,15 @@ test.each(LANGS)('%s: every section, label, description and choice is translated
 test('French and English panels differ (strings really come from the dictionary)', () => {
   expect(sections('fr' as 'en').map(s => s.label)).not.toEqual(sections().map(s => s.label));
 });
+
+test('geometry controls follow the geometry mode; group column shown for legend or fill groups (M5)', () => {
+  const ctl = (name: string) => sections().flatMap(custom).find(c => c.name === name) as Ctl & { config: { visibility: (p: unknown) => boolean } };
+  const state = (values: Record<string, unknown>) => ({ controls: Object.fromEntries(Object.entries(values).map(([k, v]) => [k, { value: v }])) });
+  expect(ctl('geom_col').config.visibility(state({}))).toBe(true);
+  expect(ctl('lat_col').config.visibility(state({}))).toBe(false);
+  expect(ctl('geom_col').config.visibility(state({ geom_mode: 'latlon' }))).toBe(false);
+  expect(ctl('lon_col').config.visibility(state({ geom_mode: 'latlon' }))).toBe(true);
+  expect(ctl('legend_group_col').config.visibility(state({ color_mode: 'ramp', fill_mode: 'groups' }))).toBe(true);
+  expect(ctl('legend_group_col').config.visibility(state({ color_mode: 'ramp', group_outline: 'a' }))).toBe(true);
+  expect(ctl('legend_group_col').config.visibility(state({ color_mode: 'ramp' }))).toBe(false);
+});
