@@ -295,6 +295,20 @@ describe('legend (M3)', () => {
     expect((getByRole('checkbox', { name: 'B' }) as HTMLInputElement).disabled).toBe(true);
   });
 
+  test('sViewer with clear-on-empty: every category can be hidden, map and legend stay', () => {
+    const { iframe, post, getByRole } = renderChart({ featureCollection: two, legend, legendToggle: true });
+    message({ type: 'sv:ready', protocol: 1, capabilities: ['clear-on-empty'] }, iframe!.contentWindow);
+    fireEvent.click(getByRole('checkbox', { name: 'A' }));
+    const b = getByRole('checkbox', { name: 'B' }) as HTMLInputElement;
+    expect(b.disabled).toBe(false);
+    fireEvent.click(b);
+    expect(lastSent(post!).data.features).toEqual([]);
+    expect(getByRole('group', { name: 'Type' })).toBeTruthy();
+    expect(document.querySelector('iframe')).not.toBeNull();
+    fireEvent.click(getByRole('checkbox', { name: 'A' }));
+    expect(lastSent(post!).data.features.map(f => f.properties._sv_cat)).toEqual(['A']);
+  });
+
   test('no check boxes when the setting is off', () => {
     const { queryByRole, getByRole } = renderChart({ featureCollection: two, legend, legendToggle: false });
     expect(getByRole('group', { name: 'Type' })).toBeTruthy();
