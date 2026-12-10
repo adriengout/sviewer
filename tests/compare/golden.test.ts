@@ -12,7 +12,9 @@
 
 import * as rows from '../fixtures/rows';
 import { migrate } from '../../migrate/migrate';
-import { evo, ours, v01 } from './harness';
+import { evo, ours, Seen, v01 } from './harness';
+import { sortForDrawing } from '../../src/core/geometry';
+import { Feature } from '../../src/core/features';
 
 const fixtures = Object.entries(rows).filter(([name]) => name !== 'big');
 
@@ -104,8 +106,15 @@ const v01Charts: Record<string, Record<string, unknown>> = {
   'no label': { viz_type: 'sviewer_map', geom_col: 'geojson', size_col: 'value' },
 };
 
+/**
+ * Intended difference: 0.1 drew features in query order; now small ones are
+ * drawn on top (M5 draw order, as evo). Expected = 0.1's map in draw order.
+ */
+const inDrawOrder = (seen: Seen): Seen =>
+  ({ ...seen, features: sortForDrawing(seen.features as Feature[]) as Seen['features'] });
+
 describe.each(Object.entries(v01Charts))('0.1 chart, %s', (_label, fd) => {
-  test.each(fixtures)('%s: same map and query as on 0.1', (_name, data) => {
-    expect(ours(migrate(fd).formData, data)).toEqual(v01(fd, data));
+  test.each(fixtures)('%s: same map and query as on 0.1, in draw order', (_name, data) => {
+    expect(ours(migrate(fd).formData, data)).toEqual(inDrawOrder(v01(fd, data)));
   });
 });

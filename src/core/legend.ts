@@ -57,14 +57,26 @@ function numbers(features: Feature[], col: string): number[] {
   });
 }
 
-/** null when the legend is off, there are no features, or the mode has nothing to explain. */
-export function buildLegend(fc: FeatureCollection | null, s: SviewerSettings): LegendData | null {
+/**
+ * Groups in their order of appearance in the data (read before the draw
+ * order sort, as evo); [] when the legend is not grouped.
+ */
+export function groupsInOrder(fc: FeatureCollection, s: SviewerSettings): string[] {
+  if (!isGrouped(s)) return [];
+  return [...new Set(fc.features.map(f => categoryKey(f.properties[s.legendGroupCol])))];
+}
+
+/**
+ * null when the legend is off, there are no features, or the mode has nothing
+ * to explain. `groups`: order of appearance (groupsInOrder); default: as in fc.
+ */
+export function buildLegend(fc: FeatureCollection | null, s: SviewerSettings, groups: string[] = []): LegendData | null {
   if (!s.showLegend || !fc || fc.features.length === 0) return null;
   if (s.colorMode === 'category' && s.colorCatCol) {
     const title = s.legendTitle || s.colorCatCol;
     const c = categoryColors(fc.features.map(f => f.properties._sv_cat), s.colorCatColors, isGrouped(s));
     if (!isGrouped(s)) return { categories: { title, items: c.legend, overflow: c.overflow } };
-    return { categories: { title, overflow: 0, ...groupTree(fc, s, c.legend) } };
+    return { categories: { title, overflow: 0, ...groupTree(fc, s, c.legend, groups) } };
   }
   if (s.colorMode === 'ramp' && s.colorRampCol) {
     const values = numbers(fc.features, s.colorRampCol);
@@ -88,14 +100,14 @@ export function buildLegend(fc: FeatureCollection | null, s: SviewerSettings): L
  * others in order of appearance; in each group its categories, by rank. A
  * category keeps its colour in every group.
  */
-function groupTree(fc: FeatureCollection, s: SviewerSettings, ranked: { key: string; color: string }[]) {
+function groupTree(fc: FeatureCollection, s: SviewerSettings, ranked: { key: string; color: string }[], appearance: string[]) {
   const catsOfGroup = new Map<string, Set<string>>();
   fc.features.forEach(f => {
     const g = categoryKey(f.properties._sv_group);
     if (!catsOfGroup.has(g)) catsOfGroup.set(g, new Set());
     (catsOfGroup.get(g) as Set<string>).add(categoryKey(f.properties._sv_cat));
   });
-  const seen = [...catsOfGroup.keys()];
+  const seen = [...new Set([...appearance.filter(g => catsOfGroup.has(g)), ...catsOfGroup.keys()])];
   const order = [...new Set([...s.legendGroupOrder.filter(g => catsOfGroup.has(g)), ...seen])];
   const items: LegendItem[] = [];
   const groups: LegendGroup[] = order.map(g => {

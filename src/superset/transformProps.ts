@@ -4,7 +4,8 @@
 
 import { ChartProps } from '@superset-ui/core';
 import { isGrouped, readSettings } from '../core/settings';
-import { applyIds, buildFeatureCollection, Row, shapePopup, styleFeatures } from '../core/features';
+import { Row } from '../core/features';
+import { mapData } from '../core/pipeline';
 import { parseSviewerUrl } from '../core/sviewerUrl';
 import { SviewerChartProps } from '../chart/SviewerChart';
 import { ResolvedOptions } from '../options';
@@ -12,7 +13,7 @@ import { SviewerResolver } from '../core/resolve';
 import { Lang } from '../i18n';
 import { rankCategories } from '../core/colors';
 import { publishCategories } from './categoryStore';
-import { buildLegend, initialHidden } from '../core/legend';
+import { initialHidden } from '../core/legend';
 import { dashboardIdFromUrl, labelColorsLoader } from './dashboardColors';
 
 interface QueryResult { data?: Row[]; error?: string; }
@@ -25,10 +26,7 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolve
 
     const query = queriesData[0] as QueryResult | undefined;
     const rows = query?.data || [];
-    const styled = rows.length > 0 ? applyIds(styleFeatures(buildFeatureCollection(rows, s), s), s) : null;
-    // Before shapePopup: the gradient's range reads its column, maybe not in the popup
-    const legend = buildLegend(styled, s);
-    const fc = styled ? shapePopup(styled, s) : null;
+    const { fc, legend } = mapData(rows, s);
     const url = parseSviewerUrl(s.sviewerUrl, window.location.href);
     const dashboard = dashboardIdFromUrl();
     // For the "Category colours" control in Explore: the categories just drawn

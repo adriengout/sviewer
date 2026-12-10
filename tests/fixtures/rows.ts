@@ -12,6 +12,25 @@ const point = (lon: number, lat: number) =>
 const box = (x1: number, y1: number, x2: number, y2: number) =>
   JSON.stringify({ type: 'Polygon', coordinates: [[[x1, y1], [x2, y1], [x2, y2], [x1, y2], [x1, y1]]] });
 
+const line = (coords: [number, number][]) => JSON.stringify({ type: 'LineString', coordinates: coords });
+
+/**
+ * Points, lines and polygons of several sizes, shuffled; categories tie in
+ * count across types (draw order decides the rank of tied categories).
+ */
+export const mixed: Row[] = [
+  { id: 1, kind: 'site', category: 'P', value: 1, geojson: point(-1.70, 48.10) },
+  { id: 2, kind: 'zone', category: 'G', value: 2, geojson: box(-1.72, 48.09, -1.71, 48.10) },
+  { id: 3, kind: 'road', category: 'L', value: 3, geojson: line([[-1.75, 48.05], [-1.60, 48.15]]) },
+  { id: 4, kind: 'zone', category: 'P', value: 4, geojson: box(-1.80, 48.00, -1.50, 48.20) },
+  { id: 5, kind: 'site', category: 'L', value: 5, geojson: point(-1.65, 48.12) },
+  { id: 6, kind: 'road', category: 'G', value: 6, geojson: line([[-1.70, 48.08], [-1.68, 48.11]]) },
+  { id: 7, kind: 'zone', category: 'L', value: 7, geojson: box(-1.74, 48.06, -1.62, 48.14) },
+  { id: 8, kind: 'site', category: 'G', value: 8, geojson: point(-1.66, 48.09) },
+  { id: 9, kind: 'road', category: 'P', value: 9,
+    geojson: JSON.stringify({ type: 'MultiPolygon', coordinates: [[[[-1.9, 47.9], [-1.4, 47.9], [-1.4, 48.3], [-1.9, 48.3], [-1.9, 47.9]]]] }) },
+];
+
 /** 5 sites x 4 rows on identical coordinates. */
 export const colocated: Row[] = [];
 for (let s = 1; s <= 5; s++) {
