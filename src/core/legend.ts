@@ -6,18 +6,35 @@
  * Pure: no React, no Superset import.
  */
 
-import { categoryColors, RAMP_PALETTES } from './colors';
+import { categoryColors, categoryKey, groupCatKey, RAMP_PALETTES } from './colors';
 import { Feature, FeatureCollection, lerpColor } from './features';
-import { SviewerSettings } from './settings';
+import { isGrouped, SviewerSettings } from './settings';
 
 /** Key of the "others" row (categories past the palette, drawn grey). */
 export const OTHERS_KEY = '\u0000others';
 
+export interface LegendItem {
+  /** Hide key: the category, or groupCatKey(group, category) in a grouped legend. */
+  key: string;
+  color: string;
+  /** Grouped legend: the category shown, and its group. */
+  cat?: string;
+  group?: string;
+}
+
+/** A group of a grouped legend: its entries' keys, in legend order. */
+export interface LegendGroup {
+  key: string;
+  keys: string[];
+}
+
 export interface LegendCategories {
   title: string;
-  items: { key: string; color: string }[];
-  /** Categories in the "others" row; 0 = no such row. */
+  items: LegendItem[];
+  /** Categories in the "others" row; 0 = no such row (always 0 with groups). */
   overflow: number;
+  /** Grouped legend (group column set): groups in display order. */
+  groups?: LegendGroup[];
 }
 
 export interface LegendRamp {
@@ -44,8 +61,10 @@ function numbers(features: Feature[], col: string): number[] {
 export function buildLegend(fc: FeatureCollection | null, s: SviewerSettings): LegendData | null {
   if (!s.showLegend || !fc || fc.features.length === 0) return null;
   if (s.colorMode === 'category' && s.colorCatCol) {
-    const c = categoryColors(fc.features.map(f => f.properties._sv_cat), s.colorCatColors);
-    return { categories: { title: s.legendTitle || s.colorCatCol, items: c.legend, overflow: c.overflow } };
+    const title = s.legendTitle || s.colorCatCol;
+    const c = categoryColors(fc.features.map(f => f.properties._sv_cat), s.colorCatColors, isGrouped(s));
+    if (!isGrouped(s)) return { categories: { title, items: c.legend, overflow: c.overflow } };
+    return { categories: { title, overflow: 0, ...groupTree(fc, s, c.legend) } };
   }
   if (s.colorMode === 'ramp' && s.colorRampCol) {
     const values = numbers(fc.features, s.colorRampCol);
@@ -65,6 +84,31 @@ export function buildLegend(fc: FeatureCollection | null, s: SviewerSettings): L
 }
 
 /**
+ * Grouped legend (as evo): groups listed in the settings first, then the
+ * others in order of appearance; in each group its categories, by rank. A
+ * category keeps its colour in every group.
+ */
+function groupTree(fc: FeatureCollection, s: SviewerSettings, ranked: { key: string; color: string }[]) {
+  const catsOfGroup = new Map<string, Set<string>>();
+  fc.features.forEach(f => {
+    const g = categoryKey(f.properties._sv_group);
+    if (!catsOfGroup.has(g)) catsOfGroup.set(g, new Set());
+    (catsOfGroup.get(g) as Set<string>).add(categoryKey(f.properties._sv_cat));
+  });
+  const seen = [...catsOfGroup.keys()];
+  const order = [...new Set([...s.legendGroupOrder.filter(g => catsOfGroup.has(g)), ...seen])];
+  const items: LegendItem[] = [];
+  const groups: LegendGroup[] = order.map(g => {
+    const present = catsOfGroup.get(g) as Set<string>;
+    const entries = ranked.filter(it => present.has(it.key))
+      .map(it => ({ key: groupCatKey(g, it.key), color: it.color, cat: it.key, group: g }));
+    items.push(...entries);
+    return { key: g, keys: entries.map(it => it.key) };
+  });
+  return { items, groups };
+}
+
+/**
  * Features of the categories left visible. `listed`: categories with their own
  * legend row; the others row hides every other category.
  */
@@ -74,7 +118,8 @@ export function visibleFeatures(fc: FeatureCollection, hidden: Set<string>, list
   return {
     ...fc,
     features: fc.features.filter(f => {
-      const cat = f.properties._sv_cat;
+      // Grouped legend: hidden per (group, category)
+      const cat = f.properties._sv_key ?? f.properties._sv_cat;
       if (typeof cat !== 'string') return true;
       if (hidden.has(cat)) return false;
       return !(hideOthers && !listed.has(cat));

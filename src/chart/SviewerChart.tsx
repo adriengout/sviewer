@@ -40,7 +40,7 @@ export interface SviewerChartProps {
   legend?: LegendData | null;
   /** Check boxes in the legend. */
   legendToggle?: boolean;
-  /** Hidden categories reset when this changes (the category column). */
+  /** Hidden categories reset when this changes (category and group columns). */
   legendScope?: string;
   iframe: IframeOptions;
   /** UI language of the messages */
@@ -72,7 +72,7 @@ export default function SviewerChart(props: SviewerChartProps) {
   );
   const legend = useMemo<LegendData | null>(() => {
     if (!rawLegend?.categories || !labelColors || dashColors.size === 0) return rawLegend;
-    const items = rawLegend.categories.items.map(it => ({ ...it, color: dashboardColor(it.key, dashColors, ownCatColors) || it.color }));
+    const items = rawLegend.categories.items.map(it => ({ ...it, color: dashboardColor(it.cat ?? it.key, dashColors, ownCatColors) || it.color }));
     return { ...rawLegend, categories: { ...rawLegend.categories, items } };
   }, [rawLegend, labelColors, dashColors, ownCatColors]);
 
@@ -118,20 +118,25 @@ export default function SviewerChart(props: SviewerChartProps) {
   }, [iframeSrc, autoZoom]);
 
   // An sViewer without 'clear-on-empty' ignores an empty FeatureCollection: the
-  // map would keep the old features, so the last visible category stays checked.
-  const canClear = hasCapability(bridge, 'clear-on-empty');
-  const locked = useMemo(() => {
-    const visible = legendKeys.filter(k => !hidden.has(k));
-    return !canClear && visible.length === 1 ? new Set(visible) : NO_KEYS;
-  }, [legendKeys, hidden, canClear]);
-  const toggle = useCallback((key: string) => {
-    const next = new Set(hidden);
-    if (next.has(key)) next.delete(key);
-    else if (!locked.has(key)) next.add(key);
-    else return;
+  // map would keep the old features, so one entry stays checked.
+  const keepOne = !hasCapability(bridge, 'clear-on-empty');
+  const setHidden = useCallback((next: Set<string>) => {
+    if (keepOne && legendKeys.every(k => next.has(k))) return;
     quietRef.current = true;
     setHiddenState({ scope: legendScope, keys: next });
-  }, [hidden, locked, legendScope]);
+  }, [keepOne, legendKeys, legendScope]);
+  const toggle = useCallback((key: string) => {
+    const next = new Set(hidden);
+    if (next.has(key)) next.delete(key); else next.add(key);
+    setHidden(next);
+  }, [hidden, setHidden]);
+  // Group check box: show it all if any entry is hidden, else hide it all
+  const toggleGroup = useCallback((keys: string[]) => {
+    const next = new Set(hidden);
+    if (keys.some(k => next.has(k))) keys.forEach(k => next.delete(k));
+    else keys.forEach(k => next.add(k));
+    setHidden(next);
+  }, [hidden, setHidden]);
 
   // Listen for messages from iframe
   useEffect(() => {
@@ -233,7 +238,8 @@ export default function SviewerChart(props: SviewerChartProps) {
         lang={lang}
         hidden={hidden}
         onToggle={legendToggle && legend.categories ? toggle : undefined}
-        locked={locked}
+        onToggleGroup={legendToggle && legend.categories?.groups ? toggleGroup : undefined}
+        keepOne={keepOne}
         maxHeight={height}
       />
     )}

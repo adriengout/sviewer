@@ -21,8 +21,9 @@ import { makeCatColorsControl } from './CatColorsControl';
 function currentCategories(state: ControlPanelState, chart?: { queriesResponse?: { data?: unknown[] }[] }) {
   const catCol = (state?.controls?.color_cat_col?.value as string | undefined) || '';
   const rows = chart?.queriesResponse?.[0]?.data as Record<string, unknown>[] | undefined;
-  if (!catCol || !Array.isArray(rows) || !rows.length || !(catCol in rows[0])) return { catCol, categories: [] };
-  return { catCol, categories: rankCategories(rows.map(r => categoryKey(r[catCol]))) };
+  const all = !!state?.controls?.legend_group_col?.value;
+  if (!catCol || !Array.isArray(rows) || !rows.length || !(catCol in rows[0])) return { catCol, categories: [], all };
+  return { catCol, categories: rankCategories(rows.map(r => categoryKey(r[catCol]))), all };
 }
 
 /** Explore's control values, as `visibility` receives them. */
@@ -198,6 +199,7 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
             },
           ],
           [onlyWhen(columnSelect('color_cat_col', t('colorCatCol'), t('colorCatColHelp')), inMode('category'))],
+          [onlyWhen(columnSelect('legend_group_col', t('legendGroupCol'), t('legendGroupColHelp')), inMode('category'))],
           [onlyWhen(columnSelect('color_ramp_col', t('colorRampCol'), t('colorRampColHelp')), inMode('ramp'))],
         ],
       },
@@ -326,6 +328,15 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
             {
               name: 'legend_title',
               config: { type: 'TextControl', label: t('legendTitle'), description: t('legendTitleHelp'), default: '', renderTrigger: true },
+            },
+          ],
+          [
+            {
+              name: 'legend_group_order',
+              config: {
+                type: 'TextControl', label: t('legendGroupOrder'), description: t('legendGroupOrderHelp'),
+                placeholder: t('legendGroupOrderPlaceholder'), default: '', renderTrigger: true,
+              },
             },
           ],
         ],

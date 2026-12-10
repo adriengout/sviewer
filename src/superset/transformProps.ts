@@ -3,7 +3,7 @@
  */
 
 import { ChartProps } from '@superset-ui/core';
-import { readSettings } from '../core/settings';
+import { isGrouped, readSettings } from '../core/settings';
 import { applyIds, buildFeatureCollection, Row, shapePopup, styleFeatures } from '../core/features';
 import { parseSviewerUrl } from '../core/sviewerUrl';
 import { SviewerChartProps } from '../chart/SviewerChart';
@@ -33,7 +33,7 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolve
     const dashboard = dashboardIdFromUrl();
     // For the "Category colours" control in Explore: the categories just drawn
     if (fc && s.colorMode === 'category' && s.colorCatCol) {
-      publishCategories(s.colorCatCol, rankCategories(fc.features.map(f => String(f.properties._sv_cat ?? ''))));
+      publishCategories(s.colorCatCol, rankCategories(fc.features.map(f => String(f.properties._sv_cat ?? ''))), isGrouped(s));
     }
 
     return {
@@ -52,7 +52,7 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolve
       ownCatColors: s.colorCatColors,
       legend,
       legendToggle: s.legendToggle,
-      legendScope: s.colorCatCol,
+      legendScope: `${s.colorCatCol}\u0000${isGrouped(s) ? s.legendGroupCol : ''}`,
       iframe: options.iframe,
       lang,
     };

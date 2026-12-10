@@ -67,3 +67,10 @@ describe('colour columns', () => {
     expect(queryColumns(readSettings({ ...fd, color_mode: mode }))).toEqual(cols);
   });
 });
+
+describe('group column (M4)', () => {
+  test('queried in any colour mode, once', () => {
+    expect(queryColumns(readSettings({ geom_col: 'g', color_mode: 'ramp', color_ramp_col: 'v', legend_group_col: 'k' }))).toEqual(['g', 'v', 'k']);
+    expect(queryColumns(readSettings({ geom_col: 'g', color_mode: 'category', color_cat_col: 'k', legend_group_col: 'k' }))).toEqual(['g', 'k']);
+  });
+});

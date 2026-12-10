@@ -417,6 +417,28 @@ export const MESSAGES = m({
     es: 'Si el nombre de la columna no es claro (p. ej. «Tipo de zona» en lugar de «tipo_zona»). Vacío: nombre de la columna.',
     de: 'Wenn der Spaltenname nicht aussagekräftig ist (z. B. „Zonentyp“ statt „zonen_typ“). Leer: Spaltenname.',
   },
+  legendGroupCol: { fr: 'Colonne de groupe', en: 'Group column', es: 'Columna de grupo', de: 'Gruppenspalte' },
+  legendGroupColHelp: {
+    fr: 'Si vos objets se répartissent en grandes familles (ex. Zonages, Parcelles, Sites), chacune regroupant plusieurs catégories. Légende : un titre repliable par groupe, avec une case pour masquer tout le groupe ; chaque catégorie a sa propre couleur. Ordre des groupes : section Légende. Vide : légende simple.',
+    en: 'When your features fall into broad families (e.g. Zonings, Parcels, Sites), each holding several categories. Legend: a foldable heading per group, with a box to hide the whole group; every category gets its own colour. Group order: Legend section. Empty: plain legend.',
+    es: 'Si sus objetos se reparten en grandes familias (p. ej. Zonificaciones, Parcelas, Sitios), cada una con varias categorías. Leyenda: un título plegable por grupo, con una casilla para ocultar todo el grupo; cada categoría tiene su propio color. Orden de los grupos: sección Leyenda. Vacío: leyenda simple.',
+    de: 'Wenn sich Ihre Objekte in große Familien aufteilen (z. B. Zonierungen, Flurstücke, Standorte), die jeweils mehrere Kategorien umfassen. Legende: eine einklappbare Überschrift pro Gruppe, mit einem Kästchen zum Ausblenden der ganzen Gruppe; jede Kategorie erhält ihre eigene Farbe. Gruppenreihenfolge: Abschnitt Legende. Leer: einfache Legende.',
+  },
+  legendGroupOrder: { fr: 'Ordre des groupes', en: 'Group order', es: 'Orden de los grupos', de: 'Gruppenreihenfolge' },
+  legendGroupOrderHelp: {
+    fr: 'Pour mettre certains groupes en tête de légende (groupes de la « Colonne de groupe »). Noms séparés par « ; » ou « , ». Les groupes non cités suivent, dans l\'ordre d\'apparition dans les données. Vide : ordre d\'apparition.',
+    en: 'Puts some groups first in the legend (groups of the "Group column"). Names separated by ";" or ",". Groups not listed follow, in order of appearance in the data. Empty: order of appearance.',
+    es: 'Para poner ciertos grupos al principio de la leyenda (grupos de la «Columna de grupo»). Nombres separados por «;» o «,». Los grupos no citados siguen, en orden de aparición en los datos. Vacío: orden de aparición.',
+    de: 'Stellt bestimmte Gruppen an den Anfang der Legende (Gruppen der „Gruppenspalte“). Namen durch „;“ oder „,“ getrennt. Nicht genannte Gruppen folgen in der Reihenfolge ihres Auftretens in den Daten. Leer: Reihenfolge des Auftretens.',
+  },
+  legendGroupOrderPlaceholder: { fr: 'Commune; Parcelle', en: 'Town; Parcel', es: 'Municipio; Parcela', de: 'Gemeinde; Flurstück' },
+  legendNoGroup: { fr: '(sans groupe)', en: '(no group)', es: '(sin grupo)', de: '(ohne Gruppe)' },
+  legendGroupFold: {
+    fr: 'Catégories du groupe {group}',
+    en: 'Categories of group {group}',
+    es: 'Categorías del grupo {group}',
+    de: 'Kategorien der Gruppe {group}',
+  },
   legendOthers: { fr: 'Autres ({n})', en: 'Others ({n})', es: 'Otros ({n})', de: 'Andere ({n})' },
   legendRange: { fr: 'De {min} à {max}', en: 'From {min} to {max}', es: 'De {min} a {max}', de: 'Von {min} bis {max}' },
   legendLastVisible: {

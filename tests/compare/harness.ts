@@ -20,7 +20,7 @@ type Rows = Record<string, unknown>[];
 
 /** Legend content, in a form both plugins' legends reduce to. */
 export interface SeenLegend {
-  categories?: { title: string; items: [string, string][]; overflow: number };
+  categories?: { title: string; items: [string, string][]; overflow: number; groups?: [string, string[]][] };
   ramp?: { title: string; min: number; max: number; stops: string[] };
 }
 
@@ -55,6 +55,10 @@ function seeLegend(raw: unknown): SeenLegend | null {
       items: (c.items as { key: string; color: string }[]).map(it => [it.key, it.color]),
       overflow: Number(c.overflow),
     };
+    // Groups: key and entries (evo's label is ours to render: not compared)
+    if (c.groups) {
+      out.categories.groups = (c.groups as { key: string; keys: string[] }[]).map(g => [g.key, g.keys]);
+    }
   }
   if (l.ramp) {
     const r = l.ramp;

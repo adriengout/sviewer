@@ -33,6 +33,14 @@ export function categoryKey(v: unknown): string {
   return v === null || v === undefined ? '' : String(v);
 }
 
+/**
+ * Legend groups: key of a category inside a group. A category found in several
+ * groups has one legend entry in each (same key format as evo).
+ */
+export function groupCatKey(group: string, cat: string): string {
+  return `${group}\u0001${cat}`;
+}
+
 /** Distinct values, most frequent first; ties keep their first appearance. */
 export function rankCategories(values: string[]): string[] {
   const freq = new Map<string, number>();

@@ -74,3 +74,13 @@ test('no axe violations', async () => {
   const { container } = setup({ value: '{"forest":"#000000"}' });
   expect(await axe(container)).toHaveNoViolations();
 });
+
+test('grouped legend (all): categories past the palette get a colour, not grey', () => {
+  const cats = Array.from({ length: 14 }, (_, i) => `c${i}`);
+  const swatchOf = () => (screen.getByLabelText('Colour of c13') as HTMLInputElement).defaultValue;
+  setup({ categories: cats });
+  expect(swatchOf()).toBe('#8c8c8c');
+  cleanup();
+  setup({ categories: cats, all: true });
+  expect(swatchOf()).not.toBe('#8c8c8c');
+});

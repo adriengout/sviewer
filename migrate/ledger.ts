@@ -71,8 +71,8 @@ export const LEDGER: Record<string, Fate> = {
   cat_colors: { rule: 'cat-colors' }, // M2 (D5, D6) → color_cat_colors, JSON
   ramp_palette: { rule: 'ramp-palette' }, // M2 (D5) → color_ramp_palette
   legend_color_label: { rule: 'legend-title' }, // M3 (D5) → legend_title
-  legend_group_col: { pending: 'M4', note: 'legend groups' },
-  legend_group_order: { pending: 'M4', note: 'legend group order' },
+  legend_group_col: kept,
+  legend_group_order: kept,
   legend_hidden_cats: { pending: 'M4', note: 'groups hidden at open' },
   fill_mode: { pending: 'M5', note: 'fill / outline only' },
   group_outline: { pending: 'M5', note: 'outline only for some groups' },

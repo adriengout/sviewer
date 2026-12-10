@@ -1,4 +1,4 @@
-import { DEFAULT_RAMP_HIGH, DEFAULT_RAMP_LOW, readSettings } from '../../src/core/settings';
+import { DEFAULT_RAMP_HIGH, DEFAULT_RAMP_LOW, isGrouped, parseList, readSettings } from '../../src/core/settings';
 
 describe('readSettings', () => {
   test('defaults on empty form data', () => {
@@ -42,5 +42,20 @@ describe('readSettings', () => {
   test('malformed color is ignored', () => {
     expect(readSettings({ feature_color: 'red' }).featureColor).toBeNull();
     expect(readSettings({ color_ramp_low: {} }).colorRampLow).toEqual(DEFAULT_RAMP_LOW);
+  });
+});
+
+describe('lists and groups (M4)', () => {
+  test('parseList: ; , and new lines, trimmed, empties dropped; arrays accepted', () => {
+    expect(parseList(' a; b ,c\n\n;')).toEqual(['a', 'b', 'c']);
+    expect(parseList([' x ', 2])).toEqual(['x', '2']);
+    expect(parseList(null)).toEqual([]);
+  });
+  test('grouped only in category mode with both columns', () => {
+    expect(isGrouped(readSettings({ color_cat_col: 'c', legend_group_col: 'g' }))).toBe(true);
+    expect(isGrouped(readSettings({ legendGroupCol: 'g', legendGroupOrder: 'B; A', colorCatCol: 'c' }))).toBe(true);
+    expect(readSettings({ legend_group_order: 'B; A' }).legendGroupOrder).toEqual(['B', 'A']);
+    expect(isGrouped(readSettings({ color_mode: 'fixed', color_cat_col: 'c', legend_group_col: 'g' }))).toBe(false);
+    expect(isGrouped(readSettings({ legend_group_col: 'g' }))).toBe(false);
   });
 });

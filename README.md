@@ -119,6 +119,7 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 | Couleur fixe | Couleur appliquée à toutes les entités (mode couleur unique) |
 | Colonne catégorie | Colonne texte : une couleur par valeur (palette Tableau 10 + 2) ; au-delà de 12 valeurs, les moins fréquentes en gris |
 | Couleurs par catégorie | Une pastille par valeur pour choisir sa couleur (clavier : Tab puis Entrée), ou saisir `valeur:#code; …`. L'emporte sur la palette automatique |
+| Colonne de groupe | Optionnel, mode par catégorie. Grandes familles (ex. Zonages, Parcelles) : la légende devient un arbre, un titre repliable par groupe avec une case pour masquer tout le groupe ; chaque catégorie a sa couleur (pas de gris « Autres ») |
 | Colonne taille | Colonne numérique → symboles proportionnels |
 | Mode de normalisation (taille) | Racine carrée (défaut), linéaire, log, quantile, Jenks |
 | Colonne rampe de couleurs | Colonne numérique → couleur graduée (remplace la couleur fixe) |
@@ -135,6 +136,7 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 | Afficher la légende | En bas à gauche de la carte, au-dessus de l'échelle : catégories (avec « Autres ») ou bornes du dégradé |
 | Cases à cocher | Le lecteur masque ou affiche chaque catégorie (pour la session) ; la carte n'est pas recadrée. Avec sViewer 0.20.0 ou antérieur, la dernière catégorie visible ne peut pas être masquée |
 | Titre de la légende | Vide : nom de la colonne de couleur |
+| Ordre des groupes | Groupes à placer en tête, séparés par `;` ou `,` (ex. `Commune; Parcelle`). Les autres suivent dans l'ordre d'apparition |
 
 ### Étape 4 — Enregistrer et intégrer au tableau de bord
 

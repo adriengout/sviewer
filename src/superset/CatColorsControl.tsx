@@ -70,6 +70,8 @@ export interface CatColorsControlProps {
   /** From mapStateToProps: the category column and, when Superset gives them, the categories. */
   catCol?: string;
   categories?: string[];
+  /** Grouped legend: every category gets a colour (none grey). */
+  all?: boolean;
 }
 
 export function makeCatColorsControl(t: Translate) {
@@ -77,7 +79,7 @@ export function makeCatColorsControl(t: Translate) {
     text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 
   return function CatColorsControl({
-    value = '', onChange, label, description, catCol, categories: fromState = [],
+    value = '', onChange, label, description, catCol, categories: fromState = [], all,
   }: CatColorsControlProps) {
     const [snapshot, setSnapshot] = useState(getCategories);
     useEffect(() => subscribeCategories(() => setSnapshot(getCategories())), []);
@@ -86,7 +88,7 @@ export function makeCatColorsControl(t: Translate) {
     const col = catCol || snapshot.col;
     const categories = fromState.length ? fromState : (snapshot.col === col ? snapshot.cats : []);
     const chosen = parseCatColors(value);
-    const auto = autoCategoryColors(categories);
+    const auto = autoCategoryColors(categories, all ?? snapshot.all);
 
     const save = (next: Map<string, string>) => onChange?.(storeCatColors(next));
     const setColor = (cat: string, hex: string) => save(new Map(chosen).set(cat, hex));

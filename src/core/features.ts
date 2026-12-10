@@ -6,9 +6,9 @@
  */
 
 import { normalizeValues } from './classify';
-import { categoryColors, paletteColor, RAMP_PALETTES } from './colors';
+import { categoryColors, categoryKey, groupCatKey, paletteColor, RAMP_PALETTES } from './colors';
 import { renderLabel } from './label';
-import { columnKey, RgbaColor, SviewerSettings } from './settings';
+import { columnKey, isGrouped, RgbaColor, SviewerSettings } from './settings';
 
 export type Row = Record<string, unknown>;
 
@@ -103,8 +103,10 @@ export function radii(features: Feature[], s: SviewerSettings): number[] {
 export function styleFeatures(fc: FeatureCollection, s: SviewerSettings): FeatureCollection {
   const fixedColor = s.featureColor ? rgbaCss(s.featureColor) : '';
   const cats = s.colorMode === 'category' && s.colorCatCol && fc.features.length
-    ? categoryColors(fc.features.map(f => f.properties[s.colorCatCol]), s.colorCatColors)
+    // Grouped legend: every category listed, so every one gets its own colour
+    ? categoryColors(fc.features.map(f => f.properties[s.colorCatCol]), s.colorCatColors, isGrouped(s))
     : null;
+  const groupCol = cats && isGrouped(s) ? s.legendGroupCol : '';
   const colors = cats ? cats.colors
     : s.colorMode === 'ramp' && s.colorRampCol ? rampColors(fc.features, s)
       : null;
@@ -118,6 +120,10 @@ export function styleFeatures(fc: FeatureCollection, s: SviewerSettings): Featur
       if (colors) props._sv_color = colors[i];
       else if (fixedColor) props._sv_color = fixedColor;
       if (cats) props._sv_cat = cats.values[i];
+      if (groupCol) {
+        props._sv_group = categoryKey(props[groupCol]);
+        props._sv_key = groupCatKey(props._sv_group as string, cats!.values[i]);
+      }
       if (s.labelTemplate) {
         const label = renderLabel(s.labelTemplate, props);
         if (label) props._label = label;

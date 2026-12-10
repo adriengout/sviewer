@@ -309,6 +309,32 @@ describe('legend (M3)', () => {
     expect(lastSent(post!).data.features.map(f => f.properties._sv_cat)).toEqual(['A']);
   });
 
+  test('group box hides the whole group, then shows it again (M4)', () => {
+    const k = (g: string, c: string) => `${g}\u0001${c}`;
+    const fc = {
+      type: 'FeatureCollection' as const,
+      features: [['G1', 'A'], ['G1', 'B'], ['G2', 'A']].map(([g, c], i) => ({
+        type: 'Feature' as const, geometry: { type: 'Point', coordinates: [i, i] },
+        properties: { _sv_cat: c, _sv_group: g, _sv_key: k(g, c), _sv_color: '#000000' },
+      })),
+    };
+    const grouped = {
+      categories: {
+        title: 'Type', overflow: 0,
+        items: [['G1', 'A'], ['G1', 'B'], ['G2', 'A']].map(([g, c]) => ({ key: k(g, c), color: '#000000', cat: c, group: g })),
+        groups: [{ key: 'G1', keys: [k('G1', 'A'), k('G1', 'B')] }, { key: 'G2', keys: [k('G2', 'A')] }],
+      },
+    };
+    const { iframe, post, getByRole } = renderChart({ featureCollection: fc, legend: grouped, legendToggle: true });
+    message({ type: 'sv:ready' }, iframe!.contentWindow);
+    fireEvent.click(getByRole('checkbox', { name: /G1/ }));
+    expect(lastSent(post!).data.features.map(f => (f.properties as Record<string, unknown>)._sv_group)).toEqual(['G2']);
+    // Old sViewer: G2 now holds every visible entry
+    expect((getByRole('checkbox', { name: /G2/ }) as HTMLInputElement).disabled).toBe(true);
+    fireEvent.click(getByRole('checkbox', { name: /G1/ }));
+    expect(lastSent(post!).data.features).toHaveLength(3);
+  });
+
   test('no check boxes when the setting is off', () => {
     const { queryByRole, getByRole } = renderChart({ featureCollection: two, legend, legendToggle: false });
     expect(getByRole('group', { name: 'Type' })).toBeTruthy();

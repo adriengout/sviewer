@@ -58,6 +58,10 @@ export interface SviewerSettings {
   legendToggle: boolean;
   /** Legend title; '' = the colour column's name. */
   legendTitle: string;
+  /** Group column: a tree of groups in the category legend; '' = none. */
+  legendGroupCol: string;
+  /** Groups listed first in the legend, in this order. */
+  legendGroupOrder: string[];
   sviewerUrl: string;
 }
 
@@ -104,6 +108,18 @@ export function columnKey(c: QueryColumn): string {
   return typeof c === 'string' ? c : (c.label || c.sqlExpression || '');
 }
 
+/** A list typed in a text control: separated by ; , or new lines (as evo). */
+export function parseList(v: unknown): string[] {
+  if (Array.isArray(v)) return v.map(x => String(x).trim()).filter(Boolean);
+  if (typeof v !== 'string') return [];
+  return v.split(/[\n,;]/).map(x => x.trim()).filter(Boolean);
+}
+
+/** Category mode with a group column: the legend is a tree of groups. */
+export function isGrouped(s: SviewerSettings): boolean {
+  return s.colorMode === 'category' && !!s.colorCatCol && !!s.legendGroupCol;
+}
+
 const NORMALIZE_MODES: NormalizeMode[] = ['sqrt', 'linear', 'log', 'quantile', 'jenks', 'rank'];
 
 function mode(fd: FormData, snake: string): NormalizeMode {
@@ -142,6 +158,8 @@ export function readSettings(formData: unknown): SviewerSettings {
     showLegend: bool(fd, 'show_legend', true),
     legendToggle: bool(fd, 'legend_toggle', true),
     legendTitle: str(fd, 'legend_title').trim(),
+    legendGroupCol: str(fd, 'legend_group_col'),
+    legendGroupOrder: parseList(pick(fd, 'legend_group_order')),
     sviewerUrl: str(fd, 'sviewer_url'),
   };
 }

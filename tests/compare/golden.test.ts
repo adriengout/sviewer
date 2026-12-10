@@ -56,6 +56,14 @@ const evoCharts: Record<string, Record<string, unknown>> = {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_cat_col: 'value', legend_color_label: 'Valeur', cat_colors: '{"11":"#000000"}',
   },
   'legend: gradient, palette': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_ramp_col: 'value', ramp_palette: 'blues' },
+  'groups (M4)': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_mode: 'category', color_cat_col: 'category', legend_group_col: 'kind' },
+  'groups, listed first, colours set': {
+    viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_cat_col: 'value', legend_group_col: 'category',
+    legend_group_order: 'Y; river, nowhere', cat_colors: '{"7":"#000000"}',
+  },
+  'group column in gradient mode: ignored': {
+    viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_mode: 'ramp', color_ramp_col: 'value', legend_group_col: 'category',
+  },
   'legend off': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_cat_col: 'category', show_legend: false },
   'viz-type: size + gradient': {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', size_col: 'value', size_mode: 'linear',
