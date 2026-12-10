@@ -115,6 +115,50 @@ describe('postMessage bridge', () => {
   });
 });
 
+describe('capabilities handshake', () => {
+  const attr = (el: HTMLIFrameElement | null) =>
+    [el!.getAttribute('data-sv-protocol'), el!.getAttribute('data-sv-capabilities')];
+
+  test('before any sv:ready: protocol 0', () => {
+    expect(attr(renderChart().iframe)).toEqual(['0', '']);
+  });
+
+  test('bare sv:ready (older sViewer): still ready, protocol 0', () => {
+    const { iframe, post } = renderChart();
+    message({ type: 'sv:ready' }, iframe!.contentWindow);
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(attr(iframe)).toEqual(['0', '']);
+  });
+
+  test('extension sv:ready then core sv:ready: capabilities kept, data sent once', () => {
+    const { iframe, post } = renderChart();
+    message({ type: 'sv:ready', protocol: 1, capabilities: ['x', 'y'] }, iframe!.contentWindow);
+    message({ type: 'sv:ready', hardConfig: {} }, iframe!.contentWindow);
+    expect(attr(iframe)).toEqual(['1', 'x y']);
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  test('core sv:ready then extension sv:ready: upgraded', () => {
+    const { iframe } = renderChart();
+    message({ type: 'sv:ready', hardConfig: {} }, iframe!.contentWindow);
+    message({ type: 'sv:ready', protocol: 1, capabilities: [] }, iframe!.contentWindow);
+    expect(attr(iframe)).toEqual(['1', '']);
+  });
+
+  test('capabilities from another window are ignored', () => {
+    const { iframe } = renderChart();
+    message({ type: 'sv:ready', protocol: 1, capabilities: ['evil'] }, window);
+    expect(attr(iframe)).toEqual(['0', '']);
+  });
+
+  test('new sViewer URL resets to protocol 0 until its sv:ready', () => {
+    const { iframe, rerender } = renderChart();
+    message({ type: 'sv:ready', protocol: 1, capabilities: ['x'] }, iframe!.contentWindow);
+    rerender(<SviewerChart {...props({ sviewerUrl: 'https://other.example/sviewer/' })} />);
+    expect(attr(iframe)).toEqual(['0', '']);
+  });
+});
+
 describe('language', () => {
   test('messages follow lang', () => {
     expect(renderChart({ sviewerUrl: '', lang: 'en' }).container.textContent).toBe('Set the sViewer URL in the chart settings');

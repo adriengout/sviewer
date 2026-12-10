@@ -3,11 +3,12 @@
  *
  * Protocol (see sViewer ext/superset/extension.js):
  *   chart → iframe  sv:geojson  { data: FeatureCollection, autoZoom }
- *   iframe → chart  sv:ready    {}
+ *   iframe → chart  sv:ready    { protocol, capabilities }  (see core/protocol.ts)
  */
 
-import React, { useCallback, useEffect, useRef, useMemo } from 'react';
+import React, { useCallback, useEffect, useRef, useMemo, useState } from 'react';
 import { FeatureCollection } from '../core/features';
+import { Bridge, LEGACY_BRIDGE, mergeReady, parseReady } from '../core/protocol';
 import { buildIframeSrc, hasLayersParam } from '../core/sviewerUrl';
 import { IframeOptions } from '../options';
 import { Lang, translator } from '../i18n';
@@ -45,6 +46,12 @@ export default function SviewerChart(props: SviewerChartProps) {
     [sviewerUrl, urlParams, sliceName],
   );
 
+  // What the sViewer in the iframe supports; features check it before use.
+  // Keyed by iframe src: a new sViewer counts as protocol 0 until its sv:ready.
+  const [bridgeState, setBridgeState] = useState<{ src: string; bridge: Bridge }>(
+    { src: '', bridge: LEGACY_BRIDGE });
+  const bridge = bridgeState.src === iframeSrc ? bridgeState.bridge : LEGACY_BRIDGE;
+
   const sendGeoJSON = useCallback((fc: FeatureCollection) => {
     if (!iframeRef.current?.contentWindow) return;
     const targetOrigin = new URL(iframeSrc).origin;
@@ -59,6 +66,12 @@ export default function SviewerChart(props: SviewerChartProps) {
       if (e.source !== iframeRef.current.contentWindow) return;
       if (!e.data || typeof e.data.type !== 'string') return;
       if (e.data.type === 'sv:ready') {
+        const next = parseReady(e.data);
+        setBridgeState(prev => {
+          const current = prev.src === iframeSrc ? prev.bridge : LEGACY_BRIDGE;
+          const merged = mergeReady(current, next);
+          return merged === current && prev.src === iframeSrc ? prev : { src: iframeSrc, bridge: merged };
+        });
         readyRef.current = true;
         const pending = pendingRef.current;
         if (pending) {
@@ -70,7 +83,7 @@ export default function SviewerChart(props: SviewerChartProps) {
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [sendGeoJSON]);
+  }, [sendGeoJSON, iframeSrc]);
 
   // Send GeoJSON when featureCollection changes
   useEffect(() => {
@@ -119,6 +132,8 @@ export default function SviewerChart(props: SviewerChartProps) {
       sandbox={iframe.sandbox}
       referrerPolicy={(iframe.referrerPolicy || undefined) as React.HTMLAttributeReferrerPolicy}
       allowFullScreen
+      data-sv-protocol={bridge.protocol}
+      data-sv-capabilities={bridge.capabilities.join(' ')}
     />
   );
 }
