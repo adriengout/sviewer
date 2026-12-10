@@ -1,0 +1,46 @@
+import { DEFAULT_RAMP_HIGH, DEFAULT_RAMP_LOW, readSettings } from '../../src/core/settings';
+
+describe('readSettings', () => {
+  test('defaults on empty form data', () => {
+    const s = readSettings({});
+    expect(s.geomMode).toBe('geojson');
+    expect(s.geomCol).toBe('geojson');
+    expect(s.sortDesc).toBe(true);
+    expect(s.sizeMode).toBe('sqrt');
+    expect(s.colorRampMode).toBe('sqrt');
+    expect(s.colorRampLow).toEqual(DEFAULT_RAMP_LOW);
+    expect(s.colorRampHigh).toEqual(DEFAULT_RAMP_HIGH);
+    expect(s.featureColor).toBeNull();
+    expect(s.autoZoom).toBe(false);
+  });
+
+  test('undefined / null form data does not throw', () => {
+    expect(readSettings(undefined).geomMode).toBe('geojson');
+    expect(readSettings(null).geomMode).toBe('geojson');
+  });
+
+  test('snake_case (buildQuery) and camelCase (transformProps) read the same', () => {
+    const snake = { geom_mode: 'latlon', lat_col: 'y', lon_col: 'x', label_col: 'n',
+      size_col: 'v', size_mode: 'jenks', sort_col: 'v', sort_desc: false, auto_zoom: true,
+      sviewer_url: 'https://h/sviewer/' };
+    const camel = { geomMode: 'latlon', latCol: 'y', lonCol: 'x', labelCol: 'n',
+      sizeCol: 'v', sizeMode: 'jenks', sortCol: 'v', sortDesc: false, autoZoom: true,
+      sviewerUrl: 'https://h/sviewer/' };
+    expect(readSettings(snake)).toEqual(readSettings(camel));
+    expect(readSettings(snake).sortDesc).toBe(false);
+  });
+
+  test('unknown normalisation mode falls back to sqrt', () => {
+    expect(readSettings({ size_mode: 'bogus' }).sizeMode).toBe('sqrt');
+  });
+
+  test('empty geometry column falls back to geojson', () => {
+    expect(readSettings({ geom_col: '' }).geomCol).toBe('geojson');
+    expect(readSettings({ geom_col: null }).geomCol).toBe('geojson');
+  });
+
+  test('malformed color is ignored', () => {
+    expect(readSettings({ feature_color: 'red' }).featureColor).toBeNull();
+    expect(readSettings({ color_ramp_low: {} }).colorRampLow).toEqual(DEFAULT_RAMP_LOW);
+  });
+});

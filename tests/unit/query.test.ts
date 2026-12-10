@@ -1,0 +1,33 @@
+import { queryColumns, queryOrderby } from '../../src/core/query';
+import { readSettings } from '../../src/core/settings';
+
+describe('queryColumns', () => {
+  test('GeoJSON mode: geometry first, default column', () => {
+    expect(queryColumns(readSettings({}))).toEqual(['geojson']);
+  });
+
+  test('lat/lon mode', () => {
+    expect(queryColumns(readSettings({ geom_mode: 'latlon', lat_col: 'y', lon_col: 'x' }))).toEqual(['y', 'x']);
+  });
+
+  test('styling columns added once each', () => {
+    const s = readSettings({ geom_col: 'g', label_col: 'v', size_col: 'v', color_ramp_col: 'w' });
+    expect(queryColumns(s)).toEqual(['g', 'v', 'w']);
+  });
+
+  test('lat/lon mode with missing columns asks for nothing undefined', () => {
+    expect(queryColumns(readSettings({ geom_mode: 'latlon' }))).toEqual([]);
+  });
+});
+
+describe('queryOrderby', () => {
+  test('none without sort column', () => {
+    expect(queryOrderby(readSettings({}))).toEqual([]);
+  });
+  test('descending by default', () => {
+    expect(queryOrderby(readSettings({ sort_col: 'v' }))).toEqual([['v', false]]);
+  });
+  test('ascending', () => {
+    expect(queryOrderby(readSettings({ sort_col: 'v', sort_desc: false }))).toEqual([['v', true]]);
+  });
+});
