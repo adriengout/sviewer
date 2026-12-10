@@ -16,6 +16,7 @@ export function queryColumns(s: SviewerSettings): string[] {
     add(s.latCol);
     add(s.lonCol);
   }
+  add(s.idCol);
   add(s.labelCol);
   add(s.sizeCol);
   add(s.colorRampCol);

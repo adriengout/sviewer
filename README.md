@@ -94,6 +94,7 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 | Mode géométrie | `GeoJSON` si votre colonne contient du GeoJSON texte ; `Lat/Lon` si deux colonnes séparées |
 | Colonne GeoJSON | Nom de la colonne (ex. `geom`) |
 | Colonne libellé | Colonne affichée en infobulle sur les entités |
+| Colonne identifiant | Optionnel. Une valeur unique par entité (ex. `id`), masquée dans la fiche. Toutes les lignes sont affichées sans elle ; utile avec l'échantillon aléatoire |
 
 **Section Requête**
 

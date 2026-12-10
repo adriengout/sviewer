@@ -55,13 +55,13 @@ export const LEDGER: Record<string, Fate> = {
   size_mode: kept,
   sviewer_url: kept,
   auto_zoom: kept,
+  id_col: kept, // M1 (D3): optional; evo's _sv_id + GeoJSON id when unique
 
   // 0.1 only
   label_col: { pending: 'M1', note: 'D4: label_col → label_template "{{label_col}}" (rule label-template)' },
 
   // Evo only
   random_sample: { pending: 'M1', note: 'O2: RANDOM() sample when no sort' },
-  id_col: { pending: 'M1', note: 'D3: unique id, no lost points' },
   columns: { pending: 'M1', note: 'D2: popup fields' },
   label_template: { pending: 'M1', note: 'D4: label template' },
   color_mode: { pending: 'M2', note: 'single / category / gradient' },

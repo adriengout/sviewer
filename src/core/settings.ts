@@ -20,6 +20,8 @@ export interface SviewerSettings {
   geomCol: string;
   latCol: string;
   lonCol: string;
+  /** Unique id per feature; '' = none. */
+  idCol: string;
   labelCol: string;
   sortCol: string;
   sortDesc: boolean;
@@ -76,6 +78,7 @@ export function readSettings(formData: unknown): SviewerSettings {
     geomCol: str(fd, 'geom_col', DEFAULT_GEOM_COL),
     latCol: str(fd, 'lat_col'),
     lonCol: str(fd, 'lon_col'),
+    idCol: str(fd, 'id_col'),
     labelCol: str(fd, 'label_col'),
     sortCol: str(fd, 'sort_col'),
     sortDesc: sortDesc === undefined || sortDesc === null ? true : !!sortDesc,

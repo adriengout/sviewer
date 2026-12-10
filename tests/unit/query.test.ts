@@ -15,6 +15,10 @@ describe('queryColumns', () => {
     expect(queryColumns(s)).toEqual(['g', 'v', 'w']);
   });
 
+  test('id column right after the geometry (as evo)', () => {
+    expect(queryColumns(readSettings({ geom_col: 'g', id_col: 'id', label_col: 'n', size_col: 'id' }))).toEqual(['g', 'id', 'n']);
+  });
+
   test('lat/lon mode with missing columns asks for nothing undefined', () => {
     expect(queryColumns(readSettings({ geom_mode: 'latlon' }))).toEqual([]);
   });

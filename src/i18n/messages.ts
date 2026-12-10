@@ -82,6 +82,18 @@ export const MESSAGES = m({
     es: 'Columna con la longitud (EPSG:4326)',
     de: 'Spalte mit der Länge (EPSG:4326)',
   },
+  idCol: {
+    fr: 'Colonne identifiant (optionnel)',
+    en: 'Id column (optional)',
+    es: 'Columna identificador (opcional)',
+    de: 'ID-Spalte (optional)',
+  },
+  idColHelp: {
+    fr: 'Une valeur unique par entité (ex. : id, SIRET). Masquée dans la fiche. Utile avec l\'échantillon aléatoire, qui sinon fusionne les lignes identiques.',
+    en: 'One unique value per feature (e.g. id, company number). Hidden in the popup. Useful with the random sample, which otherwise merges identical rows.',
+    es: 'Un valor único por entidad (p. ej. id, NIF). Oculto en la ficha. Útil con la muestra aleatoria, que si no fusiona las filas idénticas.',
+    de: 'Ein eindeutiger Wert pro Objekt (z. B. ID, Handelsregisternummer). Im Popup ausgeblendet. Nützlich mit der Zufallsstichprobe, die sonst gleiche Zeilen zusammenführt.',
+  },
   labelCol: {
     fr: 'Colonne libellé (optionnel)',
     en: 'Label column (optional)',

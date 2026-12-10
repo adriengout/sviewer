@@ -1,4 +1,4 @@
-import { buildFeatureCollection, lerpColor, MAX_RADIUS, MIN_RADIUS, styleFeatures } from '../../src/core/features';
+import { applyIds, buildFeatureCollection, lerpColor, MAX_RADIUS, MIN_RADIUS, styleFeatures } from '../../src/core/features';
 import { readSettings } from '../../src/core/settings';
 import { colocated, lines, nested, nulls } from '../fixtures/rows';
 
@@ -105,4 +105,40 @@ test('lerpColor ends', () => {
 test('5 000 rows: all kept (no row merging, no silent cap)', () => {
   const { big } = jest.requireActual('../fixtures/rows');
   expect(buildFeatureCollection(big, readSettings({})).features).toHaveLength(5000);
+});
+
+describe('applyIds (D3)', () => {
+  const fc = (rows: Record<string, unknown>[]) =>
+    buildFeatureCollection(rows.map(r => ({ geojson: '{"type":"Point","coordinates":[0,0]}', ...r })), readSettings({}));
+
+  test('no id column: unchanged', () => {
+    const c = fc([{ id: 1 }]);
+    expect(applyIds(c, readSettings({}))).toBe(c);
+  });
+
+  test('unique ids: GeoJSON id + hidden _sv_id, column out of the popup', () => {
+    const out = applyIds(fc([{ id: 7, name: 'a' }, { id: 'x8', name: 'b' }]), readSettings({ id_col: 'id' }));
+    expect(out.features.map(f => [f.id, f.properties])).toEqual([
+      [7, { name: 'a', _sv_id: 7 }],
+      ['x8', { name: 'b', _sv_id: 'x8' }],
+    ]);
+  });
+
+  test.each([
+    ['repeated', [{ id: 1 }, { id: 1 }]],
+    ['missing', [{ id: 1 }, { id: null }]],
+    ['1 and "1" collide in OpenLayers', [{ id: 1 }, { id: '1' }]],
+  ])('%s values: no GeoJSON id (OpenLayers would drop features), _sv_id kept', (_l, rows) => {
+    const out = applyIds(fc(rows), readSettings({ id_col: 'id' }));
+    expect(out.features).toHaveLength(rows.length);
+    out.features.forEach((f, i) => {
+      expect(f).not.toHaveProperty('id');
+      expect(f.properties._sv_id).toBe(rows[i].id);
+    });
+  });
+
+  test('colocated rows all kept, each with its id', () => {
+    const out = applyIds(buildFeatureCollection(colocated, readSettings({ id_col: 'id' })), readSettings({ id_col: 'id' }));
+    expect(out.features.map(f => f.id)).toEqual(colocated.map(r => r.id));
+  });
 });

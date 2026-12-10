@@ -12,6 +12,8 @@ export type Row = Record<string, unknown>;
 
 export interface Feature {
   type: 'Feature';
+  /** GeoJSON feature id (OpenLayers feature id), set by applyIds. */
+  id?: string | number;
   geometry: object;
   properties: Record<string, unknown>;
 }
@@ -108,6 +110,29 @@ export function styleFeatures(fc: FeatureCollection, s: SviewerSettings): Featur
       if (s.labelCol && props[s.labelCol] != null) props._label = props[s.labelCol];
       if (sizes) props._sv_radius = Math.round(sizes[i]);
       return { ...f, properties: props };
+    }),
+  };
+}
+
+/**
+ * The id column becomes the hidden `_sv_id` property (not in the popup; as evo)
+ * and, when its values are all present and unique, the GeoJSON feature id.
+ * Unique only: OpenLayers drops a feature whose id is already on the map, so a
+ * column with repeated values would make points disappear.
+ * Runs last: labels and styles may read the id column.
+ */
+export function applyIds(fc: FeatureCollection, s: SviewerSettings): FeatureCollection {
+  if (!s.idCol) return fc;
+  const ids = fc.features.map(f => f.properties[s.idCol]);
+  const usable = ids.every(v => typeof v === 'string' || typeof v === 'number');
+  const unique = usable && new Set(ids.map(String)).size === ids.length;
+  return {
+    ...fc,
+    features: fc.features.map((f, i) => {
+      const { [s.idCol]: id, ...rest } = f.properties;
+      const out: Feature = { ...f, properties: { ...rest, _sv_id: id } };
+      if (unique) out.id = ids[i] as string | number;
+      return out;
     }),
   };
 }
