@@ -349,6 +349,18 @@ describe('legend (M3)', () => {
     expect((getByRole('checkbox', { name: 'A' }) as HTMLInputElement).checked).toBe(true);
   });
 
+  test('moving a category up draws it last, without re-framing; reset restores the query order (M4)', () => {
+    const { iframe, post, getByRole } = renderChart({ featureCollection: two, legend, legendToggle: true, autoZoom: true });
+    message({ type: 'sv:ready' }, iframe!.contentWindow);
+    fireEvent.click(getByRole('button', { name: 'Monter B (dessiné au-dessus)' }));
+    expect(lastSent(post!).data.features.map(f => f.properties._sv_cat)).toEqual(['A', 'B']);
+    fireEvent.click(getByRole('button', { name: 'Descendre B (dessiné en dessous)' }));
+    expect(lastSent(post!).data.features.map(f => f.properties._sv_cat)).toEqual(['B', 'A']);
+    expect(lastSent(post!).autoZoom).toBe(false);
+    fireEvent.click(getByRole('button', { name: 'Ordre auto' }));
+    expect(lastSent(post!).data.features.map(f => f.properties._sv_cat)).toEqual(['A', 'B']);
+  });
+
   test('no check boxes when the setting is off', () => {
     const { queryByRole, getByRole } = renderChart({ featureCollection: two, legend, legendToggle: false });
     expect(getByRole('group', { name: 'Type' })).toBeTruthy();

@@ -439,6 +439,31 @@ export const MESSAGES = m({
     es: 'Si ciertas categorías sobrecargan el mapa al abrirlo. Casillas desmarcadas al abrir; el usuario puede volver a marcarlas. Nombres de categorías o de grupos, separados por «;» o «,». Sin efecto si «Mostrar leyenda» o «Casillas» está desmarcado.',
     de: 'Wenn manche Kategorien die Karte beim ersten Anzeigen überladen. Ihre Kästchen sind beim Öffnen deaktiviert; der Betrachter kann sie wieder aktivieren. Kategorie- oder Gruppennamen, durch „;“ oder „,“ getrennt. Ohne Wirkung, wenn „Legende anzeigen“ oder „Kontrollkästchen“ deaktiviert ist.',
   },
+  legendMoveUp: {
+    fr: 'Monter {name} (dessiné au-dessus)',
+    en: 'Move {name} up (drawn above)',
+    es: 'Subir {name} (dibujado encima)',
+    de: '{name} nach oben (darüber gezeichnet)',
+  },
+  legendMoveDown: {
+    fr: 'Descendre {name} (dessiné en dessous)',
+    en: 'Move {name} down (drawn below)',
+    es: 'Bajar {name} (dibujado debajo)',
+    de: '{name} nach unten (darunter gezeichnet)',
+  },
+  legendMoved: {
+    fr: '{name} : position {pos} sur {n}',
+    en: '{name}: position {pos} of {n}',
+    es: '{name}: posición {pos} de {n}',
+    de: '{name}: Position {pos} von {n}',
+  },
+  legendOrderHelp: {
+    fr: 'Glisser (ou ▲ ▼) pour changer l\'ordre d\'affichage sur la carte : en haut de la légende = au-dessus. Entre objets du même type seulement : sViewer dessine les points au-dessus des lignes, et les lignes au-dessus des polygones.',
+    en: 'Drag (or ▲ ▼) to change the drawing order on the map: top of the legend = above. Only between features of the same type: sViewer draws points above lines, and lines above polygons.',
+    es: 'Arrastrar (o ▲ ▼) para cambiar el orden de dibujo en el mapa: arriba en la leyenda = encima. Solo entre objetos del mismo tipo: sViewer dibuja los puntos encima de las líneas, y las líneas encima de los polígonos.',
+    de: 'Ziehen (oder ▲ ▼), um die Zeichenreihenfolge auf der Karte zu ändern: oben in der Legende = darüber. Nur zwischen Objekten desselben Typs: sViewer zeichnet Punkte über Linien und Linien über Polygone.',
+  },
+  legendOrderReset: { fr: 'Ordre auto', en: 'Auto order', es: 'Orden auto', de: 'Auto-Reihenfolge' },
   legendNoGroup: { fr: '(sans groupe)', en: '(no group)', es: '(sin grupo)', de: '(ohne Gruppe)' },
   legendGroupFold: {
     fr: 'Catégories du groupe {group}',

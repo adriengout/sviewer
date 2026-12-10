@@ -93,6 +93,66 @@ describe('groups', () => {
   });
 });
 
+describe('reorder (M4)', () => {
+  const three: LegendData = { categories: { title: 'Type', overflow: 1, items: ['a', 'b', 'c'].map(key => ({ key, color: '#000000' })) } };
+
+  test('rows in the given order; others stay last, without controls', () => {
+    render(<Legend legend={three} t={t} lang="en" hidden={new Set()} order={['c', 'a', 'b']} onStep={() => undefined} onMove={() => undefined} maxHeight={300} />);
+    const labels = screen.getAllByRole('listitem').map(li => li.textContent);
+    expect(labels).toEqual(['⠿c▲▼', '⠿a▲▼', '⠿b▲▼', 'Others (1)']);
+  });
+
+  test('named up / down buttons, disabled at the edges; a step keeps the focus and is announced', () => {
+    const onStep = jest.fn();
+    const { rerender } = render(<Legend legend={three} t={t} lang="en" hidden={new Set()} order={['a', 'b', 'c']} onStep={onStep} maxHeight={300} />);
+    expect((screen.getByRole('button', { name: 'Move a up (drawn above)' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Move c down (drawn below)' }) as HTMLButtonElement).disabled).toBe(true);
+    const up = screen.getByRole('button', { name: 'Move b up (drawn above)' });
+    up.focus();
+    fireEvent.click(up);
+    expect(onStep).toHaveBeenCalledWith('b', -1);
+    rerender(<Legend legend={three} t={t} lang="en" hidden={new Set()} order={['b', 'a', 'c']} onStep={onStep} maxHeight={300} />);
+    // b is at the top now: its up button is disabled, focus moves to its down button
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Move b down (drawn below)' }));
+    expect(screen.getByRole('status').textContent).toBe('b: position 1 of 3');
+  });
+
+  test('drag a row onto another: onMove(from, to)', () => {
+    const onMove = jest.fn();
+    const { container } = render(<Legend legend={three} t={t} lang="en" hidden={new Set()} order={['a', 'b', 'c']} onStep={() => undefined} onMove={onMove} maxHeight={300} />);
+    const handles = container.querySelectorAll('[draggable="true"]');
+    const rows = screen.getAllByRole('listitem');
+    const dataTransfer = { setData: () => undefined, effectAllowed: '' };
+    fireEvent.dragStart(handles[2], { dataTransfer });
+    fireEvent.dragOver(rows[0], { dataTransfer });
+    fireEvent.drop(rows[0], { dataTransfer });
+    expect(onMove).toHaveBeenCalledWith('c', 'a');
+  });
+
+  test('reset button only when the order was changed', () => {
+    const onReset = jest.fn();
+    const { rerender } = render(<Legend legend={three} t={t} lang="en" hidden={new Set()} order={['a', 'b', 'c']} onStep={() => undefined} maxHeight={300} />);
+    expect(screen.queryByRole('button', { name: 'Auto order' })).toBeNull();
+    rerender(<Legend legend={three} t={t} lang="en" hidden={new Set()} order={['b', 'a', 'c']} onStep={() => undefined} onResetOrder={onReset} maxHeight={300} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Auto order' }));
+    expect(onReset).toHaveBeenCalled();
+  });
+
+  test('groups reorder as a whole', () => {
+    const onStep = jest.fn();
+    render(<Legend legend={grouped} t={t} lang="en" hidden={new Set()} order={['', 'Zones']} onStep={onStep} maxHeight={300} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Move Zones up (drawn above)' }));
+    expect(onStep).toHaveBeenCalledWith('Zones', -1);
+    expect(screen.getAllByRole('button', { name: /^Move/ })).toHaveLength(4);
+  });
+
+  test('no axe violations with every control', async () => {
+    const { container } = render(<Legend legend={three} t={t} lang="en" hidden={new Set(['b'])} order={['b', 'a', 'c']}
+      onToggle={() => undefined} onStep={() => undefined} onMove={() => undefined} onResetOrder={() => undefined} maxHeight={300} />);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
 test('gradient: range in words, numbers in the UI language', () => {
   render(<Legend legend={ramp} t={translator('fr')} lang="fr" hidden={new Set()} maxHeight={300} />);
   expect(screen.getByRole('img').getAttribute('aria-label')).toBe('De 0,5 à 1 234,57');

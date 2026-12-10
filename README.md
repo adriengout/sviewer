@@ -139,6 +139,8 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 | Ordre des groupes | Groupes à placer en tête, séparés par `;` ou `,` (ex. `Commune; Parcelle`). Les autres suivent dans l'ordre d'apparition |
 | Masquées à l'ouverture | Catégories ou groupes décochés à l'ouverture, séparés par `;` ou `,` ; le lecteur peut les recocher. Avec les cases à cocher seulement ; jamais toutes |
 
+**Ordre d'affichage** : sur la carte, le lecteur change l'ordre des catégories (ou des groupes) en les glissant dans la légende, ou avec les boutons ▲ ▼ (clavier) : en haut de la légende = dessiné au-dessus, entre objets du même type (points au-dessus des lignes, lignes au-dessus des polygones). « Ordre auto » revient à l'ordre de la requête. Pour la session seulement.
+
 ### Étape 4 — Enregistrer et intégrer au tableau de bord
 
 Enregistrez le graphique, ajoutez-le au tableau de bord. Les filtres natifs Superset s'appliquent automatiquement.

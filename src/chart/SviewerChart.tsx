@@ -9,6 +9,7 @@
 import React, { useCallback, useEffect, useRef, useMemo, useState } from 'react';
 import { applyDashboardColors, dashboardColor, FeatureCollection } from '../core/features';
 import { LegendData, OTHERS_KEY, visibleFeatures } from '../core/legend';
+import { displayOrder, moveKey, orderFeatures, stepKey } from '../core/order';
 import Legend from './Legend';
 import { Bridge, hasCapability, LEGACY_BRIDGE, mergeReady, parseReady } from '../core/protocol';
 import { buildIframeSrc, hasLayersParam } from '../core/sviewerUrl';
@@ -91,10 +92,21 @@ export default function SviewerChart(props: SviewerChartProps) {
     return [...cats.items.map(it => it.key), ...(cats.overflow > 0 ? [OTHERS_KEY] : [])];
   }, [legend]);
   const listed = useMemo(() => new Set(legend?.categories?.items.map(it => it.key)), [legend]);
-  const featureCollection = useMemo(
-    () => (colored && hidden.size ? visibleFeatures(colored, hidden, listed) : colored),
-    [colored, hidden, listed],
+  // Draw order chosen in the legend (groups, or categories): this session only
+  const groups = legend?.categories?.groups;
+  const [orderState, setOrderState] = useState<{ scope: string; keys: string[] | null }>(() => ({ scope: '', keys: null }));
+  const userOrder = orderState.scope === legendScope ? orderState.keys : null;
+  const defaultOrderKey = (groups ? groups.map(g => g.key) : (legend?.categories?.items || []).map(it => it.key)).join('\u0000');
+  const order = useMemo(
+    () => displayOrder(defaultOrderKey ? defaultOrderKey.split('\u0000') : [], userOrder),
+    [defaultOrderKey, userOrder],
   );
+  const orderKeyProp = groups ? '_sv_group' : '_sv_cat';
+  const featureCollection = useMemo(() => {
+    let fc = colored && hidden.size ? visibleFeatures(colored, hidden, listed) : colored;
+    if (fc && userOrder) fc = { ...fc, features: orderFeatures(fc.features, order, f => f.properties[orderKeyProp]) };
+    return fc;
+  }, [colored, hidden, listed, userOrder, order, orderKeyProp]);
   // A legend action re-sends the features without re-framing the map
   const quietRef = useRef(false);
   const t = translator(lang);
@@ -143,6 +155,14 @@ export default function SviewerChart(props: SviewerChartProps) {
     else keys.forEach(k => next.add(k));
     setHidden(next);
   }, [hidden, setHidden]);
+
+  const setOrder = useCallback((keys: string[] | null) => {
+    quietRef.current = true;
+    setOrderState({ scope: legendScope, keys });
+  }, [legendScope]);
+  const moveEntry = useCallback((from: string, to: string) => setOrder(moveKey(order, from, to)), [order, setOrder]);
+  const stepEntry = useCallback((key: string, delta: -1 | 1) => setOrder(stepKey(order, key, delta)), [order, setOrder]);
+  const resetOrder = useCallback(() => setOrder(null), [setOrder]);
 
   // Listen for messages from iframe
   useEffect(() => {
@@ -246,6 +266,10 @@ export default function SviewerChart(props: SviewerChartProps) {
         onToggle={legendToggle && legend.categories ? toggle : undefined}
         onToggleGroup={legendToggle && legend.categories?.groups ? toggleGroup : undefined}
         keepOne={keepOne}
+        order={order}
+        onMove={moveEntry}
+        onStep={stepEntry}
+        onResetOrder={userOrder ? resetOrder : undefined}
         maxHeight={height}
       />
     )}
