@@ -2300,6 +2300,11 @@ if (state.label) {
         _buildConfig();
         _initState();
         _applyQueryParams();
+        // _buildConfig() and _initState() create new objects: re-publish them so
+        // extensions reading SViewer.config / SViewer.state (lang, title…) see the
+        // live values instead of the empty placeholders exposed at script load.
+        window.SViewer.config = config;
+        window.SViewer.state = state;
     }
 
 
