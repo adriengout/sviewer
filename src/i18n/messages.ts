@@ -395,6 +395,13 @@ export const MESSAGES = m({
   },
   noData: { fr: 'Aucune donnée', en: 'No data', es: 'Sin datos', de: 'Keine Daten' },
 
+  zoomCol: { fr: 'Colonne de zoom', en: 'Zoom column', es: 'Columna de zoom', de: 'Zoomspalte' },
+  zoomColHelp: {
+    fr: 'Si de grands objets (ex. bassins versants) empêchent de cadrer sur les objets principaux : seules les lignes où cette colonne vaut vrai (true, 1, oui…) servent au cadrage. Si aucune ligne ne vaut vrai, le cadrage porte sur tous les objets. Vide : tous les objets.',
+    en: 'When large features (e.g. catchments) prevent framing the main ones: only rows where this column is true (true, 1, yes…) are used to frame the map. If no row is true, all features are framed. Empty: all features.',
+    es: 'Si objetos grandes (p. ej. cuencas) impiden encuadrar los objetos principales: solo las filas donde esta columna es verdadera (true, 1, sí…) sirven para encuadrar. Si ninguna fila es verdadera, se encuadran todos los objetos. Vacío: todos los objetos.',
+    de: 'Wenn große Objekte (z. B. Einzugsgebiete) das Einpassen auf die Hauptobjekte verhindern: Nur Zeilen, in denen diese Spalte wahr ist (true, 1, ja…), bestimmen den Kartenausschnitt. Ist keine Zeile wahr, werden alle Objekte eingepasst. Leer: alle Objekte.',
+  },
   fillMode: { fr: 'Remplissage', en: 'Fill', es: 'Relleno', de: 'Füllung' },
   fillModeHelp: {
     fr: 'Pour les polygones seulement. Contour seul : pour de grandes zones qui en recouvrent d\'autres, afin de voir ce qu\'il y a dessous ; la fiche s\'ouvre en cliquant sur le contour. Contour seul pour certains groupes : les groupes listés sont en contour seul, les autres restent remplis (nécessite la « Colonne de groupe »).',

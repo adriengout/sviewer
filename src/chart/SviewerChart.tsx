@@ -50,6 +50,9 @@ export interface SviewerChartProps {
   lang: Lang;
 }
 
+/** Zoom column: time for sViewer to frame the targets before the full set. */
+export const ZOOM_SETTLE_MS = 200;
+
 const NO_COLORS = new Map<string, string>();
 const NO_KEYS = new Set<string>();
 const NO_LIST: string[] = [];
@@ -129,11 +132,39 @@ export default function SviewerChart(props: SviewerChartProps) {
     { src: '', bridge: LEGACY_BRIDGE });
   const bridge = bridgeState.src === iframeSrc ? bridgeState.bridge : LEGACY_BRIDGE;
 
-  const sendGeoJSON = useCallback((fc: FeatureCollection, zoom: boolean = autoZoom) => {
+  const post = useCallback((fc: FeatureCollection, zoom: boolean) => {
     if (!iframeRef.current?.contentWindow) return;
     const targetOrigin = new URL(iframeSrc).origin;
     iframeRef.current.contentWindow.postMessage({ type: 'sv:geojson', data: fc, autoZoom: zoom }, targetOrigin);
-  }, [iframeSrc, autoZoom]);
+  }, [iframeSrc]);
+
+  // Zoom column (as evo): sViewer frames everything it receives, so when the
+  // map will be framed, send the _sv_zoom features first (framed), then
+  // everything without re-framing. sViewer frames the first non-empty data
+  // even without autoZoom.
+  const zoomTimerRef = useRef<number | null>(null);
+  const framedRef = useRef(false);
+  const sendGeoJSON = useCallback((fc: FeatureCollection, zoom: boolean = autoZoom) => {
+    if (zoomTimerRef.current !== null) {
+      window.clearTimeout(zoomTimerRef.current);
+      zoomTimerRef.current = null;
+    }
+    const willFrame = zoom || !framedRef.current;
+    if (fc.features.length) framedRef.current = true;
+    const targets = willFrame ? fc.features.filter(f => f.properties._sv_zoom === true) : [];
+    if (targets.length === 0 || targets.length === fc.features.length) {
+      post(fc, zoom);
+      return;
+    }
+    post({ ...fc, features: targets }, true);
+    zoomTimerRef.current = window.setTimeout(() => {
+      zoomTimerRef.current = null;
+      post(fc, false);
+    }, ZOOM_SETTLE_MS);
+  }, [post, autoZoom]);
+  useEffect(() => () => {
+    if (zoomTimerRef.current !== null) window.clearTimeout(zoomTimerRef.current);
+  }, []);
 
   // An sViewer without 'clear-on-empty' ignores an empty FeatureCollection: the
   // map would keep the old features, so one entry stays checked.
@@ -208,6 +239,8 @@ export default function SviewerChart(props: SviewerChartProps) {
   // Reset ready flag when iframe src changes (reload); capture current featureCollection
   useEffect(() => {
     readyRef.current = false;
+    // A new sViewer frames its first data again
+    framedRef.current = false;
     pendingRef.current = featureCollection;
   // featureCollection intentionally excluded — we want the value at src-change time
   // eslint-disable-next-line react-hooks/exhaustive-deps

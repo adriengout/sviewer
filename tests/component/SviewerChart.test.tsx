@@ -271,6 +271,44 @@ describe('dashboard label colours (M2)', () => {
   });
 });
 
+describe('zoom column (M5)', () => {
+  const fc = {
+    type: 'FeatureCollection' as const,
+    features: [1, 2, 3].map(i => ({
+      type: 'Feature' as const, geometry: { type: 'Point', coordinates: [i, i] },
+      properties: i === 2 ? { n: i, _sv_zoom: true } : { n: i },
+    })),
+  };
+  const sent = (post: jest.SpyInstance) => post.mock.calls.map(c => [(c[0] as { data: typeof fc }).data.features.map(f => f.properties.n), (c[0] as { autoZoom: boolean }).autoZoom]);
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  test('first data: targets framed, then everything without re-framing', () => {
+    const { iframe, post } = renderChart({ featureCollection: fc });
+    message({ type: 'sv:ready' }, iframe!.contentWindow);
+    expect(sent(post!)).toEqual([[[2], true]]);
+    jest.advanceTimersByTime(200);
+    expect(sent(post!)).toEqual([[[2], true], [[1, 2, 3], false]]);
+  });
+
+  test('later data without autoZoom: sent once, not framed', () => {
+    const { iframe, post, rerender } = renderChart({ featureCollection: fc });
+    message({ type: 'sv:ready' }, iframe!.contentWindow);
+    jest.advanceTimersByTime(200);
+    post!.mockClear();
+    rerender(<SviewerChart {...props({ featureCollection: { ...fc } })} />);
+    expect(sent(post!)).toEqual([[[1, 2, 3], false]]);
+  });
+
+  test('new data before the full set: the pending full set is dropped', () => {
+    const { iframe, post, rerender } = renderChart({ featureCollection: fc, autoZoom: true });
+    message({ type: 'sv:ready' }, iframe!.contentWindow);
+    rerender(<SviewerChart {...props({ featureCollection: { ...fc, features: fc.features.slice(1) }, autoZoom: true })} />);
+    jest.advanceTimersByTime(200);
+    expect(sent(post!)).toEqual([[[2], true], [[2], true], [[2, 3], false]]);
+  });
+});
+
 describe('legend (M3)', () => {
   const two = {
     type: 'FeatureCollection' as const,

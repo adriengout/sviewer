@@ -77,6 +77,6 @@ export const LEDGER: Record<string, Fate> = {
   fill_mode: kept,
   group_outline: kept,
   show_map_labels: kept,
-  zoom_col: { pending: 'M5', note: 'zoom column' },
+  zoom_col: kept,
   cross_filter_col: { pending: 'M6', note: 'cross-filter, 2nd click (O3)' },
 };

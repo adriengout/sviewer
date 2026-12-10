@@ -49,6 +49,8 @@ export interface SviewerSettings {
   /** The chart's own category colours (they win over automatic and dashboard ones). */
   colorCatColors: Map<string, string>;
   sizeCol: string;
+  /** Rows true in this column frame the map; '' = all rows. */
+  zoomCol: string;
   sizeMode: NormalizeMode;
   colorRampCol: string;
   colorRampMode: NormalizeMode;
@@ -134,6 +136,14 @@ export function fillModeOf(mode: unknown, groupOutline: unknown): FillMode {
   return parseList(groupOutline).length > 0 ? 'groups' : 'fill';
 }
 
+/** True values of the zoom column (SQL boolean, 0/1, text), as evo. */
+const ZOOM_TRUE = new Set(['true', 't', '1', 'oui', 'o', 'vrai', 'v', 'yes', 'y']);
+export function isZoomTarget(v: unknown): boolean {
+  if (v === true) return true;
+  if (typeof v === 'number') return v !== 0;
+  return typeof v === 'string' && ZOOM_TRUE.has(v.trim().toLowerCase());
+}
+
 /** Polygons of this group value drawn in outline only. */
 export function isOutlineGroup(s: SviewerSettings, group: string): boolean {
   if (s.fillMode === 'outline') return true;
@@ -175,6 +185,7 @@ export function readSettings(formData: unknown): SviewerSettings {
     colorCatCol: str(fd, 'color_cat_col'),
     colorCatColors: parseCatColors(pick(fd, 'color_cat_colors')),
     sizeCol: str(fd, 'size_col'),
+    zoomCol: str(fd, 'zoom_col'),
     sizeMode: mode(fd, 'size_mode'),
     colorRampCol: str(fd, 'color_ramp_col'),
     colorRampMode: mode(fd, 'color_ramp_mode'),

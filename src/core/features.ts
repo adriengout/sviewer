@@ -8,7 +8,7 @@
 import { normalizeValues } from './classify';
 import { categoryColors, categoryKey, groupCatKey, paletteColor, RAMP_PALETTES } from './colors';
 import { renderLabel } from './label';
-import { columnKey, isGrouped, isOutlineGroup, RgbaColor, SviewerSettings } from './settings';
+import { columnKey, isGrouped, isOutlineGroup, isZoomTarget, RgbaColor, SviewerSettings } from './settings';
 import { interiorPoint, polygonOutline } from './geometry';
 
 export type Row = Record<string, unknown>;
@@ -113,7 +113,7 @@ export function styleFeatures(fc: FeatureCollection, s: SviewerSettings): Featur
       : null;
   const sizes = s.sizeCol ? radii(fc.features, s) : null;
   const template = s.showMapLabels ? s.labelTemplate : '';
-  if (!fixedColor && !colors && !template && !sizes) return fc;
+  if (!fixedColor && !colors && !template && !sizes && !s.zoomCol) return fc;
 
   return {
     ...fc,
@@ -131,6 +131,8 @@ export function styleFeatures(fc: FeatureCollection, s: SviewerSettings): Featur
         if (label) props._label = label;
       }
       if (sizes) props._sv_radius = Math.round(sizes[i]);
+      // Frames the map (chart/SviewerChart.tsx); hidden from the popup
+      if (s.zoomCol && isZoomTarget(props[s.zoomCol])) props._sv_zoom = true;
       return { ...f, properties: props };
     }),
   };

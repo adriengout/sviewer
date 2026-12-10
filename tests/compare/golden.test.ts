@@ -88,6 +88,10 @@ const evoCharts: Record<string, Record<string, unknown>> = {
   'outline groups, mode not saved (older evo), gradient': {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', group_outline: 'zone', legend_group_col: 'kind', color_ramp_col: 'value', color_mode: 'ramp',
   },
+  'zoom column (M5)': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', zoom_col: 'value', columns: ['name'] },
+  'zoom column, outlined labels copy the flag': {
+    viz_type: 'sviewer_map_evo', geom_col: 'geojson', zoom_col: 'id', fill_mode: 'outline', label_template: '{{kind}}',
+  },
   'legend off': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_cat_col: 'category', show_legend: false },
   'viz-type: size + gradient': {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', size_col: 'value', size_mode: 'linear',

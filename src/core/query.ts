@@ -29,6 +29,7 @@ export function queryColumns(s: SviewerSettings): QueryColumn[] {
   if (!s.colorModeSaved || s.colorModeSaved === 'category') add(s.colorCatCol);
   // Any mode, as evo: groups also drive the fill (M5)
   add(s.legendGroupCol);
+  add(s.zoomCol);
   return cols;
 }
 

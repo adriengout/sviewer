@@ -1,4 +1,4 @@
-import { DEFAULT_RAMP_HIGH, DEFAULT_RAMP_LOW, fillModeOf, isGrouped, isOutlineGroup, parseList, readSettings } from '../../src/core/settings';
+import { DEFAULT_RAMP_HIGH, DEFAULT_RAMP_LOW, fillModeOf, isGrouped, isOutlineGroup, isZoomTarget, parseList, readSettings } from '../../src/core/settings';
 
 describe('readSettings', () => {
   test('defaults on empty form data', () => {
@@ -73,4 +73,9 @@ describe('fill mode (M5)', () => {
     expect(isOutlineGroup(s, 'road')).toBe(false);
     expect(isOutlineGroup(readSettings({ fill_mode: 'groups', group_outline: 'zone' }), 'zone')).toBe(false);
   });
+});
+
+test('isZoomTarget: SQL booleans, non-zero numbers, true words in fr / en (M5)', () => {
+  [true, 1, -2, 't', ' TRUE ', 'oui', 'Vrai', 'y', '1'].forEach(v => expect(isZoomTarget(v)).toBe(true));
+  [false, 0, null, undefined, '', 'non', 'false', '0', 'no'].forEach(v => expect(isZoomTarget(v)).toBe(false));
 });

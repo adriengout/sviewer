@@ -41,7 +41,7 @@ test('control names unchanged (saved charts depend on them)', () => {
   expect(names.sort()).toEqual([
     'adhoc_filters', 'auto_zoom', 'color_cat_col', 'color_cat_colors', 'color_mode', 'color_ramp_col', 'color_ramp_high', 'color_ramp_low', 'color_ramp_mode', 'color_ramp_palette', 'columns',
     'feature_color', 'fill_mode', 'geom_col', 'geom_mode', 'group_outline', 'id_col', 'label_template', 'lat_col', 'legend_group_col', 'legend_group_order', 'legend_hidden_cats', 'legend_title', 'legend_toggle', 'lon_col', 'random_sample', 'row_limit', 'show_legend', 'show_map_labels',
-    'size_col', 'size_mode', 'sort_col', 'sort_desc', 'sviewer_url',
+    'size_col', 'size_mode', 'sort_col', 'sort_desc', 'sviewer_url', 'zoom_col',
   ]);
 });
 

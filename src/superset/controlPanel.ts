@@ -154,6 +154,7 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
           [columnSelect('lat_col', t('latCol'), t('latColHelp'))],
           [columnSelect('lon_col', t('lonCol'), t('lonColHelp'))],
           [columnSelect('id_col', t('idCol'), t('idColHelp'))],
+          [columnSelect('zoom_col', t('zoomCol'), t('zoomColHelp'))],
           [
             {
               name: 'label_template',
