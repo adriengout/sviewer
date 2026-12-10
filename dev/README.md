@@ -1,0 +1,87 @@
+# Local Superset 6.1 with the sViewer plugin built in
+
+Dev only. A local Superset 6.1 (geOrchestra fork, tag `6.1.0-georchestra-02`) in which
+the sViewer chart plugin is compiled in as a native chart, plus a PostGIS database
+with edge-case fixtures. Frontend changes in `../src` reload in seconds.
+
+Real-data checks stay on the GeoBretagne beta instance (Superset 4.x, dynamic plugin).
+
+## What it does to Superset
+
+Two lines, kept in `superset-core.patch` — the same change an image integrator makes:
+
+- `superset-frontend/package.json`: `"superset-plugin-chart-sviewer": "file:./plugins/plugin-chart-sviewer"`
+- `MainPreset.ts`: `new SviewerChartPlugin().configure({ key: 'sviewer_map' })`
+
+`superset-core-devfix.patch` (dev only, not for integrators): removes
+`LayerConfigsControl/dragDropUtil.tsx`, dead code in tag `6.1.0-georchestra-02` that
+imports two types `./types` no longer exports. Nothing imports the file, but the dev
+server's type check reports it and webpack's error overlay then covers every page.
+
+The plugin's `src/` and a minimal `plugin-package.json` are mounted into
+`superset-frontend/plugins/plugin-chart-sviewer/` (a workspace of Superset's frontend).
+
+Temporary: `MainPreset` imports `superset-plugin-chart-sviewer/src` until the package
+gets a proper ESM entry (milestone M0).
+
+## Start
+
+```bash
+./setup.sh                      # clone superset-core at the pinned tag + apply the patch
+docker compose -p sviewer-s6 \
+  -f superset-core/docker-compose-light.yml -f compose.sviewer.yml up -d
+docker compose -p sviewer-s6 \
+  -f superset-core/docker-compose-light.yml -f compose.sviewer.yml logs -f superset-node-light
+```
+
+The first start builds the images and runs `npm install` + the webpack dev server:
+expect 20–40 min. Then open <http://localhost:9001>, log in as `admin` / `admin`.
+
+Ports, all bound to 127.0.0.1: `9001` Superset (dev server), `55432` PostGIS.
+
+## sViewer inside the chart
+
+Set the chart's sViewer URL to `http://localhost/sviewer/` (this machine's nginx).
+`superset_config_sviewer.py` adds it to Superset's CSP `frame-src`.
+
+## Fixtures
+
+Database `fixtures`, schema `sviewer` (loaded on first start of the PostGIS volume):
+
+| Table | Edge case |
+|---|---|
+| `pts_colocated` | 5 sites × 4 rows on identical coordinates |
+| `poly_nested` | 1 large zone over 6 small parcels (draw order) |
+| `lines` | 10 linestrings |
+| `cats_many` | 18 categories (> 12) |
+| `nulls` | NULL and empty category / label / value |
+| `outliers` | 48 ordinary values + 2 extremes |
+| `big` | 5 000 points (> 2 000 row limit) |
+
+Each table has `geom`, `geojson` (text, for "GeoJSON column" mode); point tables also
+`lat` / `lon`.
+
+Connect it in Superset (Settings → Database connections):
+`postgresql://superset:superset@db-light:5432/fixtures`
+
+Reload fixtures:
+
+```bash
+docker compose -p sviewer-s6 \
+  -f superset-core/docker-compose-light.yml -f compose.sviewer.yml \
+  exec db-light psql -U superset -d fixtures -f /sviewer-fixtures/fixtures.sql
+```
+
+## Stop / remove
+
+```bash
+docker compose -p sviewer-s6 -f superset-core/docker-compose-light.yml -f compose.sviewer.yml down      # keep data
+docker compose -p sviewer-s6 -f superset-core/docker-compose-light.yml -f compose.sviewer.yml down -v   # drop data
+```
+
+Containers run as root and write into `superset-core/` (node_modules, the plugin mount
+points). To delete `superset-core/` without sudo:
+
+```bash
+docker run --rm -v "$PWD":/w alpine rm -rf /w/superset-core
+```

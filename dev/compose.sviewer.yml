@@ -1,0 +1,46 @@
+# Local Superset 6.1 (geOrchestra fork) with the sViewer plugin built in.
+# Dev only. Used on top of superset-core/docker-compose-light.yml.
+# Relative paths below resolve from superset-core/ (the base file), not dev/.
+#
+#   cd dev && docker compose -p sviewer-s6 \
+#     -f superset-core/docker-compose-light.yml -f compose.sviewer.yml up
+#
+# See dev/README.md.
+
+x-sviewer-backend-volumes: &sviewer-backend-volumes
+  - ../superset_config_sviewer.py:/app/sviewer/superset_config_sviewer.py:ro
+
+x-sviewer-backend-env: &sviewer-backend-env
+  SUPERSET_CONFIG_PATH: /app/sviewer/superset_config_sviewer.py
+  SUPERSET_LOAD_EXAMPLES: "no"
+  SCARF_ANALYTICS: "false"
+
+services:
+  db-light:
+    # PostGIS instead of plain Postgres: same server holds the Superset
+    # metadata DB and the `fixtures` database (spatial edge cases).
+    image: postgis/postgis:17-3.5
+    volumes:
+      - ../fixtures/50-sviewer-fixtures.sh:/docker-entrypoint-initdb.d/50-sviewer-fixtures.sh:ro
+      - ../fixtures:/sviewer-fixtures:ro
+    ports: !override
+      - "127.0.0.1:${SV_DB_PORT:-55432}:5432"
+
+  superset-light:
+    volumes: *sviewer-backend-volumes
+    environment: *sviewer-backend-env
+
+  superset-init-light:
+    volumes: *sviewer-backend-volumes
+    environment: *sviewer-backend-env
+
+  superset-node-light:
+    environment:
+      SCARF_ANALYTICS: "false"
+    ports: !override
+      - "127.0.0.1:${NODE_PORT:-9001}:9000"
+    volumes:
+      # Plugin as a superset-frontend workspace: sources only, plus a minimal
+      # package.json (no devDependencies, so nothing clashes with Superset's).
+      - ../../src:/app/superset-frontend/plugins/plugin-chart-sviewer/src:ro
+      - ../plugin-package.json:/app/superset-frontend/plugins/plugin-chart-sviewer/package.json:ro
