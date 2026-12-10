@@ -6,6 +6,7 @@
  */
 
 import { normalizeValues } from './classify';
+import { categoryColors } from './colors';
 import { renderLabel } from './label';
 import { columnKey, RgbaColor, SviewerSettings } from './settings';
 
@@ -93,12 +94,19 @@ export function radii(features: Feature[], s: SviewerSettings): number[] {
 }
 
 /**
- * Add sViewer style properties. A color ramp overrides the fixed color.
- * Returns the input unchanged when no style setting applies.
+ * Add sViewer style properties: colour by the colour mode (category: also
+ * `_sv_cat`, the feature's category), radius, label. A mode without its column
+ * falls back to the fixed colour. Returns the input unchanged when no style
+ * setting applies.
  */
 export function styleFeatures(fc: FeatureCollection, s: SviewerSettings): FeatureCollection {
   const fixedColor = s.featureColor ? rgbaCss(s.featureColor) : '';
-  const colors = s.colorRampCol ? rampColors(fc.features, s) : null;
+  const cats = s.colorMode === 'category' && s.colorCatCol && fc.features.length
+    ? categoryColors(fc.features.map(f => f.properties[s.colorCatCol]))
+    : null;
+  const colors = cats ? cats.colors
+    : s.colorMode === 'ramp' && s.colorRampCol ? rampColors(fc.features, s)
+      : null;
   const sizes = s.sizeCol ? radii(fc.features, s) : null;
   if (!fixedColor && !colors && !s.labelTemplate && !sizes) return fc;
 
@@ -108,6 +116,7 @@ export function styleFeatures(fc: FeatureCollection, s: SviewerSettings): Featur
       const props = { ...f.properties };
       if (colors) props._sv_color = colors[i];
       else if (fixedColor) props._sv_color = fixedColor;
+      if (cats) props._sv_cat = cats.values[i];
       if (s.labelTemplate) {
         const label = renderLabel(s.labelTemplate, props);
         if (label) props._label = label;

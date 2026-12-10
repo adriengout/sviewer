@@ -8,6 +8,8 @@
  * Pure: no React, no Superset import.
  */
 
+import { ColorMode, colorModeOf } from './colors';
+
 export interface RgbaColor { r: number; g: number; b: number; a: number; }
 
 export type GeomMode = 'geojson' | 'latlon';
@@ -33,7 +35,12 @@ export interface SviewerSettings {
   sortDesc: boolean;
   /** Random order before the row limit, when no sort column. */
   randomSample: boolean;
+  /** Colour mode, derived from the columns when not set (core/colors.ts). */
+  colorMode: ColorMode;
+  /** The mode as saved: '' for charts saved before the option. */
+  colorModeSaved: ColorMode | '';
   featureColor: RgbaColor | null;
+  colorCatCol: string;
   sizeCol: string;
   sizeMode: NormalizeMode;
   colorRampCol: string;
@@ -102,7 +109,11 @@ export function readSettings(formData: unknown): SviewerSettings {
     sortCol: str(fd, 'sort_col'),
     sortDesc: sortDesc === undefined || sortDesc === null ? true : !!sortDesc,
     randomSample: !!pick(fd, 'random_sample'),
+    colorMode: colorModeOf(pick(fd, 'color_mode'), str(fd, 'color_cat_col'), str(fd, 'color_ramp_col')),
+    colorModeSaved: (['fixed', 'category', 'ramp'] as unknown[]).includes(pick(fd, 'color_mode'))
+      ? (pick(fd, 'color_mode') as ColorMode) : '',
     featureColor: color(fd, 'feature_color'),
+    colorCatCol: str(fd, 'color_cat_col'),
     sizeCol: str(fd, 'size_col'),
     sizeMode: mode(fd, 'size_mode'),
     colorRampCol: str(fd, 'color_ramp_col'),

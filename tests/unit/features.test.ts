@@ -175,3 +175,32 @@ describe('shapePopup (D2)', () => {
     expect(p._sv_radius).toEqual(expect.any(Number));
   });
 });
+
+describe('category colours', () => {
+  const s = (fd: Record<string, unknown>) => readSettings({ geom_col: 'geojson', ...fd });
+  const fc = buildFeatureCollection(colocated, s({}));
+
+  test('category mode: palette colour + _sv_cat on every feature', () => {
+    const out = styleFeatures(fc, s({ color_mode: 'category', color_cat_col: 'category' }));
+    expect(new Set(out.features.map(f => f.properties._sv_cat))).toEqual(new Set(['A', 'B', 'C', 'D']));
+    out.features.forEach(f => expect(f.properties._sv_color).toMatch(/^#[0-9a-f]{6}$/));
+  });
+
+  test('no mode, category column set: category (charts saved before the option)', () => {
+    const out = styleFeatures(fc, s({ color_cat_col: 'category', color_ramp_col: 'value' }));
+    expect(out.features[0].properties).toHaveProperty('_sv_cat');
+  });
+
+  test('fixed mode ignores the category and ramp columns', () => {
+    const out = styleFeatures(fc, s({ color_mode: 'fixed', color_cat_col: 'category', color_ramp_col: 'value', feature_color: { r: 1, g: 2, b: 3, a: 1 } }));
+    out.features.forEach(f => {
+      expect(f.properties._sv_color).toBe('rgba(1,2,3,1)');
+      expect(f.properties).not.toHaveProperty('_sv_cat');
+    });
+  });
+
+  test('category mode without its column: fixed colour', () => {
+    const out = styleFeatures(fc, s({ color_mode: 'category', feature_color: { r: 1, g: 2, b: 3, a: 1 } }));
+    expect(out.features[0].properties._sv_color).toBe('rgba(1,2,3,1)');
+  });
+});

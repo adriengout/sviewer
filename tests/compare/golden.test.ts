@@ -31,6 +31,14 @@ const evoCharts: Record<string, Record<string, unknown>> = {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', id_col: 'id',
     columns: [{ label: 'Nom', sqlExpression: 'name', expressionType: 'SQL' }, 'category'],
   },
+  'category colours (M2)': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_mode: 'category', color_cat_col: 'category' },
+  'category, no mode saved': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_cat_col: 'category', color_ramp_col: 'value' },
+  'category, many values': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_mode: 'category', color_cat_col: 'value' },
+  'fixed mode with columns set': {
+    viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_mode: 'fixed', color_cat_col: 'category', color_ramp_col: 'value',
+    feature_color: { r: 9, g: 8, b: 7, a: 1 },
+  },
+  'ramp mode with a category column set': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_mode: 'ramp', color_cat_col: 'category', color_ramp_col: 'value' },
   'viz-type: size + gradient': {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', size_col: 'value', size_mode: 'linear',
     color_ramp_col: 'value', color_ramp_mode: 'quantile',

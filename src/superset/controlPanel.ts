@@ -12,6 +12,25 @@
 import { ControlPanelConfig, ControlPanelState } from '@superset-ui/chart-controls';
 import { Translate } from '../i18n';
 import { DEFAULT_RAMP_HIGH, DEFAULT_RAMP_LOW } from '../core/settings';
+import { ColorMode, colorModeOf } from '../core/colors';
+
+/** Explore's control values, as `visibility` receives them. */
+interface VisibilityProps { controls?: Record<string, { value?: unknown } | undefined> }
+const value = (p: VisibilityProps, name: string) => p?.controls?.[name]?.value;
+
+/** Shown only in this colour mode (an empty mode follows the columns, as at render). */
+const inMode = (mode: ColorMode) => (p: VisibilityProps) =>
+  colorModeOf(value(p, 'color_mode'), value(p, 'color_cat_col'), value(p, 'color_ramp_col')) === mode;
+
+/**
+ * A control shown only in some state. Hidden controls keep their value (no
+ * resetOnHide): switching the mode back finds the settings as they were.
+ * resetOnHide is missing from the @superset-ui 0.20 typings.
+ */
+function onlyWhen<T extends { config: object }>(control: T, visibility: (p: VisibilityProps) => boolean): T {
+  Object.assign(control.config, { visibility, resetOnHide: false });
+  return control;
+}
 
 function columnChoices(state: ControlPanelState) {
   const cols = (state?.datasource as { columns?: { column_name: string; verbose_name?: string }[] })?.columns;
@@ -137,7 +156,28 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
         expanded: true,
         controlSetRows: [
           [columnSelect('size_col', t('sizeCol'), t('sizeColHelp'))],
-          [columnSelect('color_ramp_col', t('colorRampCol'), t('colorRampColHelp'))],
+          [
+            {
+              name: 'color_mode',
+              config: {
+                type: 'SelectControl',
+                label: t('colorMode'),
+                description: t('colorModeHelp'),
+                placeholder: t('colorModeAuto'),
+                default: null,
+                clearable: true,
+                // Picks the queried colour column
+                renderTrigger: false,
+                choices: [
+                  ['fixed', t('colorModeFixed')],
+                  ['category', t('colorModeCategory')],
+                  ['ramp', t('colorModeRamp')],
+                ],
+              },
+            },
+          ],
+          [onlyWhen(columnSelect('color_cat_col', t('colorCatCol'), t('colorCatColHelp')), inMode('category'))],
+          [onlyWhen(columnSelect('color_ramp_col', t('colorRampCol'), t('colorRampColHelp')), inMode('ramp'))],
         ],
       },
       // ----------------------------------------------------------- Customize
@@ -154,6 +194,8 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
                 description: t('featureColorHelp'),
                 default: { r: 0, g: 119, b: 187, a: 1 },
                 renderTrigger: true,
+                visibility: inMode('fixed'),
+                resetOnHide: false,
               },
             },
           ],
@@ -179,6 +221,8 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
                 description: t('colorRampModeHelp'),
                 default: 'sqrt',
                 renderTrigger: true,
+                visibility: inMode('ramp'),
+                resetOnHide: false,
                 choices: modeChoices(t),
               },
             },
@@ -192,6 +236,8 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
                 description: t('colorRampLowHelp'),
                 default: DEFAULT_RAMP_LOW,
                 renderTrigger: true,
+                visibility: inMode('ramp'),
+                resetOnHide: false,
               },
             },
             {
@@ -202,6 +248,8 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
                 description: t('colorRampHighHelp'),
                 default: DEFAULT_RAMP_HIGH,
                 renderTrigger: true,
+                visibility: inMode('ramp'),
+                resetOnHide: false,
               },
             },
           ],

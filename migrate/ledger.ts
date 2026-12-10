@@ -58,14 +58,14 @@ export const LEDGER: Record<string, Fate> = {
   random_sample: kept, // M1 (O2)
   label_template: kept, // M1 (D4)
   columns: kept, // M1 (D2): popup fields
+  color_mode: kept, // M2: empty = derived from the columns, as evo
+  color_cat_col: kept, // M2
   id_col: kept, // M1 (D3): optional; evo's _sv_id + GeoJSON id when unique
 
   // 0.1 only
   label_col: { rule: 'label-template' }, // M1 (D4)
 
   // Evo only
-  color_mode: { pending: 'M2', note: 'single / category / gradient' },
-  color_cat_col: { pending: 'M2', note: 'category column' },
   cat_colors: { pending: 'M2', note: 'D5 rename → color_cat_colors, D6 v:c text → JSON (rules)' },
   ramp_palette: { pending: 'M2', note: 'D5 rename → color_ramp_palette (rule), D14 palettes' },
   show_legend: { pending: 'M3', note: 'legend' },

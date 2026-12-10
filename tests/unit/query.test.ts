@@ -55,3 +55,15 @@ describe('random sample (O2)', () => {
     expect(queryOrderby(readSettings({}))).toEqual([]);
   });
 });
+
+describe('colour columns', () => {
+  const fd = { geom_col: 'g', color_cat_col: 'cat', color_ramp_col: 'v' };
+  test.each([
+    [undefined, ['g', 'v', 'cat']],
+    ['category', ['g', 'cat']],
+    ['ramp', ['g', 'v']],
+    ['fixed', ['g']],
+  ])('mode %j queries %j', (mode, cols) => {
+    expect(queryColumns(readSettings({ ...fd, color_mode: mode }))).toEqual(cols);
+  });
+});

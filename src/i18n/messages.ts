@@ -142,6 +142,36 @@ export const MESSAGES = m({
     de: 'Felder, die beim Klick auf ein Objekt angezeigt werden, und ihre Reihenfolge (zum Umordnen ziehen). Feld umbenennen: Reiter „Benutzerdefiniertes SQL“ mit dem Spaltennamen als Ausdruck, dann der Stift für die Beschriftung. Leer: alle geladenen Spalten.',
   },
 
+  // --- Colour mode ---
+  colorMode: { fr: 'Mode de couleur', en: 'Colour mode', es: 'Modo de color', de: 'Farbmodus' },
+  colorModeHelp: {
+    fr: 'Couleur unique : tous les objets ont le même sens (ex. tous les captages). Par catégorie : une colonne texte classe les objets en types (ex. type de zone, culture, statut) ; une couleur par valeur. Dégradé : une colonne numérique mesure une intensité (ex. surface, population) ; du plus clair (valeur basse) au plus foncé (valeur haute). Vide : déduit des colonnes renseignées (graphiques créés avant cette option).',
+    en: 'Single colour: every feature means the same (e.g. all water intakes). By category: a text column sorts features into types (e.g. zone type, crop, status); one colour per value. Gradient: a numeric column measures an intensity (e.g. area, population); from light (low value) to dark (high value). Empty: derived from the columns filled in (charts made before this option).',
+    es: 'Color único: todas las entidades significan lo mismo (p. ej. todas las captaciones). Por categoría: una columna de texto clasifica las entidades por tipos (p. ej. tipo de zona, cultivo, estado); un color por valor. Degradado: una columna numérica mide una intensidad (p. ej. superficie, población); del más claro (valor bajo) al más oscuro (valor alto). Vacío: deducido de las columnas indicadas (gráficos creados antes de esta opción).',
+    de: 'Einheitliche Farbe: alle Objekte bedeuten dasselbe (z. B. alle Wasserfassungen). Nach Kategorie: eine Textspalte ordnet die Objekte Typen zu (z. B. Zonentyp, Kultur, Status); eine Farbe pro Wert. Verlauf: eine numerische Spalte misst eine Intensität (z. B. Fläche, Bevölkerung); von hell (niedriger Wert) bis dunkel (hoher Wert). Leer: aus den ausgefüllten Spalten abgeleitet (Diagramme von vor dieser Option).',
+  },
+  colorModeAuto: {
+    fr: 'Automatique (selon les colonnes renseignées)',
+    en: 'Automatic (from the columns filled in)',
+    es: 'Automático (según las columnas indicadas)',
+    de: 'Automatisch (nach den ausgefüllten Spalten)',
+  },
+  colorModeFixed: { fr: 'Couleur unique', en: 'Single colour', es: 'Color único', de: 'Einheitliche Farbe' },
+  colorModeCategory: { fr: 'Par catégorie', en: 'By category', es: 'Por categoría', de: 'Nach Kategorie' },
+  colorModeRamp: {
+    fr: 'Dégradé selon une valeur numérique',
+    en: 'Gradient by a numeric value',
+    es: 'Degradado según un valor numérico',
+    de: 'Verlauf nach einem Zahlenwert',
+  },
+  colorCatCol: { fr: 'Colonne catégorie', en: 'Category column', es: 'Columna de categoría', de: 'Kategoriespalte' },
+  colorCatColHelp: {
+    fr: 'Colonne texte qui classe les objets en types (ex. type, statut). Une couleur par valeur ; au-delà de 12 valeurs, les moins fréquentes sont en gris.',
+    en: 'Text column sorting features into types (e.g. type, status). One colour per value; past 12 values, the least frequent are grey.',
+    es: 'Columna de texto que clasifica las entidades por tipos (p. ej. tipo, estado). Un color por valor; más allá de 12 valores, los menos frecuentes van en gris.',
+    de: 'Textspalte, die die Objekte Typen zuordnet (z. B. Typ, Status). Eine Farbe pro Wert; ab 12 Werten sind die seltensten grau.',
+  },
+
   // --- Symbology ---
   featureColor: { fr: 'Couleur fixe', en: 'Fixed color', es: 'Color fijo', de: 'Feste Farbe' },
   featureColorHelp: {

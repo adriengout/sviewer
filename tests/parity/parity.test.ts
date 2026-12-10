@@ -85,6 +85,7 @@ const settings: Record<string, Record<string, unknown>> = {
   'relative sViewer URL': { geom_col: 'geojson', sviewer_url: '/sviewer/' },
   'not a URL': { geom_col: 'geojson', sviewer_url: 'not a url' },
   'id column + random sample': { geom_col: 'geojson', id_col: 'id', random_sample: true },
+  'category colours': { geom_col: 'geojson', color_mode: 'category', color_cat_col: 'category' },
   'popup fields': { geom_col: 'geojson', columns: ['value', { label: 'N', sqlExpression: 'name', expressionType: 'SQL' }] },
 };
 

@@ -115,7 +115,9 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 
 | Champ | Valeur |
 |-------|--------|
-| Couleur fixe | Couleur appliquée à toutes les entités |
+| Mode de couleur | Couleur unique, par catégorie ou dégradé. Vide : déduit des colonnes renseignées |
+| Couleur fixe | Couleur appliquée à toutes les entités (mode couleur unique) |
+| Colonne catégorie | Colonne texte : une couleur par valeur (palette Tableau 10 + 2) ; au-delà de 12 valeurs, les moins fréquentes en gris |
 | Colonne taille | Colonne numérique → symboles proportionnels |
 | Mode de normalisation (taille) | Racine carrée (défaut), linéaire, log, quantile, Jenks |
 | Colonne rampe de couleurs | Colonne numérique → couleur graduée (remplace la couleur fixe) |

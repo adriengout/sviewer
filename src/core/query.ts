@@ -24,7 +24,9 @@ export function queryColumns(s: SviewerSettings): QueryColumn[] {
   add(s.idCol);
   templateColumns(s.labelTemplate).forEach(add);
   add(s.sizeCol);
-  add(s.colorRampCol);
+  // Only the chosen mode's column; both for charts saved without a mode (as evo)
+  if (!s.colorModeSaved || s.colorModeSaved === 'ramp') add(s.colorRampCol);
+  if (!s.colorModeSaved || s.colorModeSaved === 'category') add(s.colorCatCol);
   return cols;
 }
 
