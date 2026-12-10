@@ -9,7 +9,8 @@
   "files": [
     "esm",
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "npm run build:dynamic && npm run build:package",
