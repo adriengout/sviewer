@@ -20,7 +20,8 @@
     "lint": "eslint src/ tests/",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "test:evo": "npm run build:dynamic && jest tests/compare --testPathIgnorePatterns=/node_modules/"
+    "test:evo": "npm run build:dynamic && jest tests/compare --testPathIgnorePatterns=/node_modules/",
+    "test:parity": "npm run build && jest tests/parity --testPathIgnorePatterns=/node_modules/"
   },
   "peerDependencies": {
     "@superset-ui/chart-controls": "*",

@@ -3,6 +3,7 @@ module.exports = {
   testEnvironment: 'jsdom',
   roots: ['<rootDir>/tests'],
   testMatch: ['**/*.test.ts', '**/*.test.tsx'],
-  // The evo comparison (tests/compare) runs only through `npm run test:evo`
-  testPathIgnorePatterns: ['/node_modules/', '/tests/compare/'],
+  // On built outputs, through their own scripts: the evo comparison (tests/compare,
+  // `npm run test:evo`) and the dynamic/package parity (tests/parity, `npm run test:parity`)
+  testPathIgnorePatterns: ['/node_modules/', '/tests/compare/', '/tests/parity/'],
 };

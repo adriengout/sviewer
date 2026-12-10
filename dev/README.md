@@ -89,6 +89,19 @@ the plugin's code is in the built assets. Ends with `V1 OK` or `V1 FAILED: <step
 Independent of the dev stack above (separate git worktree). Re-run on each Superset version
 we claim to support (change `TAG` in the script).
 
+## Parity: dynamic bundle vs package
+
+The dynamic bundle (`dist/`, Superset 4.x/5.x `DYNAMIC_PLUGINS`) and the package entry
+(`esm/`, built into Superset 6.1+) must be the same plugin, so a chart reads the same before
+and after the 5 → 6 switch. Compares the **built** outputs: chart key, metadata, control
+panel, column choices, query and chart props on every fixture.
+
+```bash
+npm run test:parity           # builds both, then tests/parity/
+```
+
+Run before each release (both outputs come from one commit, one version number).
+
 ## Comparison with evo (L2)
 
 Runs evo's plugin and ours on the same rows and compares what the map shows (features) and

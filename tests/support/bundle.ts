@@ -35,43 +35,68 @@ const react = {
   useRef() {}, useMemo() {}, useCallback() {}, useEffect() {}, useState() { return [undefined, () => undefined]; },
 };
 
-export function loadBundle(code: string): PluginConfig {
-  let captured: Record<string, unknown> | null = null;
-  let key = '';
+/**
+ * Stub of @superset-ui/core: ChartPlugin keeps its constructor argument in
+ * `config` and the key given to configure() in `key`. Shared by the VM (bundle)
+ * and jest.mock (package entry), so both are read the same way.
+ */
+export function coreStub() {
   class ChartPlugin {
-    private c: Record<string, unknown>;
-    constructor(c: Record<string, unknown>) { this.c = c; }
-    configure(o: { key: string }) { key = o.key; return this; }
-    register() { captured = this.c; return this; }
+    config: Record<string, unknown>;
+    key = '';
+    static registered: ChartPlugin | null = null;
+    constructor(c: Record<string, unknown>) { this.config = c; }
+    configure(o: { key: string }) { this.key = o.key; return this; }
+    register() { ChartPlugin.registered = this; return this; }
   }
   class ChartMetadata { constructor(m: Record<string, unknown>) { Object.assign(this, m); } }
-  const win: Record<string, unknown> = {
-    '__superset__/@superset-ui/core': {
-      ChartPlugin, ChartMetadata, buildQueryContext,
-      Behavior: { InteractiveChart: 'INTERACTIVE_CHART', DrillToDetail: 'DRILL_TO_DETAIL', DrillBy: 'DRILL_BY' },
-      t: (s: string) => s,
-      SupersetClient: { get: () => Promise.reject(new Error('no SupersetClient in tests')) },
-    },
-    '__superset__/@superset-ui/chart-controls': { sharedControls: {} },
-    '__superset__/react': react,
-    '__superset__/react-dom': {},
-    location: { href: PAGE_HREF },
-    navigator: { language: 'fr' },
-    document: { documentElement: { lang: 'fr' } },
-  };
-  win.window = win;
-  win.self = win;
-  const ctx = vm.createContext({ window: win, self: win, URL, URLSearchParams, console, setTimeout, clearTimeout });
-  vm.runInContext(code, ctx);
-  if (!captured) throw new Error('bundle did not register a plugin');
-  const c = captured as Record<string, unknown>;
   return {
-    key,
+    ChartPlugin, ChartMetadata, buildQueryContext,
+    Behavior: { InteractiveChart: 'INTERACTIVE_CHART', DrillToDetail: 'DRILL_TO_DETAIL', DrillBy: 'DRILL_BY' },
+    t: (s: string) => s,
+    SupersetClient: { get: () => Promise.reject(new Error('no SupersetClient in tests')) },
+  };
+}
+
+/** What a plugin instance was built with (instance of coreStub's ChartPlugin). */
+export function configOf(plugin: { config: Record<string, unknown>; key: string }): PluginConfig {
+  const c = plugin.config;
+  return {
+    key: plugin.key,
     metadata: c.metadata as Record<string, unknown>,
     transformProps: c.transformProps as PluginConfig['transformProps'],
     buildQuery: c.buildQuery as PluginConfig['buildQuery'],
     controlPanel: c.controlPanel as PluginConfig['controlPanel'],
   };
+}
+
+/** No sViewer anywhere: every probe answers 404. */
+export const fetch404 = () => Promise.resolve({ ok: false, status: 404, headers: { get: () => null } });
+
+/** Browser globals the bundles read: Explore page, French UI, fetch answering 404. */
+const PAGE = {
+  location: { href: PAGE_HREF },
+  navigator: { language: 'fr' },
+  document: { documentElement: { lang: 'fr' }, getElementById: () => null },
+  fetch: fetch404,
+};
+
+export function loadBundle(code: string): PluginConfig {
+  const core = coreStub();
+  const win: Record<string, unknown> = {
+    '__superset__/@superset-ui/core': core,
+    '__superset__/@superset-ui/chart-controls': { sharedControls: {} },
+    '__superset__/react': react,
+    '__superset__/react-dom': {},
+    ...PAGE,
+  };
+  win.window = win;
+  win.self = win;
+  const ctx = vm.createContext({ window: win, self: win, ...PAGE, URL, URLSearchParams, console, setTimeout, clearTimeout });
+  vm.runInContext(code, ctx);
+  const registered = core.ChartPlugin.registered;
+  if (!registered) throw new Error('bundle did not register a plugin');
+  return configOf(registered);
 }
 
 /** Git ref of the evo source (remote `evo`, read-only). Override with EVO_REF. */
