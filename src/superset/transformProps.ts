@@ -3,7 +3,8 @@
  */
 
 import { ChartProps } from '@superset-ui/core';
-import { isGrouped, readSettings } from '../core/settings';
+import { crossFilterKey, isGrouped, readSettings } from '../core/settings';
+import { CrossValue, isCrossValue } from '../core/crossFilter';
 import { Row } from '../core/features';
 import { mapData } from '../core/pipeline';
 import { parseSviewerUrl } from '../core/sviewerUrl';
@@ -23,6 +24,11 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolve
     const { width, height, formData, queriesData } = chartProps;
     const rawFormData = (chartProps as ChartProps & { rawFormData?: { slice_name?: string } }).rawFormData;
     const s = readSettings(formData);
+    const extra = chartProps as ChartProps & {
+      emitCrossFilters?: boolean;
+      filterState?: { value?: unknown };
+      hooks?: { setDataMask?: (mask: unknown) => void };
+    };
 
     const query = queriesData[0] as QueryResult | undefined;
     const rows = query?.data || [];
@@ -56,8 +62,36 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolve
       legendHidden: initialHidden(legend, s),
       // Viewer's check boxes kept across filters while these settings stay
       legendScope: [s.colorCatCol, isGrouped(s) ? s.legendGroupCol : '', s.legendHiddenCats.join(';')].join('\u0000'),
+      ...crossFilterProps(s.crossFilterCol, crossFilterKey(s), extra),
       iframe: options.iframe,
       lang,
     };
+  };
+}
+
+/**
+ * Cross-filter (O3) through Superset's data mask, same shape in 4.x–6.x
+ * (as evo): an IN filter on the column for the other charts, and the value
+ * in this chart's filter state (dashboard filter bar, our banner).
+ */
+function crossFilterProps(
+  col: string,
+  key: string,
+  chart: { emitCrossFilters?: boolean; filterState?: { value?: unknown }; hooks?: { setDataMask?: (mask: unknown) => void } },
+) {
+  if (!col) return { crossFilter: null, crossFilterValue: null, onCrossFilter: null };
+  const own = chart.filterState?.value;
+  const first = Array.isArray(own) && own.length ? own[0] : null;
+  const setDataMask = chart.hooks?.setDataMask;
+  return {
+    crossFilter: { col, key },
+    crossFilterValue: isCrossValue(first) ? first : null,
+    // Off in Explore and when the dashboard disables cross-filters
+    onCrossFilter: chart.emitCrossFilters && setDataMask
+      ? (value: CrossValue | null) => setDataMask({
+        extraFormData: { filters: value === null ? [] : [{ col, op: 'IN', val: [value] }] },
+        filterState: { value: value === null ? null : [value], selectedValues: value === null ? null : [value] },
+      })
+      : null,
   };
 }

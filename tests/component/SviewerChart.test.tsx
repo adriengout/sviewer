@@ -198,6 +198,7 @@ describe('accessibility (axe)', () => {
     ['no URL', { sviewerUrl: '' }],
     ['error', { queryError: 'boom' }],
     ['no data', { featureCollection: { type: 'FeatureCollection' as const, features: [] } }],
+    ['banners: row limit, cross-filter', { rowLimitHit: 2000, crossFilter: { col: 'town', key: 'town' }, crossFilterValue: 'A', onCrossFilter: () => undefined }],
   ])('%s', async (_, over) => {
     const { container } = renderChart(over as Partial<SviewerChartProps>);
     expect(await axe(container)).toHaveNoViolations();
@@ -289,6 +290,61 @@ describe('dashboard label colours (M2)', () => {
     const { iframe, post } = renderChart({ featureCollection: styled });
     message({ type: 'sv:ready' }, iframe!.contentWindow);
     expect(post).toHaveBeenLastCalledWith({ type: 'sv:geojson', data: styled, autoZoom: false }, 'https://sv.example');
+  });
+});
+
+describe('cross-filter (M6)', () => {
+  const towns = {
+    type: 'FeatureCollection' as const,
+    features: ['A', 'B', 'A'].map((town, i) => ({ type: 'Feature' as const, geometry: { type: 'Point', coordinates: [i, i] }, properties: { town } })),
+  };
+  const crossFilter = { col: 'town', key: 'town' };
+  const towns_ = (post: jest.SpyInstance) => {
+    const last = post.mock.calls[post.mock.calls.length - 1][0] as { data: typeof towns; autoZoom: boolean };
+    return [last.data.features.map(f => f.properties.town), last.autoZoom];
+  };
+
+  test('1st click: popup only; 2nd on the same value: filter, map filtered without re-framing; 3rd: removed', () => {
+    const onCrossFilter = jest.fn();
+    const { iframe, post, getByRole, queryByRole } = renderChart({ featureCollection: towns, crossFilter, onCrossFilter, autoZoom: true, lang: 'en' });
+    message({ type: 'sv:ready' }, iframe!.contentWindow);
+    message({ type: 'sv:click', properties: { town: 'A' } }, iframe!.contentWindow);
+    expect(onCrossFilter).not.toHaveBeenCalled();
+    message({ type: 'sv:click', properties: { town: 'A' } }, iframe!.contentWindow);
+    expect(onCrossFilter).toHaveBeenLastCalledWith('A');
+    expect(towns_(post!)).toEqual([['A', 'A'], false]);
+    expect(getByRole('status').textContent).toMatch('Filtered: town = A');
+    message({ type: 'sv:click', properties: { town: 'A' } }, iframe!.contentWindow);
+    expect(onCrossFilter).toHaveBeenLastCalledWith(null);
+    expect(towns_(post!)).toEqual([['A', 'B', 'A'], false]);
+    expect(queryByRole('status')).toBeNull();
+  });
+
+  test('another value re-arms; non-scalar and foreign clicks ignored', () => {
+    const onCrossFilter = jest.fn();
+    const { iframe } = renderChart({ featureCollection: towns, crossFilter, onCrossFilter });
+    message({ type: 'sv:ready' }, iframe!.contentWindow);
+    message({ type: 'sv:click', properties: { town: 'A' } }, iframe!.contentWindow);
+    message({ type: 'sv:click', properties: { town: 'B' } }, iframe!.contentWindow);
+    message({ type: 'sv:click', properties: { town: { x: 1 } } }, iframe!.contentWindow);
+    message({ type: 'sv:click', properties: { town: 'B' } }, window);
+    expect(onCrossFilter).not.toHaveBeenCalled();
+  });
+
+  test('filter set elsewhere (Superset): banner with a named button that clears it', () => {
+    const onCrossFilter = jest.fn();
+    const { getByRole } = renderChart({ featureCollection: towns, crossFilter, crossFilterValue: 'B', onCrossFilter, lang: 'en' });
+    expect(getByRole('status').textContent).toMatch('Filtered: town = B');
+    fireEvent.click(getByRole('button', { name: 'Remove the filter' }));
+    expect(onCrossFilter).toHaveBeenCalledWith(null);
+  });
+
+  test('no setter (Explore, cross-filters off): clicks do nothing, banner without button', () => {
+    const { iframe, queryByRole } = renderChart({ featureCollection: towns, crossFilter, crossFilterValue: 'B', onCrossFilter: null });
+    message({ type: 'sv:ready' }, iframe!.contentWindow);
+    message({ type: 'sv:click', properties: { town: 'A' } }, iframe!.contentWindow);
+    message({ type: 'sv:click', properties: { town: 'A' } }, iframe!.contentWindow);
+    expect(queryByRole('button')).toBeNull();
   });
 });
 

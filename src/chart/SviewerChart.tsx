@@ -11,6 +11,7 @@ import { applyDashboardColors, dashboardColor, FeatureCollection } from '../core
 import { LegendData, OTHERS_KEY, visibleFeatures } from '../core/legend';
 import { displayOrder, moveKey, orderFeatures, stepKey } from '../core/order';
 import { EmptyReason } from '../core/pipeline';
+import { CrossValue, crossFiltered, isCrossValue, onMapClick } from '../core/crossFilter';
 import Legend from './Legend';
 import { Bridge, hasCapability, LEGACY_BRIDGE, mergeReady, parseReady } from '../core/protocol';
 import { buildIframeSrc, hasLayersParam } from '../core/sviewerUrl';
@@ -38,6 +39,12 @@ export interface SviewerChartProps {
   emptyReason?: EmptyReason | null;
   /** The row limit when the result reached it (data may be cut); 0 = not reached. */
   rowLimitHit?: number;
+  /** Cross-filter: its column, and the feature property holding the value. */
+  crossFilter?: { col: string; key: string } | null;
+  /** This chart's active cross-filter value (from Superset); null = none. */
+  crossFilterValue?: CrossValue | null;
+  /** Sets (null: removes) the dashboard cross-filter; absent = cannot (Explore, off). */
+  onCrossFilter?: ((value: CrossValue | null) => void) | null;
   /** On a dashboard, in category mode: loads the dashboard's label colours. */
   labelColors?: (() => Promise<Map<string, string>>) | null;
   /** The chart's own category colours: dashboard colours never replace them. */
@@ -69,6 +76,7 @@ export default function SviewerChart(props: SviewerChartProps) {
     labelColors = null, ownCatColors = NO_COLORS,
     legend: rawLegend = null, legendToggle = false, legendScope = '', legendHidden = NO_LIST,
     emptyReason = null, rowLimitHit = 0,
+    crossFilter = null, crossFilterValue = null, onCrossFilter = null,
   } = props;
 
   // Dashboard label colours, once loaded, recolour categories the chart left automatic
@@ -111,11 +119,17 @@ export default function SviewerChart(props: SviewerChartProps) {
     [defaultOrderKey, userOrder],
   );
   const orderKeyProp = groups ? '_sv_group' : '_sv_cat';
+  // Cross-filter: Superset's value, or the one just set here until Superset
+  // hands it back. Superset never filters the emitting chart: the map does.
+  const crossKey = crossFilter?.key || '';
+  const [crossLocal, setCrossLocal] = useState<{ from: CrossValue | null; value: CrossValue | null } | null>(null);
+  const active = !crossKey ? null : crossLocal && crossLocal.from === crossFilterValue ? crossLocal.value : crossFilterValue;
   const featureCollection = useMemo(() => {
     let fc = colored && hidden.size ? visibleFeatures(colored, hidden, listed) : colored;
+    if (fc) fc = crossFiltered(fc, crossKey, active);
     if (fc && userOrder) fc = { ...fc, features: orderFeatures(fc.features, order, f => f.properties[orderKeyProp]) };
     return fc;
-  }, [colored, hidden, listed, userOrder, order, orderKeyProp]);
+  }, [colored, hidden, listed, crossKey, active, userOrder, order, orderKeyProp]);
   // A legend action re-sends the features without re-framing the map
   const quietRef = useRef(false);
   const t = translator(lang);
@@ -201,6 +215,14 @@ export default function SviewerChart(props: SviewerChartProps) {
   const stepEntry = useCallback((key: string, delta: -1 | 1) => setOrder(stepKey(order, key, delta)), [order, setOrder]);
   const resetOrder = useCallback(() => setOrder(null), [setOrder]);
 
+  const setCross = useCallback((value: CrossValue | null) => {
+    if (!onCrossFilter) return;
+    setCrossLocal({ from: crossFilterValue, value });
+    onCrossFilter(value);
+  }, [onCrossFilter, crossFilterValue]);
+  // Value of the last click, per cross-filter column
+  const lastClickRef = useRef<{ key: string; value: CrossValue } | null>(null);
+
   // Listen for messages from iframe
   useEffect(() => {
     function onMessage(e: MessageEvent) {
@@ -221,18 +243,28 @@ export default function SviewerChart(props: SviewerChartProps) {
           sendGeoJSON(pending);
           pendingRef.current = null;
         }
+      } else if (e.data.type === 'sv:click' && crossKey) {
+        const value = (e.data.properties as Record<string, unknown> | undefined)?.[crossKey];
+        if (!isCrossValue(value)) return;
+        const last = lastClickRef.current?.key === crossKey ? lastClickRef.current.value : null;
+        const r = onMapClick(last, active, value);
+        lastClickRef.current = { key: crossKey, value: r.last };
+        if (r.emit !== undefined) setCross(r.emit);
       }
     }
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [sendGeoJSON, iframeSrc]);
+  }, [sendGeoJSON, iframeSrc, crossKey, active, setCross]);
 
-  // Send GeoJSON when featureCollection changes
+  // Send GeoJSON when featureCollection changes. A legend action or a
+  // cross-filter change re-sends without re-framing.
+  const sentActiveRef = useRef<CrossValue | null>(null);
   useEffect(() => {
     if (!featureCollection) return;
-    const quiet = quietRef.current;
+    const quiet = quietRef.current || sentActiveRef.current !== active;
     quietRef.current = false;
+    sentActiveRef.current = active;
     if (readyRef.current) {
       sendGeoJSON(featureCollection, quiet ? false : autoZoom);
     } else {
@@ -312,7 +344,7 @@ export default function SviewerChart(props: SviewerChartProps) {
       data-sv-protocol={bridge.protocol}
       data-sv-capabilities={bridge.capabilities.join(' ')}
     />
-    {(rowLimitHit > 0 || emptyText) && (
+    {(rowLimitHit > 0 || emptyText || active !== null) && (
       <div role="status">
         {rowLimitHit > 0 && (
           <div style={banner(8, { background: 'rgba(250,173,20,0.95)', color: '#442a00' })}>
@@ -321,6 +353,25 @@ export default function SviewerChart(props: SviewerChartProps) {
         )}
         {emptyText && (
           <div style={banner(rowLimitHit > 0 ? 36 : 8, { background: 'rgba(255,255,255,0.95)', color: '#1f1f1f' })}>{emptyText}</div>
+        )}
+        {crossFilter && active !== null && (
+          <div style={{
+            ...banner(8 + (rowLimitHit > 0 ? 28 : 0) + (emptyText ? 28 : 0), { background: 'rgba(255,255,255,0.95)', color: '#1f1f1f' }),
+            pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 4, padding: '2px 2px 2px 10px', whiteSpace: 'nowrap',
+          }}>
+            <span>{fill(t('crossFilterActive'), { col: crossFilter.col, value: String(active) })}</span>
+            {onCrossFilter && (
+              <button
+                type="button"
+                aria-label={t('crossFilterClear')}
+                title={t('crossFilterClear')}
+                onClick={() => setCross(null)}
+                style={{ border: 0, background: 'none', color: '#1f1f1f', cursor: 'pointer', fontSize: 14, padding: '0 6px', minWidth: 24, minHeight: 24 }}
+              >
+                <span aria-hidden="true">✕</span>
+              </button>
+            )}
+          </div>
         )}
       </div>
     )}

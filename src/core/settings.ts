@@ -36,6 +36,8 @@ export interface SviewerSettings {
   showMapLabels: boolean;
   /** Popup fields (D2), as chosen in the `columns` control; [] = every column. */
   popupColumns: QueryColumn[];
+  /** A click on the map filters the dashboard on this column; '' = off. */
+  crossFilterCol: string;
   sortCol: string;
   sortDesc: boolean;
   /** Random order before the row limit, when no sort column. */
@@ -177,6 +179,7 @@ export function readSettings(formData: unknown): SviewerSettings {
     labelTemplate: str(fd, 'label_template').trim(),
     showMapLabels: bool(fd, 'show_map_labels', true),
     popupColumns: columns(fd, 'columns'),
+    crossFilterCol: str(fd, 'cross_filter_col'),
     sortCol: str(fd, 'sort_col'),
     sortDesc: sortDesc === undefined || sortDesc === null ? true : !!sortDesc,
     randomSample: !!pick(fd, 'random_sample'),
@@ -206,4 +209,20 @@ export function readSettings(formData: unknown): SviewerSettings {
     groupOutline: parseList(pick(fd, 'group_outline')),
     sviewerUrl: str(fd, 'sviewer_url'),
   };
+}
+
+/** Prefix of a column sent only for the cross-filter, hidden from the popup. */
+export const HIDDEN_PREFIX = '_sv_h_';
+
+/**
+ * Feature property holding the cross-filter value: the column itself, `_sv_id`
+ * when it is the id column, or a hidden copy when popup fields leave it out.
+ * '' = no cross-filter.
+ */
+export function crossFilterKey(s: SviewerSettings): string {
+  const col = s.crossFilterCol;
+  if (!col) return '';
+  if (col === s.idCol) return '_sv_id';
+  const keys = s.popupColumns.map(columnKey);
+  return keys.length && !keys.includes(col) ? `${HIDDEN_PREFIX}${col}` : col;
 }

@@ -8,7 +8,7 @@
 import { normalizeValues } from './classify';
 import { categoryColors, categoryKey, groupCatKey, paletteColor, RAMP_PALETTES } from './colors';
 import { renderLabel } from './label';
-import { columnKey, isGrouped, isOutlineGroup, isZoomTarget, RgbaColor, SviewerSettings } from './settings';
+import { columnKey, crossFilterKey, HIDDEN_PREFIX, isGrouped, isOutlineGroup, isZoomTarget, RgbaColor, SviewerSettings } from './settings';
 import { interiorPoint, polygonOutline } from './geometry';
 
 export type Row = Record<string, unknown>;
@@ -226,12 +226,15 @@ export function applyIds(fc: FeatureCollection, s: SviewerSettings): FeatureColl
 export function shapePopup(fc: FeatureCollection, s: SviewerSettings): FeatureCollection {
   const keys = s.popupColumns.map(columnKey).filter(Boolean);
   if (keys.length === 0) return fc;
+  // Cross-filter column left out of the popup: sent hidden, read back on click
+  const hidden = crossFilterKey(s).startsWith(HIDDEN_PREFIX) ? s.crossFilterCol : '';
   return {
     ...fc,
     features: fc.features.map(f => {
       const props: Record<string, unknown> = {};
       for (const k of keys) if (k in f.properties) props[k] = f.properties[k];
       for (const [k, v] of Object.entries(f.properties)) if (k.startsWith('_')) props[k] = v;
+      if (hidden && hidden in f.properties) props[`${HIDDEN_PREFIX}${hidden}`] = f.properties[hidden];
       return { ...f, properties: props };
     }),
   };

@@ -92,6 +92,11 @@ const evoCharts: Record<string, Record<string, unknown>> = {
   'zoom column, outlined labels copy the flag': {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', zoom_col: 'id', fill_mode: 'outline', label_template: '{{kind}}',
   },
+  'cross-filter column, all fields (M6)': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', cross_filter_col: 'category', size_col: 'value' },
+  'cross-filter column left out of the popup: hidden': {
+    viz_type: 'sviewer_map_evo', geom_col: 'geojson', cross_filter_col: 'kind', columns: ['name'], color_cat_col: 'category',
+  },
+  'cross-filter on the id column': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', cross_filter_col: 'id', id_col: 'id', columns: ['name'] },
   'legend off': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', color_cat_col: 'category', show_legend: false },
   'viz-type: size + gradient': {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', size_col: 'value', size_mode: 'linear',
@@ -99,13 +104,26 @@ const evoCharts: Record<string, Record<string, unknown>> = {
   },
 };
 
+/**
+ * Intended difference (M6): the hidden cross-filter copy is `_sv_h_<col>`
+ * (sViewer-reserved `_sv_` prefix), evo's `_h_<col>`. Never saved: GeoJSON
+ * sent to the map only.
+ */
+const ourHiddenKeys = (seen: Seen): Seen => ({
+  ...seen,
+  features: seen.features.map(f => ({
+    ...f,
+    properties: Object.fromEntries(Object.entries(f.properties).map(([k, v]) => [k.startsWith('_h_') ? `_sv${k}` : k, v])),
+  })),
+});
+
 describe.each(Object.entries(evoCharts))('%s', (_label, fd) => {
   test('becomes a sviewer_map chart', () => {
     expect(migrate(fd).formData.viz_type).toBe('sviewer_map');
   });
 
   test.each(fixtures)('%s: same map and query as on evo', (_name, data) => {
-    expect(ours(migrate(fd).formData, data)).toEqual(evo(fd, data));
+    expect(ours(migrate(fd).formData, data)).toEqual(ourHiddenKeys(evo(fd, data)));
   });
 });
 

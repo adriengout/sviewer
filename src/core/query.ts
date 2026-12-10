@@ -27,6 +27,7 @@ export function queryColumns(s: SviewerSettings): QueryColumn[] {
   // Only the chosen mode's column; both for charts saved without a mode (as evo)
   if (!s.colorModeSaved || s.colorModeSaved === 'ramp') add(s.colorRampCol);
   if (!s.colorModeSaved || s.colorModeSaved === 'category') add(s.colorCatCol);
+  add(s.crossFilterCol);
   // Any mode, as evo: groups also drive the fill (M5)
   add(s.legendGroupCol);
   add(s.zoomCol);

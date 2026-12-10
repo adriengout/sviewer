@@ -437,6 +437,15 @@ export const MESSAGES = m({
     de: 'Grenze von {n} Zeilen erreicht: Daten möglicherweise abgeschnitten',
   },
 
+  crossFilterCol: { fr: 'Colonne de filtrage croisé', en: 'Cross-filter column', es: 'Columna de filtro cruzado', de: 'Spalte für Kreuzfilter' },
+  crossFilterColHelp: {
+    fr: 'Pour qu\'un clic sur la carte filtre les autres graphiques du tableau de bord (ex. cliquer sur une commune filtre les tableaux sur cette commune). 1er clic sur un objet : fiche seulement ; 2e clic sur le même objet : filtre ; nouveau clic : retire le filtre. Ne filtre que les graphiques dont le jeu de données a une colonne du même nom. Nécessite le filtrage croisé activé dans le tableau de bord.',
+    en: 'Lets a click on the map filter the dashboard\'s other charts (e.g. clicking a town filters the tables on that town). 1st click on a feature: popup only; 2nd click on the same feature: filter; one more click: removes the filter. Filters only charts whose dataset has a column of the same name. Needs cross-filtering enabled on the dashboard.',
+    es: 'Para que un clic en el mapa filtre los demás gráficos del tablero (p. ej. hacer clic en un municipio filtra las tablas por ese municipio). 1er clic en un objeto: solo la ficha; 2º clic en el mismo objeto: filtro; otro clic: quita el filtro. Solo filtra los gráficos cuyo conjunto de datos tiene una columna del mismo nombre. Requiere el filtro cruzado activado en el tablero.',
+    de: 'Ein Klick auf die Karte filtert die anderen Diagramme des Dashboards (z. B. filtert ein Klick auf eine Gemeinde die Tabellen auf diese Gemeinde). 1. Klick auf ein Objekt: nur Popup; 2. Klick auf dasselbe Objekt: Filter; ein weiterer Klick: entfernt den Filter. Filtert nur Diagramme, deren Datensatz eine gleichnamige Spalte hat. Erfordert aktivierte Kreuzfilter im Dashboard.',
+  },
+  crossFilterActive: { fr: 'Filtré : {col} = {value}', en: 'Filtered: {col} = {value}', es: 'Filtrado: {col} = {value}', de: 'Gefiltert: {col} = {value}' },
+  crossFilterClear: { fr: 'Retirer le filtre', en: 'Remove the filter', es: 'Quitar el filtro', de: 'Filter entfernen' },
   zoomCol: { fr: 'Colonne de zoom', en: 'Zoom column', es: 'Columna de zoom', de: 'Zoomspalte' },
   zoomColHelp: {
     fr: 'Si de grands objets (ex. bassins versants) empêchent de cadrer sur les objets principaux : seules les lignes où cette colonne vaut vrai (true, 1, oui…) servent au cadrage. Si aucune ligne ne vaut vrai, le cadrage porte sur tous les objets. Vide : tous les objets.',
