@@ -1,10 +1,13 @@
 /**
  * sViewer URL handling: the chart's "sViewer URL" setting accepts a bare base
- * URL or a full sViewer share URL. Share URL parameters pass through
+ * URL or a full sViewer share URL, absolute or relative to the Superset page.
+ * Share URL parameters pass through
  * untouched; the plugin only enforces `ext` (adds `superset`) and `title`.
  *
  * Pure: no React, no Superset import.
  */
+
+import { isUsableUrl } from './resolve';
 
 export interface ParsedSviewerUrl {
   /** origin + path, no query string */
@@ -13,10 +16,16 @@ export interface ParsedSviewerUrl {
   params: string;
 }
 
-export function parseSviewerUrl(raw: string): ParsedSviewerUrl {
+/**
+ * @param raw      the chart setting: absolute or root-relative (e.g. /sviewer/) URL;
+ *                 anything else is kept as is and later refused by buildIframeSrc
+ * @param pageHref the page URL relative values resolve against
+ */
+export function parseSviewerUrl(raw: string, pageHref?: string): ParsedSviewerUrl {
   if (!raw) return { base: '', params: '' };
+  if (!isUsableUrl(raw)) return { base: raw, params: '' };
   try {
-    const u = new URL(raw);
+    const u = new URL(raw, pageHref);
     return { base: `${u.origin}${u.pathname}`, params: u.searchParams.toString() };
   } catch {
     return { base: raw, params: '' };

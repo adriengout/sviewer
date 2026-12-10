@@ -209,10 +209,16 @@ export const MESSAGES = m({
   },
   sviewerUrl: { fr: 'URL sViewer', en: 'sViewer URL', es: 'URL de sViewer', de: 'sViewer-URL' },
   sviewerUrlHelp: {
-    fr: 'URL de base (ex. https://mon-serveur/sviewer/) ou URL de partage complète. Si vous collez une URL de partage, l\'étendue, le fond de carte et le thème sont repris automatiquement.',
-    en: 'Base URL (e.g. https://my-server/sviewer/) or a full share URL. A pasted share URL brings its extent, basemap and theme.',
-    es: 'URL base (p. ej. https://mi-servidor/sviewer/) o una URL de compartir completa. Una URL de compartir aporta su extensión, mapa base y tema.',
-    de: 'Basis-URL (z. B. https://mein-server/sviewer/) oder vollständige Teilen-URL. Eine eingefügte Teilen-URL übernimmt Ausschnitt, Grundkarte und Thema.',
+    fr: 'URL de base (ex. https://mon-serveur/sviewer/ ou /sviewer/) ou URL de partage complète. Si vous collez une URL de partage, l\'étendue, le fond de carte et le thème sont repris automatiquement. Vide : sViewer recherché automatiquement sur ce serveur.',
+    en: 'Base URL (e.g. https://my-server/sviewer/ or /sviewer/) or a full share URL. A pasted share URL brings its extent, basemap and theme. Empty: sViewer is looked up automatically on this server.',
+    es: 'URL base (p. ej. https://mi-servidor/sviewer/ o /sviewer/) o una URL de compartir completa. Una URL de compartir aporta su extensión, mapa base y tema. Vacío: sViewer se busca automáticamente en este servidor.',
+    de: 'Basis-URL (z. B. https://mein-server/sviewer/ oder /sviewer/) oder vollständige Teilen-URL. Eine eingefügte Teilen-URL übernimmt Ausschnitt, Grundkarte und Thema. Leer: sViewer wird automatisch auf diesem Server gesucht.',
+  },
+  sviewerAuto: {
+    fr: 'Automatique :',
+    en: 'Automatic:',
+    es: 'Automático:',
+    de: 'Automatisch:',
   },
   sviewerUrlPlaceholder: {
     fr: 'https://mon-serveur/sviewer/',
@@ -227,6 +233,18 @@ export const MESSAGES = m({
     en: 'Set the sViewer URL in the chart settings',
     es: 'Indique la URL de sViewer en la configuración del gráfico',
     de: 'Legen Sie die sViewer-URL in den Diagrammeinstellungen fest',
+  },
+  searching: {
+    fr: 'Recherche de sViewer…',
+    en: 'Looking for sViewer…',
+    es: 'Buscando sViewer…',
+    de: 'sViewer wird gesucht…',
+  },
+  notFoundAt: {
+    fr: 'Aucun sViewer trouvé à :',
+    en: 'No sViewer found at:',
+    es: 'No se encontró sViewer en:',
+    de: 'Kein sViewer gefunden unter:',
   },
   noData: { fr: 'Aucune donnée', en: 'No data', es: 'Sin datos', de: 'Keine Daten' },
   iframeTitle: {

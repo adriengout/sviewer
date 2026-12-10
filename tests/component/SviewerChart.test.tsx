@@ -5,6 +5,7 @@ import SviewerChart, { SviewerChartProps } from '../../src/chart/SviewerChart';
 import { buildFeatureCollection } from '../../src/core/features';
 import { readSettings } from '../../src/core/settings';
 import { DEFAULT_IFRAME } from '../../src/options';
+import { createResolver, Probe } from '../../src/core/resolve';
 import { colocated } from '../fixtures/rows';
 
 expect.extend(toHaveNoViolations);
@@ -16,6 +17,7 @@ function props(over: Partial<SviewerChartProps> = {}): SviewerChartProps {
   return {
     width: 400, height: 300,
     sviewerUrl: 'https://sv.example/sviewer/', urlParams: '',
+    candidates: [], resolver: createResolver(async () => false, () => 'https://superset.example/explore/'),
     sliceName: 'Test chart', autoZoom: false, queryError: '',
     featureCollection: fc, iframe: DEFAULT_IFRAME, lang: 'fr',
     ...over,
@@ -37,7 +39,7 @@ function renderChart(over: Partial<SviewerChartProps> = {}) {
 }
 
 describe('states', () => {
-  test('no sViewer URL: configuration hint, no iframe', () => {
+  test('no sViewer URL, no candidates: configuration hint, no iframe', () => {
     const { container, iframe } = renderChart({ sviewerUrl: '' });
     expect(iframe).toBeNull();
     expect(container.textContent).toMatch(/URL sViewer/);
@@ -177,6 +179,67 @@ describe('accessibility (axe)', () => {
     ['no data', { featureCollection: { type: 'FeatureCollection' as const, features: [] } }],
   ])('%s', async (_, over) => {
     const { container } = renderChart(over as Partial<SviewerChartProps>);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('sViewer lookup (no URL in the chart)', () => {
+  const page = () => 'https://superset.example/explore/?slice_id=1';
+
+  /** Probe whose answers the test releases by hand. */
+  function manualProbe(answers: Record<string, boolean>) {
+    const calls: string[] = [];
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>(r => { release = r; });
+    const probe: Probe = async base => { calls.push(base); await gate; return !!answers[base]; };
+    return { probe, calls, release: () => act(async () => { release(); await gate; await Promise.resolve(); }) };
+  }
+
+  test('pending, then the first candidate that answers', async () => {
+    const m = manualProbe({ 'https://superset.example/sviewer/': true });
+    const resolver = createResolver(m.probe, page);
+    const { container } = render(<SviewerChart {...props({ sviewerUrl: '', candidates: ['/sviewer/'], resolver })} />);
+    expect(container.querySelector('[aria-busy="true"]')?.textContent).toBe('Recherche de sViewer…');
+    await m.release();
+    const iframe = container.querySelector('iframe')!;
+    expect(iframe.getAttribute('src')).toMatch(/^https:\/\/superset\.example\/sviewer\/\?ext=superset/);
+    expect(iframe.getAttribute('data-sv-source')).toBe('auto');
+    expect(m.calls).toEqual(['https://superset.example/sviewer/']);
+  });
+
+  test('nothing found: lists what was tried and asks for a URL', async () => {
+    const m = manualProbe({});
+    const resolver = createResolver(m.probe, page);
+    const { container } = render(<SviewerChart {...props({ sviewerUrl: '', candidates: ['/sviewer/', 'https://other.example/sv'], resolver })} />);
+    await m.release();
+    expect(container.querySelector('iframe')).toBeNull();
+    expect(container.textContent).toContain('Aucun sViewer trouvé à : https://superset.example/sviewer/, https://other.example/sv/');
+    expect(container.textContent).toMatch(/URL sViewer/);
+  });
+
+  test('chart URL set: no probe, source "chart"', () => {
+    const probe = jest.fn(async () => true);
+    const resolver = createResolver(probe, page);
+    const { container } = render(<SviewerChart {...props({ candidates: ['/sviewer/'], resolver })} />);
+    expect(container.querySelector('iframe')!.getAttribute('data-sv-source')).toBe('chart');
+    expect(probe).not.toHaveBeenCalled();
+  });
+
+  test('two charts share one probe per candidate', async () => {
+    const m = manualProbe({ 'https://superset.example/sviewer/': true });
+    const resolver = createResolver(m.probe, page);
+    const p = props({ sviewerUrl: '', candidates: ['/sviewer/'], resolver });
+    render(<><SviewerChart {...p} /><SviewerChart {...p} /></>);
+    await m.release();
+    expect(m.calls).toHaveLength(1);
+  });
+
+  test('pending and not-found states have no axe violations', async () => {
+    const m = manualProbe({});
+    const resolver = createResolver(m.probe, page);
+    const { container } = render(<SviewerChart {...props({ sviewerUrl: '', candidates: ['/sviewer/'], resolver })} />);
+    expect(await axe(container)).toHaveNoViolations();
+    await m.release();
     expect(await axe(container)).toHaveNoViolations();
   });
 });

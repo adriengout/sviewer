@@ -45,7 +45,11 @@ function modeChoices(t: Translate) {
   ];
 }
 
-export function makeControlPanel(t: Translate): ControlPanelConfig {
+/**
+ * @param urlHint placeholder of the "sViewer URL" field: shows the sViewer
+ *                found automatically, when known (best effort, sync).
+ */
+export function makeControlPanel(t: Translate, urlHint: () => string = () => t('sviewerUrlPlaceholder')): ControlPanelConfig {
   return {
     controlPanelSections: [
       // ---------------------------------------------------------------- Data
@@ -196,6 +200,7 @@ export function makeControlPanel(t: Translate): ControlPanelConfig {
                 placeholder: t('sviewerUrlPlaceholder'),
                 default: '',
                 renderTrigger: true,
+                mapStateToProps: () => ({ placeholder: urlHint() }),
               },
             },
           ],

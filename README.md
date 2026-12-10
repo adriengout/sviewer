@@ -67,6 +67,9 @@ Ouvrez sViewer, configurez la vue souhaitée :
 
 Cliquez **Partager → Lien** et copiez l'URL.
 
+L'URL peut aussi être relative au serveur Superset (ex. `/sviewer/`). Laissée vide, le
+graphique cherche sViewer tout seul (voir *Quel sViewer ?* ci-dessous).
+
 ### Étape 2 — Créer le graphique
 
 Dans Superset : **Graphiques → + Graphique → Carte sViewer**
@@ -116,6 +119,31 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 Enregistrez le graphique, ajoutez-le au tableau de bord. Les filtres natifs Superset s'appliquent automatiquement.
 
 ---
+
+## Quel sViewer ?
+
+Le graphique affiche, dans l'ordre :
+
+1. l'URL sViewer du graphique, si elle est renseignée ;
+2. sinon, la première URL candidate qui répond, essayée une seule fois par page :
+   `HEAD <url>ext/superset/extension.js`, réponse JavaScript attendue ;
+3. sinon, un message qui liste les URL essayées et demande l'URL sViewer.
+
+Candidate par défaut : `/sviewer/` sur le serveur Superset (aucune instance publique).
+L'attribut `data-sv-source` de l'iframe vaut `chart` ou `auto` ; le champ *URL sViewer*,
+vide, affiche « Automatique : … » une fois sViewer trouvé.
+
+Intégrateur (plugin intégré, Superset 6.1+) — autres candidates :
+
+```ts
+import { createPlugin } from 'superset-plugin-chart-sviewer';
+const SviewerChartPlugin = createPlugin({ sviewerCandidates: ['/sviewer/', '/maps/sviewer/'] });
+new SviewerChartPlugin().configure({ key: 'sviewer_map' });
+```
+
+`[]` désactive la recherche. Une candidate sur une autre origine doit répondre en CORS et
+être autorisée par la directive `connect-src` de Superset ; dans tous les cas, l'origine
+de sViewer doit figurer dans `frame-src`.
 
 ## Passthrough des paramètres sViewer
 

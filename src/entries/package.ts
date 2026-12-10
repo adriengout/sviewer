@@ -5,7 +5,7 @@
  *   import SviewerChartPlugin from 'superset-plugin-chart-sviewer';
  *   new SviewerChartPlugin().configure({ key: 'sviewer_map' }),
  *
- * or, with options: const P = createPlugin({ iframe: { ... } });
+ * or, with options: const P = createPlugin({ sviewerCandidates: ['/sviewer/'], iframe: { ... } });
  */
 
 import { CHART_KEY, createPlugin } from '../plugin';

@@ -8,11 +8,12 @@ import { buildFeatureCollection, Row, styleFeatures } from '../core/features';
 import { parseSviewerUrl } from '../core/sviewerUrl';
 import { SviewerChartProps } from '../chart/SviewerChart';
 import { ResolvedOptions } from '../options';
+import { SviewerResolver } from '../core/resolve';
 import { Lang } from '../i18n';
 
 interface QueryResult { data?: Row[]; error?: string; }
 
-export function makeTransformProps(options: ResolvedOptions, lang: Lang) {
+export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolver: SviewerResolver) {
   return function transformProps(chartProps: ChartProps): SviewerChartProps {
     const { width, height, formData, queriesData } = chartProps;
     const rawFormData = (chartProps as ChartProps & { rawFormData?: { slice_name?: string } }).rawFormData;
@@ -21,12 +22,14 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang) {
     const query = queriesData[0] as QueryResult | undefined;
     const rows = query?.data || [];
     const fc = rows.length > 0 ? styleFeatures(buildFeatureCollection(rows, s), s) : null;
-    const url = parseSviewerUrl(s.sviewerUrl);
+    const url = parseSviewerUrl(s.sviewerUrl, window.location.href);
 
     return {
       width,
       height,
       sviewerUrl: url.base,
+      candidates: options.sviewerCandidates,
+      resolver,
       urlParams: url.params,
       sliceName: rawFormData?.slice_name || '',
       autoZoom: s.autoZoom,

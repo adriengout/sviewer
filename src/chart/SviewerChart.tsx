@@ -11,13 +11,18 @@ import { FeatureCollection } from '../core/features';
 import { Bridge, LEGACY_BRIDGE, mergeReady, parseReady } from '../core/protocol';
 import { buildIframeSrc, hasLayersParam } from '../core/sviewerUrl';
 import { IframeOptions } from '../options';
+import { SviewerResolver } from '../core/resolve';
+import { useSviewerBase } from './useSviewerBase';
 import { Lang, translator } from '../i18n';
 
 export interface SviewerChartProps {
   width: number;
   height: number;
-  /** sViewer base URL (origin + path) */
+  /** sViewer base URL from the chart setting (absolute; '' = look it up) */
   sviewerUrl: string;
+  /** Where to look when sviewerUrl is empty (integrator option) */
+  candidates: string[];
+  resolver: SviewerResolver;
   /** query string of a pasted share URL */
   urlParams: string;
   sliceName: string;
@@ -32,7 +37,7 @@ export interface SviewerChartProps {
 
 export default function SviewerChart(props: SviewerChartProps) {
   const {
-    width, height, sviewerUrl, urlParams,
+    width, height, sviewerUrl, candidates, resolver, urlParams,
     sliceName, autoZoom, queryError, featureCollection, iframe, lang,
   } = props;
   const t = translator(lang);
@@ -41,9 +46,12 @@ export default function SviewerChart(props: SviewerChartProps) {
   const readyRef = useRef(false);
   const pendingRef = useRef<FeatureCollection | null>(null);
 
+  const where = useSviewerBase(sviewerUrl, candidates, resolver);
+  const base = where.status === 'found' ? where.base : '';
+
   const iframeSrc = useMemo(
-    () => buildIframeSrc(sviewerUrl, urlParams, sliceName),
-    [sviewerUrl, urlParams, sliceName],
+    () => buildIframeSrc(base, urlParams, sliceName),
+    [base, urlParams, sliceName],
   );
 
   // What the sViewer in the iframe supports; features check it before use.
@@ -109,16 +117,26 @@ export default function SviewerChart(props: SviewerChartProps) {
     fontSize: 14, textAlign: 'center', padding: 16,
   };
 
-  if (!sviewerUrl) {
-    return <div style={{ ...centered, color: '#888' }}>{t('needUrl')}</div>;
+  if (where.status === 'pending') {
+    return <div style={{ ...centered, color: '#767676' }} aria-busy="true">{t('searching')}</div>;
+  }
+
+  if (where.status === 'none' || !iframeSrc) {
+    const tried = where.status === 'none' ? where.tried : [];
+    return (
+      <div style={{ ...centered, color: '#767676', flexDirection: 'column' }}>
+        {tried.length > 0 && <p style={{ margin: 0 }}>{t('notFoundAt')} {tried.join(', ')}</p>}
+        <p style={{ margin: 0 }}>{t('needUrl')}</p>
+      </div>
+    );
   }
 
   if (queryError) {
-    return <div style={{ ...centered, color: '#e8413d' }}>{queryError}</div>;
+    return <div style={{ ...centered, color: '#c62828' }}>{queryError}</div>;
   }
 
   if (featureCollection !== null && featureCollection.features.length === 0 && !hasLayersParam(urlParams)) {
-    return <div style={{ ...centered, color: '#888' }}>{t('noData')}</div>;
+    return <div style={{ ...centered, color: '#767676' }}>{t('noData')}</div>;
   }
 
   return (
@@ -132,6 +150,7 @@ export default function SviewerChart(props: SviewerChartProps) {
       sandbox={iframe.sandbox}
       referrerPolicy={(iframe.referrerPolicy || undefined) as React.HTMLAttributeReferrerPolicy}
       allowFullScreen
+      data-sv-source={where.source}
       data-sv-protocol={bridge.protocol}
       data-sv-capabilities={bridge.capabilities.join(' ')}
     />

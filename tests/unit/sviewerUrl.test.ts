@@ -48,3 +48,17 @@ test('hasLayersParam', () => {
   expect(hasLayersParam('layers=')).toBe(false);
   expect(hasLayersParam('')).toBe(false);
 });
+
+describe('relative sViewer URL in the chart setting', () => {
+  const page = 'https://superset.example/explore/?slice_id=3';
+  test('resolves against the page', () => {
+    expect(parseSviewerUrl('/sviewer/?layers=a:b', page))
+      .toEqual({ base: 'https://superset.example/sviewer/', params: 'layers=a%3Ab' });
+  });
+  test.each(['not a url', 'sviewer/', './sviewer/'])('%s: not resolved, later refused', raw => {
+    expect(parseSviewerUrl(raw, page)).toEqual({ base: raw, params: '' });
+  });
+  test('absolute URL ignores the page', () => {
+    expect(parseSviewerUrl('https://sv.example/sviewer/', page).base).toBe('https://sv.example/sviewer/');
+  });
+});
