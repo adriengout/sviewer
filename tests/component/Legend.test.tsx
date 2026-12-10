@@ -153,6 +153,14 @@ describe('reorder (M4)', () => {
   });
 });
 
+test('download button: named, on categories and gradient legends', () => {
+  render(<Legend legend={cats} t={t} lang="en" hidden={new Set()} maxHeight={300} />);
+  expect(screen.getByRole('button', { name: 'Download the legend (PNG)' })).toBeTruthy();
+  cleanup();
+  render(<Legend legend={ramp} t={t} lang="en" hidden={new Set()} maxHeight={300} />);
+  expect(screen.getByRole('button', { name: 'Download the legend (PNG)' }).style.pointerEvents).toBe('auto');
+});
+
 test('gradient: range in words, numbers in the UI language', () => {
   render(<Legend legend={ramp} t={translator('fr')} lang="fr" hidden={new Set()} maxHeight={300} />);
   expect(screen.getByRole('img').getAttribute('aria-label')).toBe('De 0,5 à 1 234,57');

@@ -270,6 +270,7 @@ export default function SviewerChart(props: SviewerChartProps) {
         onMove={moveEntry}
         onStep={stepEntry}
         onResetOrder={userOrder ? resetOrder : undefined}
+        sliceName={sliceName}
         maxHeight={height}
       />
     )}

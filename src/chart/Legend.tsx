@@ -19,6 +19,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { LegendData, LegendGroup, OTHERS_KEY } from '../core/legend';
 import { CAT_OTHER } from '../core/colors';
 import { Translate } from '../i18n';
+import { downloadLegend, legendFileName, legendRows } from './legendImage';
 
 /** Clear of OpenLayers' scale line (bottom: 8px, ~20px high). */
 export const LEGEND_BOTTOM = 36;
@@ -46,6 +47,8 @@ export interface LegendProps {
   onStep?: (key: string, delta: -1 | 1) => void;
   /** Back to the automatic order; absent when already automatic. */
   onResetOrder?: () => void;
+  /** Chart name, for the PNG file name. */
+  sliceName?: string;
   maxHeight: number;
 }
 
@@ -55,7 +58,7 @@ const visuallyHidden: React.CSSProperties = {
 };
 
 export default function Legend({
-  legend, t, lang, hidden, onToggle, onToggleGroup, keepOne, order = [], onMove, onStep, onResetOrder, maxHeight,
+  legend, t, lang, hidden, onToggle, onToggleGroup, keepOne, order = [], onMove, onStep, onResetOrder, sliceName = '', maxHeight,
 }: LegendProps) {
   const [id] = useState(() => `sv-legend-${++ids}`);
   const [folded, setFolded] = useState<Set<string>>(() => new Set());
@@ -277,18 +280,29 @@ export default function Legend({
     );
   };
 
-  const title = (titleId: string, label: string) => (
+  const linkBtn: React.CSSProperties = {
+    border: 0, background: 'none', padding: 0, color: '#1558b0', cursor: 'pointer', fontSize: 12,
+    textDecoration: 'underline', whiteSpace: 'nowrap', pointerEvents: 'auto',
+  };
+  const download = () => downloadLegend(legendRows(legend, hidden, order, t, lang), legendFileName(t('legendFilePrefix'), sliceName));
+  // Title row: title, then "auto order" and the PNG download
+  const title = (titleId: string, label: string, reset: boolean) => (
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 2 }}>
       <div id={titleId} style={{ fontWeight: 700 }}>{label}</div>
-      {onResetOrder && (
+      <span style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+        {reset && onResetOrder && (
+          <button type="button" onClick={onResetOrder} style={linkBtn}>{t('legendOrderReset')}</button>
+        )}
         <button
           type="button"
-          onClick={onResetOrder}
-          style={{ marginLeft: 'auto', border: 0, background: 'none', padding: 0, color: '#1558b0', cursor: 'pointer', fontSize: 12, textDecoration: 'underline', whiteSpace: 'nowrap' }}
+          aria-label={t('legendDownload')}
+          title={t('legendDownloadHelp')}
+          onClick={download}
+          style={{ ...linkBtn, textDecoration: 'none', fontSize: 14, lineHeight: 1 }}
         >
-          {t('legendOrderReset')}
+          <span aria-hidden="true">⤓</span>
         </button>
-      )}
+      </span>
     </div>
   );
 
@@ -296,7 +310,7 @@ export default function Legend({
     <div ref={rootRef} role="group" aria-labelledby={`${id}-title`} style={box} data-sv-legend="">
       {cats && (
         <>
-          {title(`${id}-title`, cats.title)}
+          {title(`${id}-title`, cats.title, true)}
           {groups ? (
             <ul style={list}>{groups.map(groupBlock)}</ul>
           ) : (
@@ -310,7 +324,7 @@ export default function Legend({
       )}
       {ramp && (
         <>
-          <div id={`${id}-title`} style={{ fontWeight: 700, marginBottom: 2 }}>{ramp.title}</div>
+          {cats ? <div style={{ fontWeight: 700, margin: '6px 0 2px' }}>{ramp.title}</div> : title(`${id}-title`, ramp.title, false)}
           <div
             role="img"
             aria-label={fill(t('legendRange'), { min: fmt(ramp.min), max: fmt(ramp.max) })}

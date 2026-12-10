@@ -464,6 +464,19 @@ export const MESSAGES = m({
     de: 'Ziehen (oder ▲ ▼), um die Zeichenreihenfolge auf der Karte zu ändern: oben in der Legende = darüber. Nur zwischen Objekten desselben Typs: sViewer zeichnet Punkte über Linien und Linien über Polygone.',
   },
   legendOrderReset: { fr: 'Ordre auto', en: 'Auto order', es: 'Orden auto', de: 'Auto-Reihenfolge' },
+  legendDownload: {
+    fr: 'Télécharger la légende (PNG)',
+    en: 'Download the legend (PNG)',
+    es: 'Descargar la leyenda (PNG)',
+    de: 'Legende herunterladen (PNG)',
+  },
+  legendDownloadHelp: {
+    fr: 'Télécharger la légende en image (PNG), telle qu\'affichée : à joindre à l\'impression de la carte, qui ne contient pas la légende',
+    en: 'Download the legend as an image (PNG), as displayed: attach it to the printed map, which does not include the legend',
+    es: 'Descargar la leyenda como imagen (PNG), tal como se muestra: para adjuntar a la impresión del mapa, que no incluye la leyenda',
+    de: 'Legende als Bild (PNG) herunterladen, wie angezeigt: dem Kartenausdruck beilegen, der die Legende nicht enthält',
+  },
+  legendFilePrefix: { fr: 'légende', en: 'legend', es: 'leyenda', de: 'Legende' },
   legendNoGroup: { fr: '(sans groupe)', en: '(no group)', es: '(sin grupo)', de: '(ohne Gruppe)' },
   legendGroupFold: {
     fr: 'Catégories du groupe {group}',
