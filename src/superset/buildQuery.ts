@@ -2,7 +2,7 @@
  * Superset adapter: form data → query context.
  */
 
-import { buildQueryContext, QueryFormData } from '@superset-ui/core';
+import { buildQueryContext, QueryFormColumn, QueryFormData } from '@superset-ui/core';
 import { readSettings } from '../core/settings';
 import { queryColumns, queryOrderby } from '../core/query';
 
@@ -14,7 +14,8 @@ export default function buildQuery(formData: QueryFormData) {
     // Raw records (as the table chart's raw mode): with metrics present, even
     // [], Superset adds GROUP BY on every column and merges identical rows (D3)
     metrics: undefined,
-    columns: queryColumns(s),
+    // Ad hoc popup columns come from Superset's own control, as it stores them
+    columns: queryColumns(s) as QueryFormColumn[],
     orderby: queryOrderby(s),
   }]);
 }

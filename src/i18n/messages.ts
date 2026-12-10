@@ -33,6 +33,7 @@ export const MESSAGES = m({
     es: 'Columnas de simbología',
     de: 'Spalten für die Darstellung',
   },
+  sectionPopup: { fr: 'Fiche au clic', en: 'Popup', es: 'Ficha al hacer clic', de: 'Popup beim Klicken' },
   sectionSymbology: { fr: 'Symbologie', en: 'Symbology', es: 'Simbología', de: 'Darstellung' },
   sectionMap: { fr: 'Carte', en: 'Map', es: 'Mapa', de: 'Karte' },
 
@@ -118,6 +119,15 @@ export const MESSAGES = m({
     en: '{{name}} ({{town}})',
     es: '{{nombre}} ({{municipio}})',
     de: '{{name}} ({{gemeinde}})',
+  },
+
+  // --- Popup ---
+  popupColumns: { fr: 'Champs de la fiche', en: 'Popup fields', es: 'Campos de la ficha', de: 'Popup-Felder' },
+  popupColumnsHelp: {
+    fr: 'Colonnes affichées au clic sur une entité, dans cet ordre. Un libellé personnalisé renomme le champ. Vide : toutes les colonnes demandées.',
+    en: 'Columns shown when a feature is clicked, in this order. A custom label renames the field. Empty: every queried column.',
+    es: 'Columnas mostradas al hacer clic en una entidad, en este orden. Una etiqueta personalizada renombra el campo. Vacío: todas las columnas consultadas.',
+    de: 'Spalten, die beim Klick auf ein Objekt angezeigt werden, in dieser Reihenfolge. Eine eigene Beschriftung benennt das Feld um. Leer: alle abgefragten Spalten.',
   },
 
   // --- Symbology ---

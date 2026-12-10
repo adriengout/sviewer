@@ -126,6 +126,12 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
         ],
       },
       {
+        label: t('sectionPopup'),
+        expanded: true,
+        // Superset's own column picker: choose, order, rename (custom label)
+        controlSetRows: [['columns']],
+      },
+      {
         label: t('sectionStyleColumns'),
         expanded: true,
         controlSetRows: [
@@ -236,6 +242,10 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
     controlOverrides: {
       row_limit: {
         default: 2000,
+      },
+      columns: {
+        label: t('popupColumns'),
+        description: t('popupColumnsHelp'),
       },
     },
   };

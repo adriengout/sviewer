@@ -26,6 +26,11 @@ const evoCharts: Record<string, Record<string, unknown>> = {
   'id column, lat/lon': { viz_type: 'sviewer_map_evo', geom_mode: 'latlon', lat_col: 'lat', lon_col: 'lon', id_col: 'id' },
   'random sample (O2)': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', random_sample: true },
   'random sample ignored with a sort column': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', random_sample: true, sort_col: 'value' },
+  'popup fields (D2)': { viz_type: 'sviewer_map_evo', geom_col: 'geojson', columns: ['value', 'name'], label_template: '{{id}}' },
+  'popup fields, renamed (ad hoc) + id': {
+    viz_type: 'sviewer_map_evo', geom_col: 'geojson', id_col: 'id',
+    columns: [{ label: 'Nom', sqlExpression: 'name', expressionType: 'SQL' }, 'category'],
+  },
   'viz-type: size + gradient': {
     viz_type: 'sviewer_map_evo', geom_col: 'geojson', size_col: 'value', size_mode: 'linear',
     color_ramp_col: 'value', color_ramp_mode: 'quantile',

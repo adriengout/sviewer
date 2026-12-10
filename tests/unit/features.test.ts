@@ -1,4 +1,4 @@
-import { applyIds, buildFeatureCollection, lerpColor, MAX_RADIUS, MIN_RADIUS, styleFeatures } from '../../src/core/features';
+import { applyIds, buildFeatureCollection, lerpColor, MAX_RADIUS, MIN_RADIUS, shapePopup, styleFeatures } from '../../src/core/features';
 import { readSettings } from '../../src/core/settings';
 import { colocated, lines, nested, nulls } from '../fixtures/rows';
 
@@ -140,5 +140,38 @@ describe('applyIds (D3)', () => {
   test('colocated rows all kept, each with its id', () => {
     const out = applyIds(buildFeatureCollection(colocated, readSettings({ id_col: 'id' })), readSettings({ id_col: 'id' }));
     expect(out.features.map(f => f.id)).toEqual(colocated.map(r => r.id));
+  });
+});
+
+describe('shapePopup (D2)', () => {
+  const s = (fd: Record<string, unknown>) => readSettings({ geom_col: 'geojson', ...fd });
+  const one = (props: Record<string, unknown>) =>
+    buildFeatureCollection([{ geojson: '{"type":"Point","coordinates":[0,0]}', ...props }], s({}));
+
+  test('no popup fields: every column, unchanged', () => {
+    const c = one({ a: 1, b: 2 });
+    expect(shapePopup(c, s({}))).toBe(c);
+  });
+
+  test('chosen fields only, in their order, plus hidden _ properties', () => {
+    const c = one({ a: 1, b: 2, c: 3, _sv_color: 'red', _label: 'x' });
+    const out = shapePopup(c, s({ columns: ['c', 'a'] }));
+    expect(Object.entries(out.features[0].properties)).toEqual([['c', 3], ['a', 1], ['_sv_color', 'red'], ['_label', 'x']]);
+  });
+
+  test('renamed field (ad hoc column) keyed by its label; unknown fields skipped', () => {
+    const c = one({ 'Commune': 'Rennes', b: 2 });
+    const out = shapePopup(c, s({ columns: [{ label: 'Commune', sqlExpression: 'town', expressionType: 'SQL' }, 'missing'] }));
+    expect(out.features[0].properties).toEqual({ Commune: 'Rennes' });
+  });
+
+  test('labels and styles still read the columns left out of the popup', () => {
+    const fd = { columns: ['name'], label_template: '{{site}}', size_col: 'value', id_col: 'id' };
+    const settings = s(fd);
+    const out = shapePopup(applyIds(styleFeatures(buildFeatureCollection(colocated, settings), settings), settings), settings);
+    const p = out.features[0].properties;
+    expect(Object.keys(p).filter(k => !k.startsWith('_'))).toEqual([]); // colocated has no 'name'
+    expect(p).toMatchObject({ _label: 'site 1', _sv_id: 1 });
+    expect(p._sv_radius).toEqual(expect.any(Number));
   });
 });

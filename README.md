@@ -96,6 +96,12 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 | Libellé des entités | Modèle avec `{{colonne}}`, ex. `{{nom}} ({{commune}})` : texte affiché à côté des entités. Ses colonnes sont demandées automatiquement. Vide : pas de libellé |
 | Colonne identifiant | Optionnel. Une valeur unique par entité (ex. `id`), masquée dans la fiche. Toutes les lignes sont affichées sans elle ; utile avec l'échantillon aléatoire |
 
+**Section Fiche au clic**
+
+| Champ | Valeur |
+|-------|--------|
+| Champs de la fiche | Colonnes affichées au clic sur une entité, dans l'ordre choisi ; un libellé personnalisé renomme le champ. Vide : toutes les colonnes demandées |
+
 **Section Requête**
 
 | Champ | Valeur |

@@ -7,7 +7,7 @@
 
 import { normalizeValues } from './classify';
 import { renderLabel } from './label';
-import { RgbaColor, SviewerSettings } from './settings';
+import { columnKey, RgbaColor, SviewerSettings } from './settings';
 
 export type Row = Record<string, unknown>;
 
@@ -137,6 +137,26 @@ export function applyIds(fc: FeatureCollection, s: SviewerSettings): FeatureColl
       const out: Feature = { ...f, properties: { ...rest, _sv_id: id } };
       if (unique) out.id = ids[i] as string | number;
       return out;
+    }),
+  };
+}
+
+/**
+ * Popup fields (D2): when chosen, each feature carries only those fields, in
+ * their order, plus the hidden `_` properties sViewer reads (style, label, id).
+ * Fewer bytes to the iframe, and the popup shows what the author picked.
+ * Runs last: labels, styles and ids read the other columns first.
+ */
+export function shapePopup(fc: FeatureCollection, s: SviewerSettings): FeatureCollection {
+  const keys = s.popupColumns.map(columnKey).filter(Boolean);
+  if (keys.length === 0) return fc;
+  return {
+    ...fc,
+    features: fc.features.map(f => {
+      const props: Record<string, unknown> = {};
+      for (const k of keys) if (k in f.properties) props[k] = f.properties[k];
+      for (const [k, v] of Object.entries(f.properties)) if (k.startsWith('_')) props[k] = v;
+      return { ...f, properties: props };
     }),
   };
 }

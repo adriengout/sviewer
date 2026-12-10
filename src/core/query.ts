@@ -5,12 +5,16 @@
  */
 
 import { templateColumns } from './label';
-import { SviewerSettings } from './settings';
+import { columnKey, QueryColumn, SviewerSettings } from './settings';
 
-/** Selected columns, without duplicates, geometry first. */
-export function queryColumns(s: SviewerSettings): string[] {
-  const cols: string[] = [];
-  const add = (c: string) => { if (c && !cols.includes(c)) cols.push(c); };
+/**
+ * Selected columns, without duplicates: popup fields first, in their order (as
+ * evo), then geometry, id, label, styling columns.
+ */
+export function queryColumns(s: SviewerSettings): QueryColumn[] {
+  const cols: QueryColumn[] = [...s.popupColumns];
+  const names = new Set(cols.map(columnKey));
+  const add = (c: string) => { if (c && !names.has(c)) { names.add(c); cols.push(c); } };
   if (s.geomMode === 'geojson') {
     add(s.geomCol);
   } else {

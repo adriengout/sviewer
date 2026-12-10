@@ -12,6 +12,9 @@ export interface RgbaColor { r: number; g: number; b: number; a: number; }
 
 export type GeomMode = 'geojson' | 'latlon';
 
+/** A Superset column as the `columns` control stores it: a name, or ad hoc (SQL + label). */
+export type QueryColumn = string | { label?: string; sqlExpression?: string; [k: string]: unknown };
+
 /** Value → [0, 1] normalisation used by sizes and color ramps. */
 export type NormalizeMode = 'sqrt' | 'linear' | 'log' | 'quantile' | 'jenks' | 'rank';
 
@@ -24,6 +27,8 @@ export interface SviewerSettings {
   idCol: string;
   /** Label template with {{column}} placeholders (core/label.ts); '' = no label. */
   labelTemplate: string;
+  /** Popup fields (D2), as chosen in the `columns` control; [] = every column. */
+  popupColumns: QueryColumn[];
   sortCol: string;
   sortDesc: boolean;
   /** Random order before the row limit, when no sort column. */
@@ -66,6 +71,16 @@ function color(fd: FormData, snake: string): RgbaColor | null {
   return v && typeof v === 'object' && typeof v.r === 'number' ? v : null;
 }
 
+function columns(fd: FormData, snake: string): QueryColumn[] {
+  const v = pick(fd, snake);
+  return Array.isArray(v) ? v.filter(c => (typeof c === 'string' ? c !== '' : !!c && typeof c === 'object')) : [];
+}
+
+/** Name of a column in the query result: its name, or an ad hoc column's label. */
+export function columnKey(c: QueryColumn): string {
+  return typeof c === 'string' ? c : (c.label || c.sqlExpression || '');
+}
+
 const NORMALIZE_MODES: NormalizeMode[] = ['sqrt', 'linear', 'log', 'quantile', 'jenks', 'rank'];
 
 function mode(fd: FormData, snake: string): NormalizeMode {
@@ -83,6 +98,7 @@ export function readSettings(formData: unknown): SviewerSettings {
     lonCol: str(fd, 'lon_col'),
     idCol: str(fd, 'id_col'),
     labelTemplate: str(fd, 'label_template').trim(),
+    popupColumns: columns(fd, 'columns'),
     sortCol: str(fd, 'sort_col'),
     sortDesc: sortDesc === undefined || sortDesc === null ? true : !!sortDesc,
     randomSample: !!pick(fd, 'random_sample'),

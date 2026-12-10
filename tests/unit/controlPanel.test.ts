@@ -19,6 +19,7 @@ test('two tabs: query sections in Data, display sections in Customize', () => {
   expect(sections().map(s => [s.label, tabOf(s)])).toEqual([
     ['Query', 'data'],
     ['Columns', 'data'],
+    ['Popup', 'data'],
     ['Styling columns', 'data'],
     ['Symbology', 'customize'],
     ['Map', 'customize'],
@@ -37,7 +38,7 @@ test('controls that change the query are never render triggers', () => {
 test('control names unchanged (saved charts depend on them)', () => {
   const names = sections().flatMap(s => s.controlSetRows.flat()).map(c => (typeof c === 'string' ? c : c?.name)).filter(Boolean);
   expect(names.sort()).toEqual([
-    'adhoc_filters', 'auto_zoom', 'color_ramp_col', 'color_ramp_high', 'color_ramp_low', 'color_ramp_mode',
+    'adhoc_filters', 'auto_zoom', 'color_ramp_col', 'color_ramp_high', 'color_ramp_low', 'color_ramp_mode', 'columns',
     'feature_color', 'geom_col', 'geom_mode', 'id_col', 'label_template', 'lat_col', 'lon_col', 'random_sample', 'row_limit',
     'size_col', 'size_mode', 'sort_col', 'sort_desc', 'sviewer_url',
   ]);

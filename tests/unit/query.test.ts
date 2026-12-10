@@ -19,6 +19,12 @@ describe('queryColumns', () => {
     expect(queryColumns(readSettings({ geom_col: 'g', id_col: 'id', label_template: '{{n}}', size_col: 'id' }))).toEqual(['g', 'id', 'n']);
   });
 
+  test('popup fields first, in order (as evo); ad hoc columns kept as is; no duplicates', () => {
+    const adhoc = { label: 'Town', sqlExpression: 'upper(town)', expressionType: 'SQL' };
+    expect(queryColumns(readSettings({ geom_col: 'g', columns: ['v', adhoc, 'g'], size_col: 'v', label_template: '{{Town}}' })))
+      .toEqual(['v', adhoc, 'g']);
+  });
+
   test('lat/lon mode with missing columns asks for nothing undefined', () => {
     expect(queryColumns(readSettings({ geom_mode: 'latlon' }))).toEqual([]);
   });

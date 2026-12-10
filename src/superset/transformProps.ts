@@ -4,7 +4,7 @@
 
 import { ChartProps } from '@superset-ui/core';
 import { readSettings } from '../core/settings';
-import { applyIds, buildFeatureCollection, Row, styleFeatures } from '../core/features';
+import { applyIds, buildFeatureCollection, Row, shapePopup, styleFeatures } from '../core/features';
 import { parseSviewerUrl } from '../core/sviewerUrl';
 import { SviewerChartProps } from '../chart/SviewerChart';
 import { ResolvedOptions } from '../options';
@@ -21,7 +21,9 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolve
 
     const query = queriesData[0] as QueryResult | undefined;
     const rows = query?.data || [];
-    const fc = rows.length > 0 ? applyIds(styleFeatures(buildFeatureCollection(rows, s), s), s) : null;
+    const fc = rows.length > 0
+      ? shapePopup(applyIds(styleFeatures(buildFeatureCollection(rows, s), s), s), s)
+      : null;
     const url = parseSviewerUrl(s.sviewerUrl, window.location.href);
 
     return {
