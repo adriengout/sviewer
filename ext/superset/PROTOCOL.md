@@ -34,7 +34,8 @@ treats it as protocol 0 with no capabilities.
 { type: 'sv:geojson', data: FeatureCollection, autoZoom: boolean }
 ```
 
-Replaces the displayed features. Accepted only from the parent window. Buffered until the
+Replaces the displayed features; an empty FeatureCollection clears them (capability
+`clear-on-empty`). Accepted only from the parent window. Buffered until the
 map is ready.
 
 `autoZoom`: `true` fits the map to the features on every update; `false` only on the first
@@ -56,7 +57,7 @@ Sent only to the origin of the first message received from the parent.
 
 | Name | Since | Meaning |
 |---|---|---|
-| — | — | None yet (protocol 1 introduces the mechanism). |
+| `clear-on-empty` | sViewer > 0.20.0 | An `sv:geojson` with no feature clears the displayed features. Without it, sViewer keeps the previous ones, so the plugin never lets the user hide every legend category. |
 
 Rules:
 

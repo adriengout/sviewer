@@ -4,6 +4,7 @@
  * it can play the plugin's side of the protocol (ext/superset/PROTOCOL.md):
  *   - sv:ready from the extension carries protocol + capabilities
  *   - sv:geojson loads features
+ *   - an empty sv:geojson clears them (capability clear-on-empty)
  *   - a click on a feature sends sv:click with its properties
  *
  * The runner page is same-origin with the iframe: checks read the map through
@@ -97,6 +98,7 @@
             return waitForExtensionReady(event).then(function (d) {
                 if (d.protocol !== 1) { throw new Error('protocol: expected 1, got ' + JSON.stringify(d.protocol)); }
                 if (!Array.isArray(d.capabilities)) { throw new Error('capabilities: expected array, got ' + JSON.stringify(d.capabilities)); }
+                if (d.capabilities.indexOf('clear-on-empty') < 0) { throw new Error('capabilities: clear-on-empty missing: ' + JSON.stringify(d.capabilities)); }
             });
         }
     });
@@ -114,6 +116,29 @@
             return waitForExtensionReady(event).then(function () {
                 sendGeoJSON(FC, true);
                 return until(function () { return mapFeatures().length === 2; }, 5000, '2 features on the map');
+            });
+        }
+    });
+
+    // --- empty FeatureCollection clears the map -----------------------------
+
+    SV_TESTS.push({
+        id: 'superset-geojson-empty-clears',
+        label: 'empty sv:geojson → features cleared, next FC loads again',
+        group: 'Superset',
+        type: 'visual',
+        params: { c: 'test', ext: 'superset' },
+        timeout: 12000,
+        assert: function (hardConfig, event) {
+            return waitForExtensionReady(event).then(function () {
+                sendGeoJSON(FC, true);
+                return until(function () { return mapFeatures().length === 2; }, 5000, '2 features on the map');
+            }).then(function () {
+                sendGeoJSON({ type: 'FeatureCollection', features: [] }, false);
+                return until(function () { return mapFeatures().length === 0; }, 5000, 'map cleared');
+            }).then(function () {
+                sendGeoJSON({ type: 'FeatureCollection', features: [FC.features[1]] }, false);
+                return until(function () { return mapFeatures().length === 1; }, 5000, '1 feature after clear');
             });
         }
     });

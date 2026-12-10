@@ -9,6 +9,8 @@
  *   iframe → parent  sv:ready    { protocol: number, capabilities: string[] }
  *   iframe → parent  sv:click    { properties: object }
  *
+ * An empty FeatureCollection clears the map (capability 'clear-on-empty').
+ *
  * autoZoom behaviour:
  *   false (default) — zoom to extent on first non-empty FC only
  *   true            — zoom to extent on every FC update
@@ -21,6 +23,7 @@
     var mapReady = false;
     var pendingGeojson = null;  // buffered { fc, autoZoom } received before map ready
     var hasZoomed = false;      // tracks whether initial zoom has fired
+    var featureLayer = null;    // built-in vector layer holding the last loaded features
 
     var hasParent = window.parent !== window;
 
@@ -29,7 +32,7 @@
     // and turns off what this sViewer cannot do. Bump PROTOCOL only for a
     // breaking change; add a capability name for each new optional feature.
     var PROTOCOL = 1;
-    var CAPABILITIES = [];
+    var CAPABILITIES = ['clear-on-empty'];
 
     // --- Announce readiness to parent -------------------------------------
 
@@ -60,8 +63,21 @@
 
     // --- Load GeoJSON and optionally zoom ---------------------------------
 
+    // Core ignores an empty FeatureCollection (keeps the previous features), so
+    // empty the built-in layer here: the plugin sends one when every category
+    // is hidden in its legend, or when the query returns no row.
+    function clearFeatures() {
+        if (!featureLayer) return;
+        SViewer.clearSelection();
+        featureLayer.getSource().clear();
+    }
+
     function applyGeoJSON(fc, autoZoom) {
         var shouldZoom = autoZoom || !hasZoomed;
+        if (!fc.features || fc.features.length === 0) {
+            clearFeatures();
+            return;
+        }
         SViewer.loadFeatures(fc);
         if (shouldZoom && fc.features && fc.features.length > 0) {
             hasZoomed = true;
@@ -97,6 +113,19 @@
 
     SViewer.onMapReady(function () {
         mapReady = true;
+
+        // Remember which layer holds the loaded features (core rebuilds it on
+        // each load), so clearFeatures() never touches another vector layer.
+        SViewer.onFeaturesLoaded(function (e) {
+            var first = e && e.features && e.features[0];
+            if (!first) return;
+            SViewer.getMap().getLayers().forEach(function (layer) {
+                var src = layer && typeof layer.getSource === 'function' && layer.getSource();
+                if (src && typeof src.hasFeature === 'function' && src.hasFeature(first)) {
+                    featureLayer = layer;
+                }
+            });
+        });
 
         if (pendingGeojson) {
             applyGeoJSON(pendingGeojson.fc, pendingGeojson.autoZoom);
