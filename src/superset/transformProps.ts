@@ -26,7 +26,7 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolve
 
     const query = queriesData[0] as QueryResult | undefined;
     const rows = query?.data || [];
-    const { fc, legend } = mapData(rows, s);
+    const { fc, legend, empty } = mapData(rows, s);
     const url = parseSviewerUrl(s.sviewerUrl, window.location.href);
     const dashboard = dashboardIdFromUrl();
     // For the "Category colours" control in Explore: the categories just drawn
@@ -45,6 +45,9 @@ export function makeTransformProps(options: ResolvedOptions, lang: Lang, resolve
       autoZoom: s.autoZoom,
       queryError: query?.error || '',
       featureCollection: fc,
+      emptyReason: query?.error ? null : empty,
+      // The limit cut the result: the map may be incomplete
+      rowLimitHit: s.rowLimit > 0 && rows.length >= s.rowLimit ? s.rowLimit : 0,
       // Dashboard label colours: on a dashboard, in category mode only
       labelColors: dashboard && s.colorMode === 'category' && s.colorCatCol ? labelColorsLoader(dashboard) : null,
       ownCatColors: s.colorCatColors,

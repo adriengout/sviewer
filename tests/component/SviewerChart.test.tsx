@@ -57,6 +57,27 @@ describe('states', () => {
     expect(container.textContent).toMatch(/Aucune donnée/);
   });
 
+  test('reason for an empty map, in the UI language', () => {
+    const { container } = renderChart({
+      featureCollection: { type: 'FeatureCollection', features: [] },
+      emptyReason: { kind: 'invalid', col: 'geom', invalid: 1200, blank: 3, latlon: false }, lang: 'en',
+    });
+    expect(container.textContent).toBe(`No valid geometry in "geom". Rows skipped: ${(1200).toLocaleString('en')} invalid, 3 empty. The column must hold GeoJSON geometry, for example ST_AsGeoJSON(geom) in PostGIS.`);
+    expect(container.querySelector('[role="status"]')).not.toBeNull();
+  });
+
+  test('empty map over WMS data: reason as a banner over the map; row limit banner', () => {
+    const { iframe, getAllByRole } = renderChart({
+      featureCollection: { type: 'FeatureCollection', features: [] }, urlParams: 'layers=a:b',
+      emptyReason: { kind: 'noRows' }, rowLimitHit: 0,
+    });
+    expect(iframe).not.toBeNull();
+    expect(getAllByRole('status')[0].textContent).toMatch(/aucune ligne/);
+    cleanup();
+    const limited = renderChart({ rowLimitHit: 2000, lang: 'en' });
+    expect(limited.getByRole('status').textContent).toBe(`Limit of ${(2000).toLocaleString('en')} rows reached: data may be cut`);
+  });
+
   test('empty result but share URL has layers: map still shown', () => {
     const { iframe } = renderChart({ featureCollection: { type: 'FeatureCollection', features: [] }, urlParams: 'layers=a:b' });
     expect(iframe).not.toBeNull();

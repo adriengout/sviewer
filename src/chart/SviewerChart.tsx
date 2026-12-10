@@ -10,6 +10,7 @@ import React, { useCallback, useEffect, useRef, useMemo, useState } from 'react'
 import { applyDashboardColors, dashboardColor, FeatureCollection } from '../core/features';
 import { LegendData, OTHERS_KEY, visibleFeatures } from '../core/legend';
 import { displayOrder, moveKey, orderFeatures, stepKey } from '../core/order';
+import { EmptyReason } from '../core/pipeline';
 import Legend from './Legend';
 import { Bridge, hasCapability, LEGACY_BRIDGE, mergeReady, parseReady } from '../core/protocol';
 import { buildIframeSrc, hasLayersParam } from '../core/sviewerUrl';
@@ -33,6 +34,10 @@ export interface SviewerChartProps {
   queryError: string;
   /** null = no query result yet */
   featureCollection: FeatureCollection | null;
+  /** Why nothing can be drawn; null = something to draw. */
+  emptyReason?: EmptyReason | null;
+  /** The row limit when the result reached it (data may be cut); 0 = not reached. */
+  rowLimitHit?: number;
   /** On a dashboard, in category mode: loads the dashboard's label colours. */
   labelColors?: (() => Promise<Map<string, string>>) | null;
   /** The chart's own category colours: dashboard colours never replace them. */
@@ -63,6 +68,7 @@ export default function SviewerChart(props: SviewerChartProps) {
     sliceName, autoZoom, queryError, featureCollection: drawn, iframe, lang,
     labelColors = null, ownCatColors = NO_COLORS,
     legend: rawLegend = null, legendToggle = false, legendScope = '', legendHidden = NO_LIST,
+    emptyReason = null, rowLimitHit = 0,
   } = props;
 
   // Dashboard label colours, once loaded, recolour categories the chart left automatic
@@ -270,9 +276,25 @@ export default function SviewerChart(props: SviewerChartProps) {
     return <div style={{ ...centered, color: '#c62828' }}>{queryError}</div>;
   }
 
-  if (drawn !== null && drawn.features.length === 0 && !hasLayersParam(urlParams)) {
-    return <div style={{ ...centered, color: '#767676' }}>{t('noData')}</div>;
+  // Nothing to draw: say why. Over the map when it shows WMS data anyway.
+  const fill = (text: string, vars: Record<string, string | number>) =>
+    text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+  const num = (n: number) => n.toLocaleString(lang);
+  const emptyText = !emptyReason ? (drawn && drawn.features.length === 0 ? t('noData') : '')
+    : emptyReason.kind === 'noRows' ? t('emptyNoRows')
+      : emptyReason.kind === 'noColumn' ? t('emptyNoColumn')
+        : emptyReason.kind === 'allBlank' ? fill(t('emptyAllBlank'), { col: emptyReason.col, n: num(emptyReason.rows) })
+          : `${fill(t('emptyInvalid'), { col: emptyReason.col, invalid: num(emptyReason.invalid), blank: num(emptyReason.blank) })} ${
+            t(emptyReason.latlon ? 'emptyHintLatLon' : 'emptyHintGeoJSON')}`;
+  const hasLayers = hasLayersParam(urlParams);
+  if (emptyText && !hasLayers) {
+    return <div role="status" style={{ ...centered, color: '#595959' }}>{emptyText}</div>;
   }
+  const banner = (top: number, colors: React.CSSProperties): React.CSSProperties => ({
+    position: 'absolute', top, left: '50%', transform: 'translateX(-50%)', zIndex: 5, maxWidth: '80%',
+    borderRadius: 4, padding: '3px 10px', fontSize: 12, fontFamily: 'sans-serif', textAlign: 'center',
+    pointerEvents: 'none', boxShadow: '0 1px 4px rgba(0,0,0,0.25)', ...colors,
+  });
 
   return (
     <div style={{ position: 'relative', width, height }}>
@@ -290,6 +312,18 @@ export default function SviewerChart(props: SviewerChartProps) {
       data-sv-protocol={bridge.protocol}
       data-sv-capabilities={bridge.capabilities.join(' ')}
     />
+    {(rowLimitHit > 0 || emptyText) && (
+      <div role="status">
+        {rowLimitHit > 0 && (
+          <div style={banner(8, { background: 'rgba(250,173,20,0.95)', color: '#442a00' })}>
+            {fill(t('rowLimitHit'), { n: num(rowLimitHit) })}
+          </div>
+        )}
+        {emptyText && (
+          <div style={banner(rowLimitHit > 0 ? 36 : 8, { background: 'rgba(255,255,255,0.95)', color: '#1f1f1f' })}>{emptyText}</div>
+        )}
+      </div>
+    )}
     {legend && (
       <Legend
         legend={legend}

@@ -394,6 +394,48 @@ export const MESSAGES = m({
     de: 'Kein sViewer gefunden unter:',
   },
   noData: { fr: 'Aucune donnée', en: 'No data', es: 'Sin datos', de: 'Keine Daten' },
+  emptyNoRows: {
+    fr: 'La requête ne renvoie aucune ligne. Vérifiez les filtres du graphique et du tableau de bord.',
+    en: 'The query returns no row. Check the chart\'s and the dashboard\'s filters.',
+    es: 'La consulta no devuelve ninguna fila. Verifique los filtros del gráfico y del tablero.',
+    de: 'Die Abfrage liefert keine Zeile. Prüfen Sie die Filter des Diagramms und des Dashboards.',
+  },
+  emptyNoColumn: {
+    fr: 'Aucune colonne géométrie choisie : onglet Données, section Colonnes.',
+    en: 'No geometry column chosen: Data tab, Columns section.',
+    es: 'Ninguna columna de geometría elegida: pestaña Datos, sección Columnas.',
+    de: 'Keine Geometriespalte gewählt: Registerkarte Daten, Abschnitt Spalten.',
+  },
+  emptyAllBlank: {
+    fr: 'La colonne géométrie « {col} » est vide sur les {n} lignes renvoyées.',
+    en: 'The geometry column "{col}" is empty on all {n} rows returned.',
+    es: 'La columna de geometría «{col}» está vacía en las {n} filas devueltas.',
+    de: 'Die Geometriespalte „{col}“ ist in allen {n} gelieferten Zeilen leer.',
+  },
+  emptyInvalid: {
+    fr: 'Aucune géométrie valide dans « {col} ». Lignes ignorées : {invalid} invalides, {blank} vides.',
+    en: 'No valid geometry in "{col}". Rows skipped: {invalid} invalid, {blank} empty.',
+    es: 'Ninguna geometría válida en «{col}». Filas ignoradas: {invalid} no válidas, {blank} vacías.',
+    de: 'Keine gültige Geometrie in „{col}“. Übersprungene Zeilen: {invalid} ungültig, {blank} leer.',
+  },
+  emptyHintLatLon: {
+    fr: 'Les colonnes latitude et longitude doivent contenir des nombres en degrés (ex. 48.11 et -1.68).',
+    en: 'The latitude and longitude columns must hold numbers in degrees (e.g. 48.11 and -1.68).',
+    es: 'Las columnas latitud y longitud deben contener números en grados (p. ej. 48.11 y -1.68).',
+    de: 'Die Spalten Breite und Länge müssen Zahlen in Grad enthalten (z. B. 48.11 und -1.68).',
+  },
+  emptyHintGeoJSON: {
+    fr: 'La colonne doit contenir de la géométrie GeoJSON, par exemple ST_AsGeoJSON(geom) en PostGIS.',
+    en: 'The column must hold GeoJSON geometry, for example ST_AsGeoJSON(geom) in PostGIS.',
+    es: 'La columna debe contener geometría GeoJSON, por ejemplo ST_AsGeoJSON(geom) en PostGIS.',
+    de: 'Die Spalte muss GeoJSON-Geometrie enthalten, zum Beispiel ST_AsGeoJSON(geom) in PostGIS.',
+  },
+  rowLimitHit: {
+    fr: 'Limite de {n} lignes atteinte : données possiblement tronquées',
+    en: 'Limit of {n} rows reached: data may be cut',
+    es: 'Límite de {n} filas alcanzado: datos posiblemente truncados',
+    de: 'Grenze von {n} Zeilen erreicht: Daten möglicherweise abgeschnitten',
+  },
 
   zoomCol: { fr: 'Colonne de zoom', en: 'Zoom column', es: 'Columna de zoom', de: 'Zoomspalte' },
   zoomColHelp: {

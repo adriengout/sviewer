@@ -3,8 +3,8 @@ import { readSettings } from '../../src/core/settings';
 import { mixed } from '../fixtures/rows';
 
 describe('mapData (M5 processing order)', () => {
-  test('no rows: nothing', () => {
-    expect(mapData([], readSettings({}))).toEqual({ fc: null, legend: null });
+  test('no rows: empty collection (clears the map), reason given', () => {
+    expect(mapData([], readSettings({}))).toEqual({ fc: { type: 'FeatureCollection', features: [] }, legend: null, empty: { kind: 'noRows' } });
   });
 
   test('features in draw order; groups in their order in the data, not the draw order', () => {
@@ -50,5 +50,26 @@ describe('outline (M5)', () => {
     expect(all.categories!.outline).toBe(true);
     const some = mapData(mixed, readSettings({ geom_col: 'geojson', group_outline: 'zone', color_cat_col: 'category', legend_group_col: 'kind' })).legend!;
     expect(some.categories!.groups!.map(g => [g.key, !!g.outline])).toEqual([['site', false], ['zone', true], ['road', false]]);
+  });
+});
+
+describe('why the map is empty (M5)', () => {
+  const geo = (g: unknown) => ({ geojson: g });
+  test('lat/lon without both columns: no column chosen', () => {
+    expect(mapData([{ a: 1 }], readSettings({ geom_mode: 'latlon', lat_col: 'lat' })).empty).toEqual({ kind: 'noColumn' });
+  });
+  test('column blank on every row', () => {
+    expect(mapData([geo(null), geo(' '), {}], readSettings({})).empty).toEqual({ kind: 'allBlank', col: 'geojson', rows: 3 });
+  });
+  test('unusable geometries counted apart from blank ones', () => {
+    const rows = [geo('not json'), geo('123'), geo('{"coordinates":[0,0]}'), geo(null)];
+    expect(mapData(rows, readSettings({})).empty).toEqual({ kind: 'invalid', col: 'geojson', invalid: 3, blank: 1, latlon: false });
+    expect(mapData([{ lat: 'x', lon: 1 }], readSettings({ geom_mode: 'latlon', lat_col: 'lat', lon_col: 'lon' })).empty)
+      .toEqual({ kind: 'invalid', col: 'lat / lon', invalid: 1, blank: 0, latlon: true });
+  });
+  test('one usable row: no reason; bad rows skipped', () => {
+    const { fc, empty } = mapData([geo('{"type":"Point","coordinates":[0,0]}'), geo('123')], readSettings({}));
+    expect(empty).toBeNull();
+    expect(fc.features).toHaveLength(1);
   });
 });

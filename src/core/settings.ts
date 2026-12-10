@@ -59,6 +59,8 @@ export interface SviewerSettings {
   colorRampLow: RgbaColor;
   colorRampHigh: RgbaColor;
   autoZoom: boolean;
+  /** Row limit of the query; 0 = none. */
+  rowLimit: number;
   /** Legend overlay on the map (default on). */
   showLegend: boolean;
   /** Check boxes in the legend to hide categories (default on). */
@@ -193,6 +195,7 @@ export function readSettings(formData: unknown): SviewerSettings {
     colorRampLow: color(fd, 'color_ramp_low') || DEFAULT_RAMP_LOW,
     colorRampHigh: color(fd, 'color_ramp_high') || DEFAULT_RAMP_HIGH,
     autoZoom: !!pick(fd, 'auto_zoom'),
+    rowLimit: Number(pick(fd, 'row_limit')) || 0,
     showLegend: bool(fd, 'show_legend', true),
     legendToggle: bool(fd, 'legend_toggle', true),
     legendTitle: str(fd, 'legend_title').trim(),

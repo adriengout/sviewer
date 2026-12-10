@@ -30,27 +30,39 @@ export interface FeatureCollection {
 export const MIN_RADIUS = 4;
 export const MAX_RADIUS = 20;
 
-function rowGeometry(row: Row, s: SviewerSettings): object | null {
+const isBlank = (v: unknown) => v === null || v === undefined || String(v).trim() === '';
+
+/** A row's geometry: null = blank, false = present but unusable. */
+function rowGeometry(row: Row, s: SviewerSettings): object | null | false {
   if (s.geomMode === 'latlon') {
+    if (isBlank(row[s.latCol]) || isBlank(row[s.lonCol])) return null;
     const lat = parseFloat(String(row[s.latCol]));
     const lon = parseFloat(String(row[s.lonCol]));
-    return isFinite(lat) && isFinite(lon) ? { type: 'Point', coordinates: [lon, lat] } : null;
+    return isFinite(lat) && isFinite(lon) ? { type: 'Point', coordinates: [lon, lat] } : false;
   }
   const raw = row[s.geomCol];
-  if (!raw) return null;
+  if (isBlank(raw)) return null;
+  let g: unknown = raw;
   try {
-    return typeof raw === 'string' ? JSON.parse(raw) : (raw as object);
+    if (typeof raw === 'string') g = JSON.parse(raw);
   } catch {
-    return null; // malformed geometry: skip the row
+    return false; // malformed JSON
   }
+  // Not a GeoJSON geometry (no type): the map could not draw it (as evo)
+  return g && typeof g === 'object' && typeof (g as { type?: unknown }).type === 'string' ? (g as object) : false;
 }
 
-/** Rows without a usable geometry are skipped. */
-export function buildFeatureCollection(rows: Row[], s: SviewerSettings): FeatureCollection {
+/** Rows skipped while building: blank geometry, unusable geometry. */
+export interface Skipped { blank: number; invalid: number }
+
+/** Rows without a usable geometry are skipped, and counted. */
+export function buildFeatures(rows: Row[], s: SviewerSettings): { fc: FeatureCollection; skipped: Skipped } {
   const features: Feature[] = [];
+  const skipped: Skipped = { blank: 0, invalid: 0 };
   for (const row of rows) {
     const geometry = rowGeometry(row, s);
-    if (!geometry) continue;
+    if (geometry === null) { skipped.blank++; continue; }
+    if (geometry === false) { skipped.invalid++; continue; }
     // Drop geometry column(s) from properties: avoids doubling the payload
     const properties: Record<string, unknown> = { ...row };
     if (s.geomMode === 'latlon') {
@@ -61,7 +73,11 @@ export function buildFeatureCollection(rows: Row[], s: SviewerSettings): Feature
     }
     features.push({ type: 'Feature', geometry, properties });
   }
-  return { type: 'FeatureCollection', features };
+  return { fc: { type: 'FeatureCollection', features }, skipped };
+}
+
+export function buildFeatureCollection(rows: Row[], s: SviewerSettings): FeatureCollection {
+  return buildFeatures(rows, s).fc;
 }
 
 export function rgbaCss(c: RgbaColor): string {

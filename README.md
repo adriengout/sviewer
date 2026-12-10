@@ -211,6 +211,10 @@ Le filtre ne passe pas côté client — seules les entités correspondantes arr
 
 ---
 
+## Carte vide, limite de lignes
+
+Quand rien ne peut être dessiné, le graphique dit pourquoi : requête sans ligne, colonne géométrie non choisie, colonne vide, ou géométries invalides (avec le nombre de lignes ignorées et un conseil). Si l'URL sViewer affiche des données WMS, la carte reste affichée et le message apparaît en bandeau. Un bandeau prévient aussi quand la limite de lignes est atteinte (données possiblement tronquées). Une requête sans ligne vide la carte (sViewer récent).
+
 ## Limitations connues
 
 | Sujet | État |
