@@ -45,6 +45,13 @@ export const MESSAGES = m({
     de: 'Sortierspalte (vor der Zeilenbegrenzung angewendet)',
   },
   sortDesc: { fr: 'Décroissant', en: 'Descending', es: 'Descendente', de: 'Absteigend' },
+  randomSample: { fr: 'Échantillon aléatoire', en: 'Random sample', es: 'Muestra aleatoria', de: 'Zufallsstichprobe' },
+  randomSampleHelp: {
+    fr: 'Quand le nombre de lignes dépasse la limite : affiche un échantillon réparti sur tout le territoire, au lieu des premières lignes de la table, souvent regroupées au même endroit. Ignoré si « Trier par » est renseigné. Bases PostgreSQL, SQLite, DuckDB, Trino. Les lignes identiques sont fusionnées : choisir une colonne identifiant pour les garder toutes.',
+    en: 'When there are more rows than the limit: shows a sample spread over the whole area, instead of the first rows of the table, often bunched in one place. Ignored when "Sort by" is set. PostgreSQL, SQLite, DuckDB, Trino databases. Identical rows are merged: choose an id column to keep them all.',
+    es: 'Cuando hay más filas que el límite: muestra una muestra repartida por todo el territorio, en lugar de las primeras filas de la tabla, a menudo agrupadas en un mismo lugar. Se ignora si «Ordenar por» está definido. Bases PostgreSQL, SQLite, DuckDB, Trino. Las filas idénticas se fusionan: elija una columna identificador para conservarlas todas.',
+    de: 'Wenn es mehr Zeilen als die Begrenzung gibt: zeigt eine über das ganze Gebiet verteilte Stichprobe statt der ersten Zeilen der Tabelle, die oft an einem Ort liegen. Wird ignoriert, wenn „Sortieren nach“ gesetzt ist. Datenbanken PostgreSQL, SQLite, DuckDB, Trino. Gleiche Zeilen werden zusammengeführt: eine ID-Spalte wählen, um alle zu behalten.',
+  },
 
   // --- Geometry ---
   geomMode: { fr: 'Mode géométrie', en: 'Geometry mode', es: 'Modo de geometría', de: 'Geometriemodus' },

@@ -1,4 +1,4 @@
-import { queryColumns, queryOrderby } from '../../src/core/query';
+import { queryColumns, queryOrderby, RANDOM_ORDER } from '../../src/core/query';
 import { readSettings } from '../../src/core/settings';
 
 describe('queryColumns', () => {
@@ -33,5 +33,19 @@ describe('queryOrderby', () => {
   });
   test('ascending', () => {
     expect(queryOrderby(readSettings({ sort_col: 'v', sort_desc: false }))).toEqual([['v', true]]);
+  });
+});
+
+describe('random sample (O2)', () => {
+  test('random order when asked and no sort column', () => {
+    expect(queryOrderby(readSettings({ random_sample: true }))).toEqual([[RANDOM_ORDER, true]]);
+  });
+
+  test('a sort column wins', () => {
+    expect(queryOrderby(readSettings({ random_sample: true, sort_col: 'v', sort_desc: false }))).toEqual([['v', true]]);
+  });
+
+  test('off by default', () => {
+    expect(queryOrderby(readSettings({}))).toEqual([]);
   });
 });

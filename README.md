@@ -102,6 +102,7 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 |-------|--------|
 | Filtres | Filtres SQL ad hoc |
 | Trier par | Colonne de tri avant application de la limite de lignes |
+| Échantillon aléatoire | Sans « Trier par » : lignes tirées au hasard avant la limite, réparties sur tout le territoire. PostgreSQL, SQLite, DuckDB, Trino. Les lignes identiques sont fusionnées : renseigner la colonne identifiant pour toutes les garder |
 | Limite de lignes | 2 000 par défaut — ajuster selon la densité des données |
 
 **Section Symbologie**

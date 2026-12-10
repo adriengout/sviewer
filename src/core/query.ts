@@ -23,7 +23,22 @@ export function queryColumns(s: SviewerSettings): string[] {
   return cols;
 }
 
-/** Superset orderby: [column, ascending]. Empty when no sort column. */
-export function queryOrderby(s: SviewerSettings): [string, boolean][] {
-  return s.sortCol ? [[s.sortCol, !s.sortDesc]] : [];
+/** Superset ad hoc SQL expression, accepted in orderby. */
+export interface AdhocSql { expressionType: 'SQL'; sqlExpression: string; label: string }
+
+/**
+ * Random order (O2), same expression as evo. RANDOM() is PostgreSQL / SQLite /
+ * DuckDB / Trino. An ad hoc orderby makes Superset group by every column
+ * (4.x–6.x), so identical rows merge: the help text says so.
+ */
+export const RANDOM_ORDER: AdhocSql = { expressionType: 'SQL', sqlExpression: 'RANDOM()', label: 'random_sample' };
+
+/**
+ * Superset orderby: [column, ascending]. The sort column if any, else a random
+ * order when asked (rows spread over the area when the limit cuts), else none.
+ */
+export function queryOrderby(s: SviewerSettings): [string | AdhocSql, boolean][] {
+  if (s.sortCol) return [[s.sortCol, !s.sortDesc]];
+  if (s.randomSample) return [[RANDOM_ORDER, true]];
+  return [];
 }

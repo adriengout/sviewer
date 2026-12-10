@@ -84,6 +84,7 @@ const settings: Record<string, Record<string, unknown>> = {
   'sViewer URL with parameters': { geom_col: 'geojson', sviewer_url: 'https://h.example/sviewer/?x=1&layers=a:b&title=T' },
   'relative sViewer URL': { geom_col: 'geojson', sviewer_url: '/sviewer/' },
   'not a URL': { geom_col: 'geojson', sviewer_url: 'not a url' },
+  'id column + random sample': { geom_col: 'geojson', id_col: 'id', random_sample: true },
 };
 
 const fixtures = Object.entries(rows).filter(([name]) => name !== 'big');

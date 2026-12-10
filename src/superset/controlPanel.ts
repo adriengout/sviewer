@@ -70,6 +70,18 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
               },
             },
           ],
+          [
+            {
+              name: 'random_sample',
+              config: {
+                type: 'CheckboxControl',
+                label: t('randomSample'),
+                description: t('randomSampleHelp'),
+                default: false,
+                renderTrigger: false,
+              },
+            },
+          ],
           ['row_limit', null],
         ],
       },

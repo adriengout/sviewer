@@ -25,6 +25,8 @@ export interface SviewerSettings {
   labelCol: string;
   sortCol: string;
   sortDesc: boolean;
+  /** Random order before the row limit, when no sort column. */
+  randomSample: boolean;
   featureColor: RgbaColor | null;
   sizeCol: string;
   sizeMode: NormalizeMode;
@@ -82,6 +84,7 @@ export function readSettings(formData: unknown): SviewerSettings {
     labelCol: str(fd, 'label_col'),
     sortCol: str(fd, 'sort_col'),
     sortDesc: sortDesc === undefined || sortDesc === null ? true : !!sortDesc,
+    randomSample: !!pick(fd, 'random_sample'),
     featureColor: color(fd, 'feature_color'),
     sizeCol: str(fd, 'size_col'),
     sizeMode: mode(fd, 'size_mode'),
