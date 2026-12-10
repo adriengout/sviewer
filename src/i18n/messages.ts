@@ -40,12 +40,24 @@ export const MESSAGES = m({
   // --- Query ---
   sortCol: { fr: 'Trier par', en: 'Sort by', es: 'Ordenar por', de: 'Sortieren nach' },
   sortColHelp: {
-    fr: 'Colonne de tri (appliqué avant la limite de lignes)',
-    en: 'Sort column (applied before the row limit)',
-    es: 'Columna de ordenación (aplicada antes del límite de filas)',
-    de: 'Sortierspalte (vor der Zeilenbegrenzung angewendet)',
+    fr: 'À utiliser si la limite de lignes est atteinte et que certaines lignes doivent passer en priorité (ex. les plus grandes surfaces). Trie les lignes avant d\'appliquer la limite.',
+    en: 'Use when the row limit is reached and some rows must come first (e.g. the largest areas). Sorts the rows before the limit applies.',
+    es: 'Úselo si se alcanza el límite de filas y algunas filas deben tener prioridad (p. ej. las superficies más grandes). Ordena las filas antes de aplicar el límite.',
+    de: 'Verwenden, wenn die Zeilenbegrenzung erreicht wird und bestimmte Zeilen Vorrang haben sollen (z. B. die größten Flächen). Sortiert die Zeilen vor der Begrenzung.',
+  },
+  sortDescHelp: {
+    fr: 'Coché : les plus grandes valeurs d\'abord.',
+    en: 'Checked: largest values first.',
+    es: 'Marcado: primero los valores más grandes.',
+    de: 'Aktiviert: größte Werte zuerst.',
   },
   sortDesc: { fr: 'Décroissant', en: 'Descending', es: 'Descendente', de: 'Absteigend' },
+  rowLimitHelp: {
+    fr: 'Nombre maximum de lignes chargées (2 000 par défaut). Au-delà, voir « Trier par » ou « Échantillon aléatoire ».',
+    en: 'Maximum number of rows loaded (2,000 by default). Beyond it, see "Sort by" or "Random sample".',
+    es: 'Número máximo de filas cargadas (2 000 por defecto). Más allá, vea «Ordenar por» o «Muestra aleatoria».',
+    de: 'Höchstzahl geladener Zeilen (Standard 2 000). Darüber hinaus siehe „Sortieren nach“ oder „Zufallsstichprobe“.',
+  },
   randomSample: { fr: 'Échantillon aléatoire', en: 'Random sample', es: 'Muestra aleatoria', de: 'Zufallsstichprobe' },
   randomSampleHelp: {
     fr: 'Quand le nombre de lignes dépasse la limite : affiche un échantillon réparti sur tout le territoire, au lieu des premières lignes de la table, souvent regroupées au même endroit. Ignoré si « Trier par » est renseigné. Bases PostgreSQL, SQLite, DuckDB, Trino. Les lignes identiques sont fusionnées : choisir une colonne identifiant pour les garder toutes.',
@@ -57,10 +69,10 @@ export const MESSAGES = m({
   // --- Geometry ---
   geomMode: { fr: 'Mode géométrie', en: 'Geometry mode', es: 'Modo de geometría', de: 'Geometriemodus' },
   geomModeHelp: {
-    fr: 'Comment la géométrie est stockée dans le jeu de données',
-    en: 'How the geometry is stored in the dataset',
-    es: 'Cómo se almacena la geometría en el conjunto de datos',
-    de: 'Wie die Geometrie im Datensatz gespeichert ist',
+    fr: 'Colonne GeoJSON : géométrie stockée en GeoJSON texte (ex. ST_AsGeoJSON(geom) dans un jeu de données virtuel PostGIS) ; points, lignes et polygones. Latitude / Longitude : points décrits par deux colonnes numériques en degrés (EPSG:4326).',
+    en: 'GeoJSON column: geometry stored as GeoJSON text (e.g. ST_AsGeoJSON(geom) in a PostGIS virtual dataset); points, lines and polygons. Latitude / Longitude: points given by two numeric columns in degrees (EPSG:4326).',
+    es: 'Columna GeoJSON: geometría almacenada como texto GeoJSON (p. ej. ST_AsGeoJSON(geom) en un conjunto de datos virtual PostGIS); puntos, líneas y polígonos. Latitud / Longitud: puntos descritos por dos columnas numéricas en grados (EPSG:4326).',
+    de: 'GeoJSON-Spalte: Geometrie als GeoJSON-Text gespeichert (z. B. ST_AsGeoJSON(geom) in einem virtuellen PostGIS-Datensatz); Punkte, Linien und Polygone. Breite / Länge: Punkte aus zwei numerischen Spalten in Grad (EPSG:4326).',
   },
   geomModeGeojson: { fr: 'Colonne GeoJSON', en: 'GeoJSON column', es: 'Columna GeoJSON', de: 'GeoJSON-Spalte' },
   geomModeLatlon: {
@@ -71,24 +83,24 @@ export const MESSAGES = m({
   },
   geomCol: { fr: 'Colonne GeoJSON', en: 'GeoJSON column', es: 'Columna GeoJSON', de: 'GeoJSON-Spalte' },
   geomColHelp: {
-    fr: 'Colonne contenant la géométrie GeoJSON (sortie ST_AsGeoJSON)',
-    en: 'Column holding the GeoJSON geometry (ST_AsGeoJSON output)',
-    es: 'Columna con la geometría GeoJSON (salida de ST_AsGeoJSON)',
-    de: 'Spalte mit der GeoJSON-Geometrie (Ausgabe von ST_AsGeoJSON)',
+    fr: 'Colonne contenant la géométrie en GeoJSON, en coordonnées WGS84 (ex. ST_AsGeoJSON(ST_Transform(geom, 4326)) AS geojson).',
+    en: 'Column holding the geometry as GeoJSON, in WGS84 coordinates (e.g. ST_AsGeoJSON(ST_Transform(geom, 4326)) AS geojson).',
+    es: 'Columna con la geometría en GeoJSON, en coordenadas WGS84 (p. ej. ST_AsGeoJSON(ST_Transform(geom, 4326)) AS geojson).',
+    de: 'Spalte mit der Geometrie als GeoJSON, in WGS84-Koordinaten (z. B. ST_AsGeoJSON(ST_Transform(geom, 4326)) AS geojson).',
   },
   latCol: { fr: 'Colonne latitude', en: 'Latitude column', es: 'Columna de latitud', de: 'Spalte Breite' },
   latColHelp: {
-    fr: 'Colonne contenant la latitude (EPSG:4326)',
-    en: 'Column holding the latitude (EPSG:4326)',
-    es: 'Columna con la latitud (EPSG:4326)',
-    de: 'Spalte mit der Breite (EPSG:4326)',
+    fr: 'Latitude en degrés décimaux (EPSG:4326), ex. 48.11.',
+    en: 'Latitude in decimal degrees (EPSG:4326), e.g. 48.11.',
+    es: 'Latitud en grados decimales (EPSG:4326), p. ej. 48.11.',
+    de: 'Breite in Dezimalgrad (EPSG:4326), z. B. 48.11.',
   },
   lonCol: { fr: 'Colonne longitude', en: 'Longitude column', es: 'Columna de longitud', de: 'Spalte Länge' },
   lonColHelp: {
-    fr: 'Colonne contenant la longitude (EPSG:4326)',
-    en: 'Column holding the longitude (EPSG:4326)',
-    es: 'Columna con la longitud (EPSG:4326)',
-    de: 'Spalte mit der Länge (EPSG:4326)',
+    fr: 'Longitude en degrés décimaux (EPSG:4326), ex. -1.68.',
+    en: 'Longitude in decimal degrees (EPSG:4326), e.g. -1.68.',
+    es: 'Longitud en grados decimales (EPSG:4326), p. ej. -1.68.',
+    de: 'Länge in Dezimalgrad (EPSG:4326), z. B. -1.68.',
   },
   idCol: {
     fr: 'Colonne identifiant (optionnel)',
@@ -124,19 +136,19 @@ export const MESSAGES = m({
   // --- Popup ---
   popupColumns: { fr: 'Champs de la fiche', en: 'Popup fields', es: 'Campos de la ficha', de: 'Popup-Felder' },
   popupColumnsHelp: {
-    fr: 'Colonnes affichées au clic sur une entité, dans cet ordre. Un libellé personnalisé renomme le champ. Vide : toutes les colonnes demandées.',
-    en: 'Columns shown when a feature is clicked, in this order. A custom label renames the field. Empty: every queried column.',
-    es: 'Columnas mostradas al hacer clic en una entidad, en este orden. Una etiqueta personalizada renombra el campo. Vacío: todas las columnas consultadas.',
-    de: 'Spalten, die beim Klick auf ein Objekt angezeigt werden, in dieser Reihenfolge. Eine eigene Beschriftung benennt das Feld um. Leer: alle abgefragten Spalten.',
+    fr: 'Champs affichés au clic sur une entité, et leur ordre (glisser pour réordonner). Pour renommer un champ : onglet « SQL personnalisé » avec le nom de la colonne comme expression, puis le crayon pour le libellé. Vide : toutes les colonnes chargées.',
+    en: 'Fields shown when a feature is clicked, and their order (drag to reorder). To rename a field: "Custom SQL" tab with the column name as expression, then the pencil for the label. Empty: every loaded column.',
+    es: 'Campos mostrados al hacer clic en una entidad, y su orden (arrastre para reordenar). Para renombrar un campo: pestaña «SQL personalizado» con el nombre de la columna como expresión y luego el lápiz para la etiqueta. Vacío: todas las columnas cargadas.',
+    de: 'Felder, die beim Klick auf ein Objekt angezeigt werden, und ihre Reihenfolge (zum Umordnen ziehen). Feld umbenennen: Reiter „Benutzerdefiniertes SQL“ mit dem Spaltennamen als Ausdruck, dann der Stift für die Beschriftung. Leer: alle geladenen Spalten.',
   },
 
   // --- Symbology ---
   featureColor: { fr: 'Couleur fixe', en: 'Fixed color', es: 'Color fijo', de: 'Feste Farbe' },
   featureColorHelp: {
-    fr: 'Couleur appliquée à toutes les géométries (ignorée si une rampe est configurée)',
-    en: 'Color for all geometries (ignored when a color ramp is set)',
-    es: 'Color para todas las geometrías (ignorado si hay una rampa de color)',
-    de: 'Farbe für alle Geometrien (ignoriert, wenn ein Farbverlauf gesetzt ist)',
+    fr: 'Couleur de tous les objets (ignorée si une colonne de dégradé est choisie).',
+    en: 'Colour of every feature (ignored when a gradient column is chosen).',
+    es: 'Color de todas las entidades (se ignora si se elige una columna de degradado).',
+    de: 'Farbe aller Objekte (ignoriert, wenn eine Verlaufsspalte gewählt ist).',
   },
   sizeCol: {
     fr: 'Colonne taille (symboles proportionnels)',
@@ -145,10 +157,10 @@ export const MESSAGES = m({
     de: 'Größenspalte (proportionale Symbole)',
   },
   sizeColHelp: {
-    fr: 'Colonne numérique utilisée pour calculer la taille des symboles',
-    en: 'Numeric column used to size the symbols',
-    es: 'Columna numérica usada para el tamaño de los símbolos',
-    de: 'Numerische Spalte für die Symbolgröße',
+    fr: 'Pour les points seulement. À utiliser si une colonne numérique doit se lire par la taille du symbole (ex. nombre d\'animaux par élevage). Sans colonne, tous les points ont la même taille.',
+    en: 'Points only. Use when a numeric column should read as symbol size (e.g. number of animals per farm). Without a column, every point has the same size.',
+    es: 'Solo para puntos. Úselo si una columna numérica debe leerse por el tamaño del símbolo (p. ej. número de animales por explotación). Sin columna, todos los puntos tienen el mismo tamaño.',
+    de: 'Nur für Punkte. Verwenden, wenn eine numerische Spalte über die Symbolgröße gelesen werden soll (z. B. Tierzahl pro Betrieb). Ohne Spalte haben alle Punkte dieselbe Größe.',
   },
   sizeMode: {
     fr: 'Mode de normalisation (taille)',
@@ -157,10 +169,10 @@ export const MESSAGES = m({
     de: 'Normalisierung (Größe)',
   },
   sizeModeHelp: {
-    fr: 'Méthode de normalisation valeur → rayon',
-    en: 'How values map to radius',
-    es: 'Cómo los valores se convierten en radio',
-    de: 'Wie Werte auf den Radius abgebildet werden',
+    fr: 'Comment les valeurs sont réparties entre la plus petite et la plus grande taille. Linéaire : écarts réguliers. Racine carrée : atténue l\'effet des très grandes valeurs. Logarithmique : atténue encore plus, pour des valeurs très étalées (de 1 à 100 000). Quantile ou Rang : selon le classement des valeurs, sans tenir compte des écarts. Jenks : 5 classes regroupant les valeurs proches.',
+    en: 'How values spread between the smallest and the largest size. Linear: even steps. Square root: softens very large values. Logarithmic: softens even more, for widely spread values (1 to 100,000). Quantile or Rank: by the values\' order, ignoring gaps. Jenks: 5 classes grouping close values.',
+    es: 'Cómo se reparten los valores entre el tamaño más pequeño y el más grande. Lineal: pasos regulares. Raíz cuadrada: atenúa los valores muy grandes. Logarítmico: atenúa aún más, para valores muy dispersos (de 1 a 100 000). Cuantil o Rango: según el orden de los valores, sin tener en cuenta las diferencias. Jenks: 5 clases que agrupan valores cercanos.',
+    de: 'Wie die Werte zwischen kleinster und größter Größe verteilt werden. Linear: gleichmäßige Schritte. Quadratwurzel: dämpft sehr große Werte. Logarithmisch: dämpft noch stärker, für weit gestreute Werte (1 bis 100 000). Quantil oder Rang: nach der Reihenfolge der Werte, ohne Abstände. Jenks: 5 Klassen mit nahe beieinander liegenden Werten.',
   },
   colorRampCol: {
     fr: 'Colonne rampe de couleurs (optionnel)',
@@ -169,10 +181,10 @@ export const MESSAGES = m({
     de: 'Spalte für Farbverlauf (optional)',
   },
   colorRampColHelp: {
-    fr: 'Colonne numérique pour la couleur graduée — remplace la couleur fixe',
-    en: 'Numeric column for graduated color — replaces the fixed color',
-    es: 'Columna numérica para color graduado — sustituye al color fijo',
-    de: 'Numerische Spalte für abgestufte Farbe — ersetzt die feste Farbe',
+    fr: 'Colonne numérique qui mesure une intensité (ex. surface, population). Valeur basse : couleur claire ; valeur haute : couleur foncée. Remplace la couleur fixe.',
+    en: 'Numeric column measuring an intensity (e.g. area, population). Low value: light colour; high value: dark colour. Replaces the fixed colour.',
+    es: 'Columna numérica que mide una intensidad (p. ej. superficie, población). Valor bajo: color claro; valor alto: color oscuro. Sustituye al color fijo.',
+    de: 'Numerische Spalte, die eine Intensität misst (z. B. Fläche, Bevölkerung). Niedriger Wert: helle Farbe; hoher Wert: dunkle Farbe. Ersetzt die feste Farbe.',
   },
   colorRampMode: {
     fr: 'Mode de normalisation (rampe)',
@@ -181,10 +193,10 @@ export const MESSAGES = m({
     de: 'Normalisierung (Verlauf)',
   },
   colorRampModeHelp: {
-    fr: 'Méthode de normalisation valeur → couleur',
-    en: 'How values map to color',
-    es: 'Cómo los valores se convierten en color',
-    de: 'Wie Werte auf die Farbe abgebildet werden',
+    fr: 'Comment les valeurs sont réparties sur le dégradé. Linéaire : écarts réguliers. Racine carrée : atténue l\'effet des très grandes valeurs. Logarithmique : atténue encore plus, pour des valeurs très étalées (de 1 à 100 000). Quantile ou Rang : selon le classement des valeurs, sans tenir compte des écarts. Jenks : 5 classes regroupant les valeurs proches.',
+    en: 'How values spread over the gradient. Linear: even steps. Square root: softens very large values. Logarithmic: softens even more, for widely spread values (1 to 100,000). Quantile or Rank: by the values\' order, ignoring gaps. Jenks: 5 classes grouping close values.',
+    es: 'Cómo se reparten los valores en el degradado. Lineal: pasos regulares. Raíz cuadrada: atenúa los valores muy grandes. Logarítmico: atenúa aún más, para valores muy dispersos (de 1 a 100 000). Cuantil o Rango: según el orden de los valores, sin tener en cuenta las diferencias. Jenks: 5 clases que agrupan valores cercanos.',
+    de: 'Wie die Werte über den Verlauf verteilt werden. Linear: gleichmäßige Schritte. Quadratwurzel: dämpft sehr große Werte. Logarithmisch: dämpft noch stärker, für weit gestreute Werte (1 bis 100 000). Quantil oder Rang: nach der Reihenfolge der Werte, ohne Abstände. Jenks: 5 Klassen mit nahe beieinander liegenden Werten.',
   },
   colorRampLow: {
     fr: 'Couleur basse (rampe)',
@@ -193,10 +205,10 @@ export const MESSAGES = m({
     de: 'Farbe niedrig (Verlauf)',
   },
   colorRampLowHelp: {
-    fr: 'Couleur pour les valeurs les plus faibles',
-    en: 'Color for the lowest values',
-    es: 'Color para los valores más bajos',
-    de: 'Farbe für die niedrigsten Werte',
+    fr: 'Couleur des valeurs les plus faibles.',
+    en: 'Colour of the lowest values.',
+    es: 'Color de los valores más bajos.',
+    de: 'Farbe der niedrigsten Werte.',
   },
   colorRampHigh: {
     fr: 'Couleur haute (rampe)',
@@ -205,10 +217,10 @@ export const MESSAGES = m({
     de: 'Farbe hoch (Verlauf)',
   },
   colorRampHighHelp: {
-    fr: 'Couleur pour les valeurs les plus élevées',
-    en: 'Color for the highest values',
-    es: 'Color para los valores más altos',
-    de: 'Farbe für die höchsten Werte',
+    fr: 'Couleur des valeurs les plus élevées.',
+    en: 'Colour of the highest values.',
+    es: 'Color de los valores más altos.',
+    de: 'Farbe der höchsten Werte.',
   },
 
   // --- Normalisation modes ---
@@ -237,17 +249,17 @@ export const MESSAGES = m({
     de: 'Automatisch auf Daten zoomen',
   },
   autoZoomHelp: {
-    fr: 'Coché : recadre la carte à chaque mise à jour des données (utile pour les filtres). Non coché : recadre uniquement au premier chargement.',
-    en: 'Checked: fits the map on every data update (useful with filters). Unchecked: fits only on first load.',
-    es: 'Marcado: encuadra el mapa en cada actualización de datos (útil con filtros). Sin marcar: solo en la primera carga.',
-    de: 'Aktiviert: passt die Karte bei jeder Datenänderung an (nützlich mit Filtern). Deaktiviert: nur beim ersten Laden.',
+    fr: 'À utiliser si la carte doit suivre les filtres du tableau de bord (ex. filtrer une commune recadre sur ses objets). Coché : recadre à chaque mise à jour des données. Décoché : recadre seulement au premier chargement.',
+    en: 'Use when the map should follow the dashboard filters (e.g. filtering a town zooms to its features). Checked: zooms on every data update. Unchecked: only on first load.',
+    es: 'Úselo si el mapa debe seguir los filtros del panel (p. ej. filtrar un municipio encuadra sus entidades). Marcado: encuadra en cada actualización de datos. Desmarcado: solo en la primera carga.',
+    de: 'Verwenden, wenn die Karte den Dashboard-Filtern folgen soll (z. B. das Filtern einer Gemeinde zoomt auf ihre Objekte). Aktiviert: bei jeder Datenaktualisierung. Deaktiviert: nur beim ersten Laden.',
   },
   sviewerUrl: { fr: 'URL sViewer', en: 'sViewer URL', es: 'URL de sViewer', de: 'sViewer-URL' },
   sviewerUrlHelp: {
-    fr: 'URL de base (ex. https://mon-serveur/sviewer/ ou /sviewer/) ou URL de partage complète. Si vous collez une URL de partage, l\'étendue, le fond de carte et le thème sont repris automatiquement. Vide : sViewer recherché automatiquement sur ce serveur.',
-    en: 'Base URL (e.g. https://my-server/sviewer/ or /sviewer/) or a full share URL. A pasted share URL brings its extent, basemap and theme. Empty: sViewer is looked up automatically on this server.',
-    es: 'URL base (p. ej. https://mi-servidor/sviewer/ o /sviewer/) o una URL de compartir completa. Una URL de compartir aporta su extensión, mapa base y tema. Vacío: sViewer se busca automáticamente en este servidor.',
-    de: 'Basis-URL (z. B. https://mein-server/sviewer/ oder /sviewer/) oder vollständige Teilen-URL. Eine eingefügte Teilen-URL übernimmt Ausschnitt, Grundkarte und Thema. Leer: sViewer wird automatisch auf diesem Server gesucht.',
+    fr: 'URL de base (ex. https://mon-serveur/sviewer/ ou /sviewer/) ou URL de partage complète : l\'étendue, le fond de carte et le thème sont alors repris. Pour ajouter des données WMS : &layers=espace:nom_de_la_donnee, ou nom@adresse_du_service_WMS pour un autre serveur ; plusieurs, séparées par des virgules (le serveur doit être autorisé par le sViewer). Vide : sViewer recherché automatiquement sur ce serveur.',
+    en: 'Base URL (e.g. https://my-server/sviewer/ or /sviewer/) or a full share URL, which brings its extent, basemap and theme. To add WMS data: &layers=workspace:data_name, or name@WMS_service_address for another server; several, separated by commas (the server must be allowed by sViewer). Empty: sViewer is looked up automatically on this server.',
+    es: 'URL base (p. ej. https://mi-servidor/sviewer/ o /sviewer/) o una URL de compartir completa, que aporta su extensión, mapa base y tema. Para añadir datos WMS: &layers=espacio:nombre_del_dato, o nombre@dirección_del_servicio_WMS para otro servidor; varios, separados por comas (el servidor debe estar autorizado por sViewer). Vacío: sViewer se busca automáticamente en este servidor.',
+    de: 'Basis-URL (z. B. https://mein-server/sviewer/ oder /sviewer/) oder vollständige Teilen-URL, die Ausschnitt, Grundkarte und Thema übernimmt. WMS-Daten hinzufügen: &layers=arbeitsbereich:datenname, oder name@Adresse_des_WMS-Dienstes für einen anderen Server; mehrere durch Kommas getrennt (der Server muss von sViewer zugelassen sein). Leer: sViewer wird automatisch auf diesem Server gesucht.',
   },
   sviewerAuto: {
     fr: 'Automatique :',

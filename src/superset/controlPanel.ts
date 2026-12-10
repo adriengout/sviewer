@@ -65,6 +65,7 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
               config: {
                 type: 'CheckboxControl',
                 label: t('sortDesc'),
+                description: t('sortDescHelp'),
                 default: true,
                 renderTrigger: false,
               },
@@ -242,6 +243,7 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
     controlOverrides: {
       row_limit: {
         default: 2000,
+        description: t('rowLimitHelp'),
       },
       columns: {
         label: t('popupColumns'),
