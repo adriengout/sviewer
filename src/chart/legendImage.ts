@@ -11,7 +11,7 @@ import { Translate } from '../i18n';
 export type LegendRow =
   | { kind: 'title'; text: string }
   | { kind: 'group'; text: string }
-  | { kind: 'item'; text: string; color: string; indent: boolean }
+  | { kind: 'item'; text: string; color: string; indent: boolean; outline?: boolean }
   | { kind: 'ramp'; stops: string[]; min: string; max: string };
 
 /** Rows as displayed: viewer's order, unchecked entries and emptied groups left out. */
@@ -33,16 +33,16 @@ export function legendRows(legend: LegendData, hidden: Set<string>, order: strin
         rows.push({ kind: 'group', text: g.key === '' ? t('legendNoGroup') : g.key });
         shown.forEach(k => {
           const it = itemByKey.get(k)!;
-          rows.push({ kind: 'item', text: name(it.cat ?? it.key), color: it.color, indent: true });
+          rows.push({ kind: 'item', text: name(it.cat ?? it.key), color: it.color, indent: true, ...(g.outline || cats.outline ? { outline: true } : {}) });
         });
       });
     } else {
       byOrder(cats.items, it => it.key).forEach(it => {
-        if (!hidden.has(it.key)) rows.push({ kind: 'item', text: name(it.key), color: it.color, indent: false });
+        if (!hidden.has(it.key)) rows.push({ kind: 'item', text: name(it.key), color: it.color, indent: false, ...(cats.outline ? { outline: true } : {}) });
       });
       if (cats.overflow > 0 && !hidden.has(OTHERS_KEY)) {
         const others = t('legendOthers').replace('{n}', String(cats.overflow));
-        rows.push({ kind: 'item', text: others, color: CAT_OTHER, indent: false });
+        rows.push({ kind: 'item', text: others, color: CAT_OTHER, indent: false, ...(cats.outline ? { outline: true } : {}) });
       }
     }
   }
@@ -96,11 +96,17 @@ export function drawLegend(rows: LegendRow[], ctx: Ctx, size: { width: number; h
       ctx.fillText(row.text, PAD, mid);
     } else if (row.kind === 'item') {
       const x = PAD + (row.indent ? INDENT : 0);
-      ctx.fillStyle = row.color;
-      ctx.fillRect(x, mid - SWATCH / 2, SWATCH, SWATCH);
-      ctx.strokeStyle = 'rgba(0,0,0,0.45)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x, mid - SWATCH / 2, SWATCH, SWATCH);
+      if (row.outline) {
+        ctx.strokeStyle = row.color;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, mid - SWATCH / 2 + 1, SWATCH - 2, SWATCH - 2);
+      } else {
+        ctx.fillStyle = row.color;
+        ctx.fillRect(x, mid - SWATCH / 2, SWATCH, SWATCH);
+        ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, mid - SWATCH / 2, SWATCH, SWATCH);
+      }
       ctx.fillStyle = INK;
       ctx.fillText(row.text, x + SWATCH + 8, mid);
     } else {

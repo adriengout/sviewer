@@ -153,6 +153,13 @@ describe('reorder (M4)', () => {
   });
 });
 
+test('outline: ring swatches for outlined entries only', () => {
+  const outlined: LegendData = { ...grouped, categories: { ...grouped.categories!, groups: [{ ...grouped.categories!.groups![0], outline: true }, grouped.categories!.groups![1]] } };
+  const { container } = render(<Legend legend={outlined} t={t} lang="en" hidden={new Set()} maxHeight={300} />);
+  const swatches = Array.from(container.querySelectorAll<HTMLElement>('span[aria-hidden="true"][style*="width: 12px"]'));
+  expect(swatches.map(el => el.style.background === '')).toEqual([true, true, false]);
+});
+
 test('download button: named, on categories and gradient legends', () => {
   render(<Legend legend={cats} t={t} lang="en" hidden={new Set()} maxHeight={300} />);
   expect(screen.getByRole('button', { name: 'Download the legend (PNG)' })).toBeTruthy();

@@ -119,8 +119,10 @@ L'URL de partage encode automatiquement : position, zoom, fond de carte, donnée
 | Couleur fixe | Couleur appliquée à toutes les entités (mode couleur unique) |
 | Colonne catégorie | Colonne texte : une couleur par valeur (palette Tableau 10 + 2) ; au-delà de 12 valeurs, les moins fréquentes en gris |
 | Couleurs par catégorie | Une pastille par valeur pour choisir sa couleur (clavier : Tab puis Entrée), ou saisir `valeur:#code; …`. L'emporte sur la palette automatique |
-| Colonne de groupe | Optionnel, mode par catégorie. Grandes familles (ex. Zonages, Parcelles) : la légende devient un arbre, un titre repliable par groupe avec une case pour masquer tout le groupe ; chaque catégorie a sa couleur (pas de gris « Autres ») |
+| Colonne de groupe | Optionnel. Sert à la légende (mode par catégorie) et au remplissage par groupe. Grandes familles (ex. Zonages, Parcelles) : la légende devient un arbre, un titre repliable par groupe avec une case pour masquer tout le groupe ; chaque catégorie a sa couleur (pas de gris « Autres ») |
 | Colonne taille | Colonne numérique → symboles proportionnels |
+| Remplissage | Polygones : rempli (défaut), contour seul (grandes zones qui en recouvrent d'autres ; fiche au clic sur le contour, libellé au centre), ou contour seul pour certains groupes |
+| Groupes en contour seul | Avec « contour seul pour certains groupes » : valeurs de la colonne de groupe, séparées par `;` ou `,` |
 | Afficher les libellés | Décoché : pas de texte sur la carte, le modèle de libellé est conservé |
 | Mode de normalisation (taille) | Racine carrée (défaut), linéaire, log, quantile, Jenks |
 | Colonne rampe de couleurs | Colonne numérique → couleur graduée (remplace la couleur fixe) |

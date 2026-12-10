@@ -113,8 +113,10 @@ export default function Legend({
     pointerEvents: onToggle || groups || canOrder ? 'auto' : 'none',
   };
   const list: React.CSSProperties = { listStyle: 'none', margin: 0, padding: 0 };
-  const swatch = (color: string): React.CSSProperties => ({
-    width: 12, height: 12, borderRadius: 2, flexShrink: 0, background: color, border: '1px solid rgba(0,0,0,0.45)',
+  // Outline only: a ring in the colour, as drawn on the map
+  const swatch = (color: string, outline?: boolean): React.CSSProperties => ({
+    width: 12, height: 12, borderRadius: 2, flexShrink: 0, boxSizing: 'border-box',
+    ...(outline ? { border: `2px solid ${color}` } : { background: color, border: '1px solid rgba(0,0,0,0.45)' }),
   });
   const text: React.CSSProperties = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
   const box14: React.CSSProperties = { margin: 0, width: 14, height: 14, flexShrink: 0 };
@@ -185,11 +187,11 @@ export default function Legend({
   };
 
   // --- One category: plain, or with its check box ---
-  const entry = (key: string, color: string, label: string) => {
+  const entry = (key: string, color: string, label: string, outline?: boolean) => {
     if (!onToggle) {
       return (
         <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-          <span style={swatch(color)} aria-hidden="true" />
+          <span style={swatch(color, outline)} aria-hidden="true" />
           <span style={text}>{label}</span>
         </span>
       );
@@ -206,15 +208,15 @@ export default function Legend({
           onChange={() => onToggle(key)}
           style={box14}
         />
-        <span style={swatch(off ? '#d9d9d9' : color)} aria-hidden="true" />
+        <span style={swatch(off ? '#d9d9d9' : color, outline)} aria-hidden="true" />
         <span style={{ ...text, color: off ? '#595959' : undefined, textDecoration: off ? 'line-through' : undefined }}>{label}</span>
       </label>
     );
   };
-  const row = (key: string, color: string, label: string, top = false) => (
+  const row = (key: string, color: string, label: string, top = false, outline = cats?.outline) => (
     <li key={key} style={{ display: 'flex', alignItems: 'center', gap: 4, ...(top ? dropStyle(key) : {}) }} {...(top ? dnd(key) : {})}>
       {top && canOrder && handle(key)}
-      {entry(key, color, label)}
+      {entry(key, color, label, outline)}
       {top && canOrder && arrows(key)}
     </li>
   );
@@ -272,7 +274,7 @@ export default function Legend({
           <ul id={listId} style={{ ...list, paddingLeft: 20 }}>
             {g.keys.map(k => {
               const it = itemByKey.get(k);
-              return it ? row(it.key, it.color, name(it.cat ?? it.key)) : null;
+              return it ? row(it.key, it.color, name(it.cat ?? it.key), false, g.outline || cats?.outline) : null;
             })}
           </ul>
         )}

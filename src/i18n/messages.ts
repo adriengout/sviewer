@@ -395,6 +395,28 @@ export const MESSAGES = m({
   },
   noData: { fr: 'Aucune donnée', en: 'No data', es: 'Sin datos', de: 'Keine Daten' },
 
+  fillMode: { fr: 'Remplissage', en: 'Fill', es: 'Relleno', de: 'Füllung' },
+  fillModeHelp: {
+    fr: 'Pour les polygones seulement. Contour seul : pour de grandes zones qui en recouvrent d\'autres, afin de voir ce qu\'il y a dessous ; la fiche s\'ouvre en cliquant sur le contour. Contour seul pour certains groupes : les groupes listés sont en contour seul, les autres restent remplis (nécessite la « Colonne de groupe »).',
+    en: 'Polygons only. Outline only: for large zones covering others, to see what lies below; the popup opens by clicking the outline. Outline only for some groups: the listed groups are outlined, the others stay filled (needs the "Group column").',
+    es: 'Solo polígonos. Solo contorno: para grandes zonas que cubren otras, para ver lo que hay debajo; la ficha se abre al hacer clic en el contorno. Solo contorno para algunos grupos: los grupos listados en contorno, los demás rellenos (requiere la «Columna de grupo»).',
+    de: 'Nur für Polygone. Nur Umriss: für große Zonen, die andere überdecken, um zu sehen, was darunter liegt; das Popup öffnet sich per Klick auf den Umriss. Nur Umriss für bestimmte Gruppen: die aufgeführten Gruppen als Umriss, die anderen gefüllt (erfordert die „Gruppenspalte“).',
+  },
+  fillModeFill: { fr: 'Rempli', en: 'Filled', es: 'Relleno', de: 'Gefüllt' },
+  fillModeOutline: { fr: 'Contour seul', en: 'Outline only', es: 'Solo contorno', de: 'Nur Umriss' },
+  fillModeGroups: {
+    fr: 'Contour seul pour certains groupes',
+    en: 'Outline only for some groups',
+    es: 'Solo contorno para algunos grupos',
+    de: 'Nur Umriss für bestimmte Gruppen',
+  },
+  groupOutline: { fr: 'Groupes en contour seul', en: 'Groups in outline only', es: 'Grupos solo en contorno', de: 'Gruppen nur als Umriss' },
+  groupOutlineHelp: {
+    fr: 'Valeurs de la « Colonne de groupe » dont les polygones sont en contour seul, séparées par « ; » ou « , ». Les autres groupes restent remplis.',
+    en: 'Values of the "Group column" whose polygons are drawn in outline only, separated by ";" or ",". The other groups stay filled.',
+    es: 'Valores de la «Columna de grupo» cuyos polígonos se dibujan solo en contorno, separados por «;» o «,». Los demás grupos siguen rellenos.',
+    de: 'Werte der „Gruppenspalte“, deren Polygone nur als Umriss gezeichnet werden, durch „;“ oder „,“ getrennt. Die anderen Gruppen bleiben gefüllt.',
+  },
   showMapLabels: { fr: 'Afficher les libellés', en: 'Show labels', es: 'Mostrar etiquetas', de: 'Beschriftungen anzeigen' },
   showMapLabelsHelp: {
     fr: 'Décoché : aucun texte à côté des entités, sans effacer le modèle de libellé. La fiche au clic n\'est pas affectée.',

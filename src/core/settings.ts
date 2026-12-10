@@ -14,6 +14,9 @@ export interface RgbaColor { r: number; g: number; b: number; a: number; }
 
 export type GeomMode = 'geojson' | 'latlon';
 
+/** Polygons: filled, outline only, or outline only for the listed groups. */
+export type FillMode = 'fill' | 'outline' | 'groups';
+
 /** A Superset column as the `columns` control stores it: a name, or ad hoc (SQL + label). */
 export type QueryColumn = string | { label?: string; sqlExpression?: string; [k: string]: unknown };
 
@@ -66,6 +69,9 @@ export interface SviewerSettings {
   legendGroupOrder: string[];
   /** Categories or groups unchecked when the map opens (with check boxes only). */
   legendHiddenCats: string[];
+  fillMode: FillMode;
+  /** Groups drawn in outline only (fill mode 'groups'). */
+  groupOutline: string[];
   sviewerUrl: string;
 }
 
@@ -119,6 +125,22 @@ export function parseList(v: unknown): string[] {
   return v.split(/[\n,;]/).map(x => x.trim()).filter(Boolean);
 }
 
+/**
+ * Fill mode; empty (charts saved before the option) = 'groups' when groups
+ * are listed, else 'fill' (as evo).
+ */
+export function fillModeOf(mode: unknown, groupOutline: unknown): FillMode {
+  if (mode === 'fill' || mode === 'outline' || mode === 'groups') return mode;
+  return parseList(groupOutline).length > 0 ? 'groups' : 'fill';
+}
+
+/** Polygons of this group value drawn in outline only. */
+export function isOutlineGroup(s: SviewerSettings, group: string): boolean {
+  if (s.fillMode === 'outline') return true;
+  if (s.fillMode !== 'groups' || !s.legendGroupCol) return false;
+  return s.groupOutline.includes(group) || s.groupOutline.includes(group.trim());
+}
+
 /** Category mode with a group column: the legend is a tree of groups. */
 export function isGrouped(s: SviewerSettings): boolean {
   return s.colorMode === 'category' && !!s.colorCatCol && !!s.legendGroupCol;
@@ -166,6 +188,8 @@ export function readSettings(formData: unknown): SviewerSettings {
     legendGroupCol: str(fd, 'legend_group_col'),
     legendGroupOrder: parseList(pick(fd, 'legend_group_order')),
     legendHiddenCats: parseList(pick(fd, 'legend_hidden_cats')),
+    fillMode: fillModeOf(pick(fd, 'fill_mode'), pick(fd, 'group_outline')),
+    groupOutline: parseList(pick(fd, 'group_outline')),
     sviewerUrl: str(fd, 'sviewer_url'),
   };
 }

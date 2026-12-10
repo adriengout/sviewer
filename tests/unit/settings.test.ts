@@ -1,4 +1,4 @@
-import { DEFAULT_RAMP_HIGH, DEFAULT_RAMP_LOW, isGrouped, parseList, readSettings } from '../../src/core/settings';
+import { DEFAULT_RAMP_HIGH, DEFAULT_RAMP_LOW, fillModeOf, isGrouped, isOutlineGroup, parseList, readSettings } from '../../src/core/settings';
 
 describe('readSettings', () => {
   test('defaults on empty form data', () => {
@@ -57,5 +57,20 @@ describe('lists and groups (M4)', () => {
     expect(readSettings({ legend_group_order: 'B; A' }).legendGroupOrder).toEqual(['B', 'A']);
     expect(isGrouped(readSettings({ color_mode: 'fixed', color_cat_col: 'c', legend_group_col: 'g' }))).toBe(false);
     expect(isGrouped(readSettings({ legend_group_col: 'g' }))).toBe(false);
+  });
+});
+
+describe('fill mode (M5)', () => {
+  test('saved mode wins; empty = groups when groups are listed (older evo charts)', () => {
+    expect(fillModeOf('outline', 'a')).toBe('outline');
+    expect(fillModeOf(null, 'a; b')).toBe('groups');
+    expect(fillModeOf(undefined, '')).toBe('fill');
+  });
+  test('isOutlineGroup: all in outline mode; listed groups (trimmed) need a group column', () => {
+    expect(isOutlineGroup(readSettings({ fill_mode: 'outline' }), 'x')).toBe(true);
+    const s = readSettings({ fill_mode: 'groups', group_outline: 'zone', legend_group_col: 'kind' });
+    expect(isOutlineGroup(s, ' zone ')).toBe(true);
+    expect(isOutlineGroup(s, 'road')).toBe(false);
+    expect(isOutlineGroup(readSettings({ fill_mode: 'groups', group_outline: 'zone' }), 'zone')).toBe(false);
   });
 });

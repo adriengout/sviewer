@@ -8,7 +8,7 @@
 
 import { categoryColors, categoryKey, groupCatKey, RAMP_PALETTES } from './colors';
 import { Feature, FeatureCollection, lerpColor } from './features';
-import { isGrouped, SviewerSettings } from './settings';
+import { isGrouped, isOutlineGroup, SviewerSettings } from './settings';
 
 /** Key of the "others" row (categories past the palette, drawn grey). */
 export const OTHERS_KEY = '\u0000others';
@@ -26,6 +26,8 @@ export interface LegendItem {
 export interface LegendGroup {
   key: string;
   keys: string[];
+  /** Its polygons are drawn in outline only. */
+  outline?: boolean;
 }
 
 export interface LegendCategories {
@@ -35,6 +37,8 @@ export interface LegendCategories {
   overflow: number;
   /** Grouped legend (group column set): groups in display order. */
   groups?: LegendGroup[];
+  /** Every polygon drawn in outline only. */
+  outline?: boolean;
 }
 
 export interface LegendRamp {
@@ -75,8 +79,9 @@ export function buildLegend(fc: FeatureCollection | null, s: SviewerSettings, gr
   if (s.colorMode === 'category' && s.colorCatCol) {
     const title = s.legendTitle || s.colorCatCol;
     const c = categoryColors(fc.features.map(f => f.properties._sv_cat), s.colorCatColors, isGrouped(s));
-    if (!isGrouped(s)) return { categories: { title, items: c.legend, overflow: c.overflow } };
-    return { categories: { title, overflow: 0, ...groupTree(fc, s, c.legend, groups) } };
+    const outline = s.fillMode === 'outline' ? { outline: true } : {};
+    if (!isGrouped(s)) return { categories: { title, items: c.legend, overflow: c.overflow, ...outline } };
+    return { categories: { title, overflow: 0, ...groupTree(fc, s, c.legend, groups), ...outline } };
   }
   if (s.colorMode === 'ramp' && s.colorRampCol) {
     const values = numbers(fc.features, s.colorRampCol);
@@ -115,7 +120,7 @@ function groupTree(fc: FeatureCollection, s: SviewerSettings, ranked: { key: str
     const entries = ranked.filter(it => present.has(it.key))
       .map(it => ({ key: groupCatKey(g, it.key), color: it.color, cat: it.key, group: g }));
     items.push(...entries);
-    return { key: g, keys: entries.map(it => it.key) };
+    return { key: g, keys: entries.map(it => it.key), ...(isOutlineGroup(s, g) ? { outline: true } : {}) };
   });
   return { items, groups };
 }

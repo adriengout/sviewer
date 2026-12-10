@@ -58,6 +58,15 @@ describe('drawing', () => {
     expect(calls.filter(x => x.startsWith('text:'))).toEqual(['text:Type', 'text:G', 'text:a', 'text:(no group)', 'text:b']);
   });
 
+  test('outlined entries drawn as a ring', () => {
+    const outlined: LegendData = { categories: { ...flat.categories!, outline: true } };
+    const rows = legendRows(outlined, new Set(), [], t, 'en');
+    expect(rows.filter(r => r.kind === 'item').every(r => r.kind === 'item' && r.outline)).toBe(true);
+    const { c, calls } = ctx();
+    drawLegend(rows, c, legendSize(rows, c), 1);
+    expect(calls.filter(x => x === 'fillRect')).toHaveLength(1);
+  });
+
   test('file name: prefix and chart name without accents', () => {
     expect(legendFileName('légende', 'Zonages à Rennes (2024)')).toBe('legende-zonages-a-rennes-2024.png');
     expect(legendFileName('legend', '')).toBe('legend.png');

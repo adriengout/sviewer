@@ -8,7 +8,8 @@
 import { normalizeValues } from './classify';
 import { categoryColors, categoryKey, groupCatKey, paletteColor, RAMP_PALETTES } from './colors';
 import { renderLabel } from './label';
-import { columnKey, isGrouped, RgbaColor, SviewerSettings } from './settings';
+import { columnKey, isGrouped, isOutlineGroup, RgbaColor, SviewerSettings } from './settings';
+import { interiorPoint, polygonOutline } from './geometry';
 
 export type Row = Record<string, unknown>;
 
@@ -133,6 +134,46 @@ export function styleFeatures(fc: FeatureCollection, s: SviewerSettings): Featur
       return { ...f, properties: props };
     }),
   };
+}
+
+/** Where an outlined polygon's label goes; removed by placeOutlineLabels. */
+const LABEL_AT = '_sv_label_at';
+
+/**
+ * Fill mode (as evo): polygons drawn in outline only are sent as their rings
+ * (sViewer always fills polygons). Their label point, inside the polygon, is
+ * kept for placeOutlineLabels. Runs before the draw order sort: an outline
+ * draws as a line.
+ */
+export function outlinePolygons(fc: FeatureCollection, s: SviewerSettings): FeatureCollection {
+  if (s.fillMode === 'fill') return fc;
+  return {
+    ...fc,
+    features: fc.features.map(f => {
+      if (!isOutlineGroup(s, s.legendGroupCol ? categoryKey(f.properties[s.legendGroupCol]) : '')) return f;
+      const outline = polygonOutline(f.geometry);
+      if (!outline) return f;
+      return { ...f, geometry: outline, properties: { ...f.properties, [LABEL_AT]: interiorPoint(f.geometry) } };
+    }),
+  };
+}
+
+/**
+ * sViewer labels a line at every zoom, once per part: an outline's label goes
+ * instead on an invisible point (radius 0) inside the polygon, appended after
+ * the other features (as evo). The point has no feature id (ids are unique).
+ */
+export function placeOutlineLabels(fc: FeatureCollection): FeatureCollection {
+  if (!fc.features.some(f => LABEL_AT in f.properties)) return fc;
+  const points: Feature[] = [];
+  const features = fc.features.map(f => {
+    if (!(LABEL_AT in f.properties)) return f;
+    const { [LABEL_AT]: at, _label: label, ...rest } = f.properties;
+    if (label === undefined || !at) return { ...f, properties: { ...rest, ...(label === undefined ? {} : { _label: label }) } };
+    points.push({ type: 'Feature', geometry: { type: 'Point', coordinates: at }, properties: { ...rest, _label: label, _sv_radius: 0 } });
+    return { ...f, properties: rest };
+  });
+  return { ...fc, features: [...features, ...points] };
 }
 
 /**

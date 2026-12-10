@@ -11,7 +11,7 @@
 
 import { ControlPanelConfig, ControlPanelState } from '@superset-ui/chart-controls';
 import { Translate } from '../i18n';
-import { DEFAULT_RAMP_HIGH, DEFAULT_RAMP_LOW } from '../core/settings';
+import { DEFAULT_RAMP_HIGH, DEFAULT_RAMP_LOW, fillModeOf } from '../core/settings';
 import { ColorMode, colorModeOf, RAMP_PALETTE_IDS } from '../core/colors';
 import { MessageKey } from '../i18n';
 import { categoryKey, rankCategories } from '../core/colors';
@@ -33,6 +33,9 @@ const value = (p: VisibilityProps, name: string) => p?.controls?.[name]?.value;
 /** Shown only in this colour mode (an empty mode follows the columns, as at render). */
 const inMode = (mode: ColorMode) => (p: VisibilityProps) =>
   colorModeOf(value(p, 'color_mode'), value(p, 'color_cat_col'), value(p, 'color_ramp_col')) === mode;
+
+/** Fill mode as at render (an empty mode follows "group_outline"). */
+const fillMode = (p: VisibilityProps) => fillModeOf(value(p, 'fill_mode'), value(p, 'group_outline'));
 
 /** Low / high colours: gradient mode with the custom palette. */
 const customRamp = (p: VisibilityProps) =>
@@ -199,7 +202,9 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
             },
           ],
           [onlyWhen(columnSelect('color_cat_col', t('colorCatCol'), t('colorCatColHelp')), inMode('category'))],
-          [onlyWhen(columnSelect('legend_group_col', t('legendGroupCol'), t('legendGroupColHelp')), inMode('category'))],
+          // Groups: in the legend (category mode) and for the fill
+          [onlyWhen(columnSelect('legend_group_col', t('legendGroupCol'), t('legendGroupColHelp')),
+            p => inMode('category')(p) || fillMode(p) === 'groups')],
           [onlyWhen(columnSelect('color_ramp_col', t('colorRampCol'), t('colorRampColHelp')), inMode('ramp'))],
         ],
       },
@@ -221,6 +226,25 @@ export function makeControlPanel(t: Translate, urlHint: () => string = () => t('
                 resetOnHide: false,
               },
             },
+          ],
+          [
+            {
+              name: 'fill_mode',
+              config: {
+                type: 'SelectControl', label: t('fillMode'), description: t('fillModeHelp'),
+                default: null, clearable: true, placeholder: t('fillModeFill'), renderTrigger: true,
+                choices: [['fill', t('fillModeFill')], ['outline', t('fillModeOutline')], ['groups', t('fillModeGroups')]],
+              },
+            },
+          ],
+          [
+            onlyWhen({
+              name: 'group_outline',
+              config: {
+                type: 'TextControl', label: t('groupOutline'), description: t('groupOutlineHelp'),
+                placeholder: t('legendGroupOrderPlaceholder'), default: '', renderTrigger: true,
+              },
+            }, p => fillMode(p) === 'groups'),
           ],
           [
             {
