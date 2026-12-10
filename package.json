@@ -17,7 +17,7 @@
     "build:dynamic": "webpack --mode production",
     "build:package": "rm -rf esm && tsc -p tsconfig.build.json",
     "dev": "webpack --mode development --watch",
-    "lint": "eslint src/ tests/",
+    "lint": "eslint src/ tests/ migrate/",
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:evo": "npm run build:dynamic && jest tests/compare --testPathIgnorePatterns=/node_modules/",

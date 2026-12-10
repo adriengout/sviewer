@@ -9,6 +9,8 @@
  */
 
 import * as rows from '../fixtures/rows';
+import { EVO_CONTROLS } from '../../migrate/ledger';
+import { controlNames } from '../support/bundle';
 import { evo, evoBundle, ours } from './harness';
 
 const fixtures = Object.entries(rows).filter(([name]) => name !== 'big');
@@ -44,4 +46,9 @@ test.each(fixtures)('%s: label_col c shows what label_template "{{c}}" shows', (
   const a = ours({ ...base, label_col: 'name' }, data);
   const b = evo({ ...base, label_template: '{{name}}' }, data);
   expect(a.features).toEqual(b.features);
+});
+
+// The migration ledger lists evo's settings by hand: it must match evo's panel
+test('migrate/ledger.ts EVO_CONTROLS = the controls of evo\'s panel', () => {
+  expect(controlNames(evoBundle().controlPanel)).toEqual(EVO_CONTROLS);
 });

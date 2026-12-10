@@ -1,0 +1,39 @@
+/**
+ * @jest-environment node
+ *
+ * Golden migration tests (PLAN §8, test 2): an evo chart, migrated by the
+ * rules, shows on our plugin what it showed on evo's.
+ *
+ *   ours(migrate(evoFormData)) = evo(evoFormData)
+ *
+ * Each rule adds its cases here. Intended differences, if any, are listed per
+ * case with the reason.
+ */
+
+import * as rows from '../fixtures/rows';
+import { migrate } from '../../migrate/migrate';
+import { evo, ours } from './harness';
+
+const fixtures = Object.entries(rows).filter(([name]) => name !== 'big');
+
+/** Saved evo charts (form data as Superset stores it). */
+const evoCharts: Record<string, Record<string, unknown>> = {
+  'viz-type: GeoJSON chart': { viz_type: 'sviewer_map_evo', geom_mode: 'geojson', geom_col: 'geojson' },
+  'viz-type: lat/lon chart, sorted': {
+    viz_type: 'sviewer_map_evo', geom_mode: 'latlon', lat_col: 'lat', lon_col: 'lon', sort_col: 'value', sort_desc: true,
+  },
+  'viz-type: size + gradient': {
+    viz_type: 'sviewer_map_evo', geom_col: 'geojson', size_col: 'value', size_mode: 'linear',
+    color_ramp_col: 'value', color_ramp_mode: 'quantile',
+  },
+};
+
+describe.each(Object.entries(evoCharts))('%s', (_label, fd) => {
+  test('becomes a sviewer_map chart', () => {
+    expect(migrate(fd).formData.viz_type).toBe('sviewer_map');
+  });
+
+  test.each(fixtures)('%s: same map and query as on evo', (_name, data) => {
+    expect(ours(migrate(fd).formData, data)).toEqual(evo(fd, data));
+  });
+});

@@ -117,6 +117,21 @@ EVO_REF=<commit> npm run test:evo   # against another evo version
 Not part of `npm test` (needs the `evo` remote). Each milestone keeps it green and adds the
 golden cases of its migration rules.
 
+## Migration rules (evo / 0.1 charts → sviewer_map)
+
+Built with the plugin: a change that would make a saved chart open differently (renamed
+setting, new value format, new default…) ships with its rule, in the same commit series.
+
+- `migrate/rules/<id>.ts`: one pure, idempotent rule (format in `migrate/rules/types.ts`),
+  appended to `migrate/rules/index.ts`.
+- `migrate/ledger.ts`: what becomes of every evo and 0.1 setting (kept, rule, pending,
+  dropped). Update it when a setting is ported.
+- Tests: `tests/migrate/` (contract, before/after, coverage; in `npm test`) and
+  `tests/compare/golden.test.ts` (migrated evo chart = evo chart; in `npm run test:evo`).
+
+Not shipped in the package. The CLI that applies the rules over the Superset REST API comes
+with M7.
+
 ## Stop / remove
 
 ```bash

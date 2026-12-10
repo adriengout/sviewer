@@ -1,0 +1,11 @@
+/**
+ * All rules, in the order they run. Append only: a rule may rely on the ones
+ * before it (e.g. a rename before a value-format change of the renamed key).
+ */
+
+import { Rule } from './types';
+import { vizType } from './viz-type';
+
+export const RULES: Rule[] = [
+  vizType,
+];
