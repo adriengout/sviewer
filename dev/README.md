@@ -73,6 +73,22 @@ docker compose -p sviewer-s6 \
   exec db-light psql -U superset -d fixtures -f /sviewer-fixtures/fixtures.sql
 ```
 
+## Compile-in check (V1)
+
+Proves the **packed** plugin (the `npm pack` tarball, compiled `esm/` + types) builds into
+Superset 6.1 as a native chart, exactly as an integrator would add it: tarball installed as a
+dependency + the 2 `MainPreset.ts` lines from `superset-core.patch`.
+
+```bash
+dev/v1-compile-in.sh          # ~10 GB in dev/v1-work/ (gitignored); runs on the host, Node 22
+dev/v1-compile-in.sh --clean  # remove dev/v1-work/
+```
+
+Runs Superset's `plugins:build`, `npm run type` and production `npm run build`, then checks
+the plugin's code is in the built assets. Ends with `V1 OK` or `V1 FAILED: <step>`.
+Independent of the dev stack above (separate git worktree). Re-run on each Superset version
+we claim to support (change `TAG` in the script).
+
 ## Stop / remove
 
 ```bash
