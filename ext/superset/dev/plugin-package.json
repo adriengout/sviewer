@@ -1,0 +1,15 @@
+{
+  "name": "superset-plugin-chart-sviewer",
+  "version": "0.2.0",
+  "description": "Dev-only manifest: mounted into superset-frontend/plugins/ by dev/compose.sviewer.yml. Points the package entry at the TypeScript source so the dev server hot-reloads it. Not the published package.json.",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "main": "src/entries/package.ts",
+  "module": "src/entries/package.ts",
+  "peerDependencies": {
+    "@superset-ui/chart-controls": "*",
+    "@superset-ui/core": "*",
+    "react": "*",
+    "react-dom": "*"
+  }
+}
