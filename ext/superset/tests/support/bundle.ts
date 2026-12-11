@@ -3,12 +3,10 @@
  * in a Node VM with stubbed Superset globals, and returns what the bundle passed
  * to ChartPlugin: transformProps, buildQuery, controlPanel, metadata.
  *
- * Used by the evo comparison (tests/compare, bundle read from git, never copied
- * into the tree) and by the parity check (tests/parity, our own dist/).
+ * Used by the parity check (tests/parity, our own dist/) and by unit tests
+ * (Superset stubs).
  */
 
-import { execFileSync } from 'child_process';
-import * as path from 'path';
 import * as vm from 'vm';
 
 export interface PluginConfig {
@@ -100,21 +98,6 @@ export function loadBundle(code: string): PluginConfig {
   if (!registered) throw new Error('bundle did not register a plugin');
   return configOf(registered);
 }
-
-/** Git ref of the evo source (remote `evo`, read-only). Override with EVO_REF. */
-export const EVO_REF = process.env.EVO_REF || 'evo/main';
-/** Our plugin 0.1.0 as split from sViewer: what 0.1 charts were saved with. */
-export const V01_REF = '3c428be';
-const BUNDLE = 'dist/superset-plugin-chart-sviewer.js';
-const ROOT = path.resolve(__dirname, '..', '..');
-
-/** A committed bundle, read from git into memory: no file is written. */
-export function loadBundleAt(ref: string): PluginConfig {
-  const code = execFileSync('git', ['-C', ROOT, 'show', `${ref}:${BUNDLE}`], { encoding: 'utf8', maxBuffer: 64 << 20 });
-  return loadBundle(code);
-}
-
-export const loadEvoBundle = (ref = EVO_REF) => loadBundleAt(ref);
 
 /** Control names of a control panel, in panel order (string shortcuts included). */
 export function controlNames(panel: PluginConfig['controlPanel']): string[] {

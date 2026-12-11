@@ -1,5 +1,5 @@
 #!/bin/bash
-# V1 compile-in check (PLAN §2c): does the packed plugin compile into a
+# V1 compile-in check (DECISIONS.md §2c): does the packed plugin compile into a
 # Superset 6.x frontend as a native (built-in) chart? Dev only. Runs on the
 # host (Node 22, npm 10); no Docker, no Superset backend.
 #

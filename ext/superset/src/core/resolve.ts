@@ -1,5 +1,5 @@
 /**
- * Which sViewer the chart shows (PLAN §2b, "sViewer location"):
+ * Which sViewer the chart shows (DECISIONS.md §2b, "sViewer location"):
  *   1. the chart's own "sViewer URL" setting, when set (no probe: the author chose it);
  *   2. otherwise each integrator candidate in order (relative URLs allowed),
  *      probed once with HEAD <base>ext/superset/extension.js; first hit wins;

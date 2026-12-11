@@ -217,29 +217,9 @@ Le filtre ne passe pas côté client — seules les entités correspondantes arr
 
 Quand rien ne peut être dessiné, le graphique dit pourquoi : requête sans ligne, colonne géométrie non choisie, colonne vide, ou géométries invalides (avec le nombre de lignes ignorées et un conseil). Si l'URL sViewer affiche des données WMS, la carte reste affichée et le message apparaît en bandeau. Un bandeau prévient aussi quand la limite de lignes est atteinte (données possiblement tronquées). Une requête sans ligne vide la carte (sViewer récent).
 
-## Migrer les graphiques existants (evo, 0.1)
+## Graphiques evo et 0.1
 
-Les graphiques créés avec le plugin « evo » (`sviewer_map_evo`) ou avec la version 0.1 de ce plugin se convertissent par l'API REST de Superset, sans accès à la base. Les identifiants des graphiques ne changent pas : les tableaux de bord sont intacts.
-
-```bash
-# Identifiants : cookie de session d'un administrateur connecté (derrière le proxy
-# geOrchestra : outils de développement du navigateur, onglet Réseau, en-tête Cookie
-# d'une requête /superset/), ou jeton (connexion base Superset uniquement).
-export SUPERSET_COOKIE='JSESSIONID=…; session=…'
-
-# 1. Simulation (par défaut) : liste les graphiques, les règles appliquées, les réglages modifiés
-npm run migrate -- --url https://mon-serveur/superset
-
-# 2. Sur des copies d'abord, puis les vrais graphiques
-npm run migrate -- --url https://mon-serveur/superset --apply --only 101,102
-npm run migrate -- --url https://mon-serveur/superset --apply --all
-```
-
-`--apply` enregistre d'abord l'export Superset des graphiques concernés (`sviewer-charts-backup-<date>.zip`, ou `--backup fichier.zip`) : pour revenir en arrière, réimporter ce fichier (Graphiques → Importer). Les graphiques sont ensuite convertis un par un ; arrêt à la première erreur. Un graphique déjà converti n'est plus modifié. Ensuite, ouvrir chaque graphique et le vérifier ; l'enregistrer une fois reconstruit son contexte de requête (rapports, alertes).
-
-À faire sur Superset 5 tant que les deux plugins sont chargés (comparaison avec la version evo), avant la montée en version 6.
-
-Procédure complète (prérequis, vérifications, retour arrière, dépannage, passage à Superset 6) : [docs/MIGRATION.md](docs/MIGRATION.md).
+Les graphiques créés avec le plugin « evo » (`sviewer_map_evo`) ou la version 0.1 se convertissent une fois, avec l'outil de migration du dépôt annexe du plugin (tag `superset-v0.2.0-final`, procédure dans son `docs/MIGRATION.md`). Le contrôle de la bascule Superset 5 → 6 s'y trouve aussi.
 
 ## Limitations connues
 
@@ -278,3 +258,5 @@ Structure de `src/` :
 | `entries/package.ts` | paquet : exporte la classe, l'intégrateur l'enregistre dans `MainPreset` |
 
 Superset 6.1 local avec le plugin intégré : voir `dev/README.md`.
+
+Décisions de conception en vigueur (identifiants cités dans le code : D3, O3, M5…) : `DECISIONS.md`.

@@ -2,15 +2,15 @@
 
 ## Unreleased
 
-- `npm run upgrade-check`: records the sViewer charts before the Superset 5 to 6
-  switch and checks them after (settings unchanged, no dynamic plugin entry
-  left, CSP frame-src allows sViewer). docs/MIGRATION.md, step B.
+- Development moves back into sViewer (`ext/superset/`). The one-shot tools
+  (evo/0.1 chart migration, Superset 5 to 6 check) stay in the plugin's side
+  repo, frozen at tag `superset-v0.2.0-final`.
 
 ## 0.2.0 — 2026-12-11
 
 Merges the functions of the "evo" fork (sviewer_map_evo, by mgtlbn) into this
-plugin, one source tree. Existing evo and 0.1 charts convert with
-`npm run migrate` (README, "Migrer les graphiques existants").
+plugin, one source tree. Existing evo and 0.1 charts convert with a
+one-shot tool, kept in the side repo (tag `superset-v0.2.0-final`).
 
 ### Data
 - Raw rows, no GROUP BY: identical rows no longer merge (D3).

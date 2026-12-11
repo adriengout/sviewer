@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  * @jest-environment-options {"url": "https://superset.example/explore/"}
  *
- * Parity (PLAN §2c, U1): the dynamic bundle (dist/, Superset 4.x/5.x) and the
+ * Parity (DECISIONS.md §2c, U1): the dynamic bundle (dist/, Superset 4.x/5.x) and the
  * package entry (esm/, built in Superset 6.1+) are the same plugin. Same
  * transformProps and buildQuery output on every fixture, same control panel,
  * same metadata: a chart reads the same before and after the 5 → 6 switch.

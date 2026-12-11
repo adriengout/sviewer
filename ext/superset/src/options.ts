@@ -29,7 +29,7 @@ export interface ResolvedOptions {
   sviewerCandidates: string[];
 }
 
-/** Same-origin sViewer only: no public instance is assumed (PLAN X2). */
+/** Same-origin sViewer only: no public instance is assumed (DECISIONS.md X2). */
 export const DEFAULT_SVIEWER_CANDIDATES: string[] = ['/sviewer/'];
 
 export const DEFAULT_IFRAME: IframeOptions = {
