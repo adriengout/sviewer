@@ -28,6 +28,7 @@ plugin, one source tree. Existing evo and 0.1 charts convert with
 - Small features drawn on top; labels toggle; polygons filled, in outline
   only, or outline for some groups; zoom column; geometry controls by mode.
 - Why the map is empty, row-limit banner; sViewer print button.
+- Thumbnail in the chart gallery.
 
 ### Dashboard
 - Cross-filter from the map: second click on a feature filters the dashboard;
