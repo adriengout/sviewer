@@ -64,6 +64,8 @@ export interface SviewerChartProps {
 
 /** Zoom column: time for sViewer to frame the targets before the full set. */
 export const ZOOM_SETTLE_MS = 200;
+/** Cross-filter hint after a first click: how long it stays. */
+export const CROSS_HINT_MS = 6000;
 
 const NO_COLORS = new Map<string, string>();
 const NO_KEYS = new Set<string>();
@@ -222,6 +224,14 @@ export default function SviewerChart(props: SviewerChartProps) {
   }, [onCrossFilter, crossFilterValue]);
   // Value of the last click, per cross-filter column
   const lastClickRef = useRef<{ key: string; value: CrossValue } | null>(null);
+  // After a first click: what a second one would do (O3). Shown a few
+  // seconds; the control's help text says the same, so nothing is lost.
+  const [crossHint, setCrossHint] = useState<{ kind: 'set' | 'clear'; value: CrossValue } | null>(null);
+  useEffect(() => {
+    if (!crossHint) return undefined;
+    const timer = setTimeout(() => setCrossHint(null), CROSS_HINT_MS);
+    return () => clearTimeout(timer);
+  }, [crossHint]);
 
   // Listen for messages from iframe
   useEffect(() => {
@@ -250,12 +260,13 @@ export default function SviewerChart(props: SviewerChartProps) {
         const r = onMapClick(last, active, value);
         lastClickRef.current = { key: crossKey, value: r.last };
         if (r.emit !== undefined) setCross(r.emit);
+        setCrossHint(r.hint && onCrossFilter ? { kind: r.hint, value } : null);
       }
     }
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [sendGeoJSON, iframeSrc, crossKey, active, setCross]);
+  }, [sendGeoJSON, iframeSrc, crossKey, active, setCross, onCrossFilter]);
 
   // Send GeoJSON when featureCollection changes. A legend action or a
   // cross-filter change re-sends without re-framing.
@@ -319,6 +330,9 @@ export default function SviewerChart(props: SviewerChartProps) {
           : `${fill(t('emptyInvalid'), { col: emptyReason.col, invalid: num(emptyReason.invalid), blank: num(emptyReason.blank) })} ${
             t(emptyReason.latlon ? 'emptyHintLatLon' : 'emptyHintGeoJSON')}`;
   const hasLayers = hasLayersParam(urlParams);
+  const hint = crossFilter && crossHint
+    ? fill(t(crossHint.kind === 'clear' ? 'crossFilterHintClear' : 'crossFilterHintSet'), { col: crossFilter.col, value: String(crossHint.value) })
+    : '';
   if (emptyText && !hasLayers) {
     return <div role="status" style={{ ...centered, color: '#595959' }}>{emptyText}</div>;
   }
@@ -344,7 +358,7 @@ export default function SviewerChart(props: SviewerChartProps) {
       data-sv-protocol={bridge.protocol}
       data-sv-capabilities={bridge.capabilities.join(' ')}
     />
-    {(rowLimitHit > 0 || emptyText || active !== null) && (
+    {(rowLimitHit > 0 || emptyText || active !== null || hint) && (
       <div role="status">
         {rowLimitHit > 0 && (
           <div style={banner(8, { background: 'rgba(250,173,20,0.95)', color: '#442a00' })}>
@@ -372,6 +386,10 @@ export default function SviewerChart(props: SviewerChartProps) {
               </button>
             )}
           </div>
+        )}
+        {hint && (
+          <div style={banner(8 + (rowLimitHit > 0 ? 28 : 0) + (emptyText ? 28 : 0) + (crossFilter && active !== null ? 28 : 0),
+            { background: 'rgba(31,31,31,0.9)', color: '#ffffff' })}>{hint}</div>
         )}
       </div>
     )}

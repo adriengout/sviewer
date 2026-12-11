@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
-import SviewerChart, { SviewerChartProps } from '../../src/chart/SviewerChart';
+import SviewerChart, { CROSS_HINT_MS, SviewerChartProps } from '../../src/chart/SviewerChart';
 import { buildFeatureCollection } from '../../src/core/features';
 import { readSettings } from '../../src/core/settings';
 import { DEFAULT_IFRAME } from '../../src/options';
@@ -340,11 +340,38 @@ describe('cross-filter (M6)', () => {
   });
 
   test('no setter (Explore, cross-filters off): clicks do nothing, banner without button', () => {
-    const { iframe, queryByRole } = renderChart({ featureCollection: towns, crossFilter, crossFilterValue: 'B', onCrossFilter: null });
+    const { iframe, queryByRole } = renderChart({ featureCollection: towns, crossFilter, crossFilterValue: 'B', onCrossFilter: null, lang: 'en' });
     message({ type: 'sv:ready' }, iframe!.contentWindow);
     message({ type: 'sv:click', properties: { town: 'A' } }, iframe!.contentWindow);
+    // No hint either: a second click would do nothing
+    expect(queryByRole('status')?.textContent).toBe('Filtered: town = B');
     message({ type: 'sv:click', properties: { town: 'A' } }, iframe!.contentWindow);
     expect(queryByRole('button')).toBeNull();
+  });
+
+  describe('hint after a first click (O3)', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    test('says what a second click does, then goes away', () => {
+      const { iframe, getByRole, queryByRole } = renderChart({ featureCollection: towns, crossFilter, onCrossFilter: jest.fn(), lang: 'en' });
+      message({ type: 'sv:ready' }, iframe!.contentWindow);
+      message({ type: 'sv:click', properties: { town: 'A' } }, iframe!.contentWindow);
+      expect(getByRole('status').textContent).toBe('Click the feature again to filter the dashboard: town = A');
+      act(() => { jest.advanceTimersByTime(CROSS_HINT_MS); });
+      expect(queryByRole('status')).toBeNull();
+    });
+
+    test('on the filtered value: a second click removes; the filter clears the hint', () => {
+      const onCrossFilter = jest.fn();
+      const { iframe, getByRole, queryByRole } = renderChart({ featureCollection: towns, crossFilter, crossFilterValue: 'A', onCrossFilter, lang: 'en' });
+      message({ type: 'sv:ready' }, iframe!.contentWindow);
+      message({ type: 'sv:click', properties: { town: 'A' } }, iframe!.contentWindow);
+      expect(getByRole('status').textContent).toMatch('Click the feature again to remove the filter town = A');
+      message({ type: 'sv:click', properties: { town: 'A' } }, iframe!.contentWindow);
+      expect(onCrossFilter).toHaveBeenLastCalledWith(null);
+      expect(queryByRole('status')).toBeNull();
+    });
   });
 });
 

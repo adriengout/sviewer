@@ -3,11 +3,13 @@ import { crossFilterKey, readSettings } from '../../src/core/settings';
 
 describe('cross-filter (M6)', () => {
   test('click sequence: popup, filter, remove; another value re-arms', () => {
-    expect(onMapClick(null, null, 'A')).toEqual({ last: 'A' });
+    expect(onMapClick(null, null, 'A')).toEqual({ last: 'A', hint: 'set' });
     expect(onMapClick('A', null, 'A')).toEqual({ last: 'A', emit: 'A' });
     expect(onMapClick('A', 'A', 'A')).toEqual({ last: 'A', emit: null });
-    expect(onMapClick('A', 'A', 'B')).toEqual({ last: 'B' });
+    expect(onMapClick('A', 'A', 'B')).toEqual({ last: 'B', hint: 'set' });
     expect(onMapClick('B', 'A', 'B')).toEqual({ last: 'B', emit: 'B' });
+    // First click on the filtered value: a second one would remove it
+    expect(onMapClick('B', 'A', 'A')).toEqual({ last: 'A', hint: 'clear' });
   });
 
   test('scalar values only', () => {

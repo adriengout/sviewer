@@ -21,10 +21,12 @@ export interface ClickResult {
   last: CrossValue;
   /** Filter to set (null = remove); undefined = no change. */
   emit?: CrossValue | null;
+  /** No change yet: what a second click on this value would do (O3 hint). */
+  hint?: 'set' | 'clear';
 }
 
 export function onMapClick(last: CrossValue | null, active: CrossValue | null, value: CrossValue): ClickResult {
-  if (last !== value) return { last: value };
+  if (last !== value) return { last: value, hint: active === value ? 'clear' : 'set' };
   return { last: value, emit: active === value ? null : value };
 }
 

@@ -32,7 +32,8 @@ plugin, one source tree. Existing evo and 0.1 charts convert with
 
 ### Dashboard
 - Cross-filter from the map: second click on a feature filters the dashboard;
-  the map filters itself, a banner removes the filter.
+  the map filters itself, a banner removes the filter. After the first click,
+  a short message says what a second click does.
 
 ### Compatibility
 - Needs sViewer with the superset extension; an sViewer announcing

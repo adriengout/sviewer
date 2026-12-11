@@ -209,7 +209,7 @@ Filtre natif Superset appliqué
 
 Le filtre ne passe pas côté client — seules les entités correspondantes arrivent sur la carte.
 
-**Filtrage croisé depuis la carte** (section Fiche au clic, « Colonne de filtrage croisé ») : 1er clic sur un objet = fiche seulement ; 2e clic sur le même objet = filtre les autres graphiques du tableau de bord sur sa valeur ; nouveau clic = retire le filtre. La carte se filtre elle-même (Superset n'applique pas un filtre croisé au graphique qui l'émet) et affiche un bandeau « Filtré : colonne = valeur » avec un bouton pour le retirer. Ne filtre que les graphiques dont le jeu de données a une colonne du même nom ; nécessite le filtrage croisé activé dans le tableau de bord. Inactif dans l'éditeur de graphique.
+**Filtrage croisé depuis la carte** (section Fiche au clic, « Colonne de filtrage croisé ») : 1er clic sur un objet = fiche seulement, et un message rappelle quelques secondes ce que fera le 2e clic ; 2e clic sur le même objet = filtre les autres graphiques du tableau de bord sur sa valeur ; nouveau clic = retire le filtre. La carte se filtre elle-même (Superset n'applique pas un filtre croisé au graphique qui l'émet) et affiche un bandeau « Filtré : colonne = valeur » avec un bouton pour le retirer. Ne filtre que les graphiques dont le jeu de données a une colonne du même nom ; nécessite le filtrage croisé activé dans le tableau de bord. Inactif dans l'éditeur de graphique.
 
 ---
 

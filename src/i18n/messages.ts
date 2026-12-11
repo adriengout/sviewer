@@ -446,6 +446,18 @@ export const MESSAGES = m({
   },
   crossFilterActive: { fr: 'Filtré : {col} = {value}', en: 'Filtered: {col} = {value}', es: 'Filtrado: {col} = {value}', de: 'Gefiltert: {col} = {value}' },
   crossFilterClear: { fr: 'Retirer le filtre', en: 'Remove the filter', es: 'Quitar el filtro', de: 'Filter entfernen' },
+  crossFilterHintSet: {
+    fr: 'Cliquer à nouveau sur l\'objet pour filtrer le tableau de bord : {col} = {value}',
+    en: 'Click the feature again to filter the dashboard: {col} = {value}',
+    es: 'Haga clic de nuevo en el objeto para filtrar el panel: {col} = {value}',
+    de: 'Erneut auf das Objekt klicken, um das Dashboard zu filtern: {col} = {value}',
+  },
+  crossFilterHintClear: {
+    fr: 'Cliquer à nouveau sur l\'objet pour retirer le filtre {col} = {value}',
+    en: 'Click the feature again to remove the filter {col} = {value}',
+    es: 'Haga clic de nuevo en el objeto para quitar el filtro {col} = {value}',
+    de: 'Erneut auf das Objekt klicken, um den Filter {col} = {value} zu entfernen',
+  },
   zoomCol: { fr: 'Colonne de zoom', en: 'Zoom column', es: 'Columna de zoom', de: 'Zoomspalte' },
   zoomColHelp: {
     fr: 'Si de grands objets (ex. bassins versants) empêchent de cadrer sur les objets principaux : seules les lignes où cette colonne vaut vrai (true, 1, oui…) servent au cadrage. Si aucune ligne ne vaut vrai, le cadrage porte sur tous les objets. Vide : tous les objets.',
