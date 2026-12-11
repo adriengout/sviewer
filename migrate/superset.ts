@@ -97,6 +97,27 @@ export class Superset {
     return Buffer.from(await res.arrayBuffer());
   }
 
+  /**
+   * Dynamic plugin entries (GET /dynamic-plugins/api/read, what Superset's
+   * front end loads). null: the DYNAMIC_PLUGINS flag is off (404).
+   */
+  async dynamicPlugins(): Promise<{ key: string; bundle_url: string }[] | null> {
+    const res = await this.fetchImpl(`${this.base}/dynamic-plugins/api/read`, { headers: this.headers() });
+    this.remember(res);
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`GET /dynamic-plugins/api/read: HTTP ${res.status}`);
+    const body = await res.json() as { result?: { key: string; bundle_url: string }[] };
+    return body.result || [];
+  }
+
+  /** Content-Security-Policy of a page users open; null when none is sent. */
+  async csp(path = '/superset/welcome/'): Promise<string | null> {
+    const res = await this.fetchImpl(`${this.base}${path}`, { headers: this.headers({ Accept: 'text/html' }) });
+    this.remember(res);
+    if (!res.ok) throw new Error(`GET ${path}: HTTP ${res.status}`);
+    return res.headers.get('content-security-policy');
+  }
+
   async updateChart(id: number, update: Record<string, unknown>): Promise<void> {
     if (!this.csrf) {
       const body = await (await this.call('/api/v1/security/csrf_token/')).json() as { result?: string };

@@ -139,12 +139,44 @@ Pour un graphique que l'outil saute ou convertit mal : restaurer sa version evo 
 
 Le plugin devient **intégré** à l'image Superset 6 (geOrchestra : `georchestra/superset:6.1.0-georchestra-02` ou suivante, avec Carte sViewer dans `MainPreset`, clé `sviewer_map`). Même clé, même version que le plugin dynamique : les graphiques s'ouvrent sans modification.
 
-1. **Étape A faite**, ou fenêtre d'erreur des graphiques evo acceptée.
-2. **Sauvegarde** : base de métadonnées Superset + export ZIP des graphiques Carte sViewer.
-3. **Montée en version** vers l'image 6.x avec le plugin intégré, migration de base Superset comprise (`superset db upgrade`).
-4. **Supprimer l'entrée dynamique** `sviewer_map` (Paramètres → Plugins) et retirer `DYNAMIC_PLUGINS` de `FEATURE_FLAGS` s'il ne sert plus. Sinon le plugin est déclaré deux fois et le dernier chargé l'emporte.
-5. **CSP** : vérifier que la directive `frame-src` de Talisman liste toujours l'origine du ou des sViewer (les valeurs par défaut de la 6 peuvent l'écraser). Symptôme : carte blanche, erreur CSP dans la console.
-6. **Contrôle** : ouvrir un graphique Carte sViewer par tableau de bord — carte, couleurs, légende, info-bulle, filtrage croisé.
-7. **Cesser de servir le bundle dynamique** (`…/ext/superset/dist/superset-plugin-chart-sviewer.js`).
+L'outil `npm run upgrade-check` relève les graphiques sViewer **avant** la bascule et les contrôle **après**. La bascule elle-même (sauvegarde de la base, nouvelle image, mise à jour de la base) dépend de l'hébergement : elle reste à l'exploitant. Identifiants : comme pour l'étape A (`SUPERSET_COOKIE` ou `SUPERSET_TOKEN`).
+
+### 1. Avant — sur Superset 5
+
+```bash
+npm run upgrade-check -- snapshot --url https://mon-serveur/superset
+```
+
+- Écrit `sviewer-upgrade-snapshot-<date>.json` (réglages de chaque graphique sViewer, entrées de plugins dynamiques) et `…zip` (export Superset des graphiques). **Garder les deux.**
+- `WARN … evo chart(s) left` : étape A pas faite. Faire l'étape A d'abord, ou accepter que ces graphiques affichent une erreur sous Superset 6.
+
+### 2. Bascule — exploitant
+
+1. **Sauvegarde** de la base de métadonnées Superset (ex. `pg_dump`).
+2. **Nouvelle image** Superset 6.x avec le plugin intégré.
+3. **Mise à jour de la base** : `superset db upgrade`, puis `superset init`.
+4. **Supprimer l'entrée dynamique** `sviewer_map` (Paramètres → Plugins), puis retirer `DYNAMIC_PLUGINS` de `FEATURE_FLAGS` s'il ne sert plus. Sinon le plugin est déclaré deux fois et le dernier chargé l'emporte.
+5. **CSP** : la directive `frame-src` de `TALISMAN_CONFIG` doit lister l'origine du ou des sViewer. Les valeurs par défaut de la 6 peuvent l'écraser.
+
+### 3. Après — sur Superset 6
+
+```bash
+npm run upgrade-check -- verify --url https://mon-serveur/superset \
+  --snapshot sviewer-upgrade-snapshot-<date>.json
+```
+
+| Ligne | Contrôle | Si `FAIL` |
+|---|---|---|
+| `U2` | chaque graphique relevé existe encore, même type, mêmes réglages | réglages réécrits par la mise à jour de la base : comparer les clés listées ; réimporter le ZIP si besoin |
+| `evo chart(s) left` | aucun graphique evo restant | lancer l'étape A (`npm run migrate`) |
+| `U3` | plus d'entrée de plugin dynamique `sviewer_map` / `sviewer_map_evo` | la supprimer (Paramètres → Plugins) |
+| `U5` | `frame-src` autorise chaque origine sViewer des graphiques | ajouter l'origine à `frame-src` ; `--sviewer https://…` ajoute une origine à contrôler (ex. sViewer trouvé automatiquement) |
+
+`WARN` sans `FAIL` : à vérifier à la main (liste des plugins illisible, pas d'en-tête CSP). Code de sortie 0 = tout est bon.
+
+### 4. Contrôle visuel et fin
+
+1. Ouvrir un graphique Carte sViewer par tableau de bord : carte, couleurs, légende, info-bulle, filtrage croisé.
+2. Cesser de servir le bundle dynamique (`…/ext/superset/dist/superset-plugin-chart-sviewer.js`).
 
 Retour arrière : restaurer la base de métadonnées sauvegardée et l'image Superset 5.

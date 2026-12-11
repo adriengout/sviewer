@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `npm run upgrade-check`: records the sViewer charts before the Superset 5 to 6
+  switch and checks them after (settings unchanged, no dynamic plugin entry
+  left, CSP frame-src allows sViewer). docs/MIGRATION.md, step B.
+
 ## 0.2.0 — 2026-12-11
 
 Merges the functions of the "evo" fork (sviewer_map_evo, by mgtlbn) into this
