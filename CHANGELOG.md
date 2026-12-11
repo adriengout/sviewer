@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-11
 
 Merges the functions of the "evo" fork (sviewer_map_evo, by mgtlbn) into this
 plugin, one source tree. Existing evo and 0.1 charts convert with
