@@ -18,12 +18,10 @@ Two lines, kept in `superset-core.patch` — the same change an image integrator
 imports two types `./types` no longer exports. Nothing imports the file, but the dev
 server's type check reports it and webpack's error overlay then covers every page.
 
-The plugin's `src/` and a minimal `plugin-package.json` are mounted into
-`superset-frontend/plugins/plugin-chart-sviewer/` (a workspace of Superset's frontend).
-
-In dev, `plugin-package.json` points the package entry at `src/entries/package.ts`, so
-Superset compiles the TypeScript source and hot-reloads it. The published package points
-at the compiled `esm/` instead; the `MainPreset` import line is the same in both cases.
+The plugin's `src/` and `superset-package.json` (as `package.json`) are mounted into
+`superset-frontend/plugins/plugin-chart-sviewer/` (a workspace of Superset's frontend):
+the same layout as an image build from source (`INTEGRATION.md`). Its entry is
+`src/entries/package.ts`, so Superset compiles the TypeScript source and hot-reloads it.
 
 ## Start
 

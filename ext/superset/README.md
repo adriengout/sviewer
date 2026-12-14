@@ -30,6 +30,8 @@ Les filtres du tableau de bord (filtres natifs, filtres temporels) se propagent 
 
 ## Installation (administrateur Superset)
 
+Superset 4.x / 5.x : plugin dynamique, ci-dessous. Superset 6.1+ : graphique intégré à l'image, compilé depuis les sources par Superset — voir [INTEGRATION.md](INTEGRATION.md).
+
 **1. Activer les plugins dynamiques**
 
 Dans `superset_config.py` :

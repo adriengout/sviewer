@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Superset 6.1+ image built from source: copy `src/` and `superset-package.json`
+  (the manifest, formerly `dev/plugin-package.json`) into Superset's
+  `plugins/`, 3 registration lines (INTEGRATION.md).
 - Development moves back into sViewer (`ext/superset/`). The one-shot tools
   (evo/0.1 chart migration, Superset 5 to 6 check) stay in the plugin's side
   repo, frozen at tag `superset-v0.2.0-final`.

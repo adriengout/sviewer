@@ -43,4 +43,4 @@ services:
       # Plugin as a superset-frontend workspace: sources only, plus a minimal
       # package.json (no devDependencies, so nothing clashes with Superset's).
       - ../../src:/app/superset-frontend/plugins/plugin-chart-sviewer/src:ro
-      - ../plugin-package.json:/app/superset-frontend/plugins/plugin-chart-sviewer/package.json:ro
+      - ../../superset-package.json:/app/superset-frontend/plugins/plugin-chart-sviewer/package.json:ro
