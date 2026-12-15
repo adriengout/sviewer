@@ -6,6 +6,37 @@ extra tooling.
 
 Superset 4.x / 5.x use the dynamic plugin instead (`dist/`, README "Installation").
 
+## Quick Setup: `integration.sh`
+
+Steps 1 to 3 in one command. The script works from the folder that holds `sviewer/`,
+which must also hold `superset-core/`:
+
+```text
+<work dir>/
+├── sviewer/         # this repo, under that name
+└── superset-core/   # Superset source, e.g. georchestra/superset-core at tag 6.1.0-georchestra-02
+```
+
+```bash
+cd <work dir>
+git clone --depth 1 --branch 6.1.0-georchestra-02 https://github.com/georchestra/superset-core.git
+bash sviewer/ext/superset/integration.sh
+```
+
+- The image name is the `IMAGE=` value on the script's last line: put your registry
+  there, **without a tag**. `Makefile-geor` tags it `:latest` and
+  `:snapshot-<date>-<commit>`.
+- Safe to run again: it replaces the plugin's `src/` and skips the registration when
+  it is already there. It stops if `dev/superset-core.patch` does not apply (another
+  Superset version): then do step 2 by hand and run it again.
+- Needs bash, git, Node 22 and npm 10 (another Node version only prints an
+  `EBADENGINE` warning); for the image, GNU make and Docker. On Windows, run it from
+  WSL, with Docker Desktop's WSL integration on for that distro (Settings → Resources
+  → WSL integration).
+
+Then commit the Superset tree's changes (end of step 3) and do steps 4 and 5.
+Steps 1 to 3 below are what the script does, by hand.
+
 ## 1. Copy two things
 
 In the Superset source tree (e.g. `georchestra/superset-core` at tag
@@ -50,6 +81,8 @@ cd superset-frontend && npm install && cd ..   # adds the plugin to package-lock
 make -f Makefile-geor docker-build IMAGE=<registry>/superset   # geOrchestra recipe
 ```
 
+`IMAGE` takes no tag: the recipe adds `:latest` and `:snapshot-<date>-<commit>`.
+
 The image build runs `npm ci` from `package.json` and `package-lock.json`: commit
 both, with `plugins/plugin-chart-sviewer/`.
 
@@ -70,6 +103,6 @@ both, with `plugins/plugin-chart-sviewer/`.
 
 ## Update
 
-New plugin version: replace `$P/src` and `$P/package.json` (step 1), `npm install`,
-rebuild the image. A change to `extension.js` only ships with sViewer: no image
+New plugin version: run the script again. By hand: replace `$P/src` and
+`$P/package.json` (step 1), `npm install`, rebuild the image. A change to `extension.js` only ships with sViewer: no image
 rebuild.
