@@ -15,9 +15,9 @@ Steps 1 to 3 in one command, image build aside. The script must be run from the
 submodule:
 
 ```text
-superset-core/                 # e.g. georchestra/superset-core, branch 6.1-georchestra
-└── vendor/sviewer/            # this repo, git submodule
-    └── ext/superset/integration.sh
+superset-core/                 # e.g. georchestra/superset-core, branch 6.
+  └── vendor/sviewer/            # this repo, git submodule
+       └── ext/superset/integration.sh
 ```
 
 ```bash
