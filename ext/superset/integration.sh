@@ -23,4 +23,3 @@ if ! grep -q 'superset-plugin-chart-sviewer' "$SC/superset-frontend/package.json
 fi
 
 (cd "$SC/superset-frontend" && npx npm@10 install --package-lock-only)
-make -C "$SC" -f Makefile-geor docker-build IMAGE=superset
